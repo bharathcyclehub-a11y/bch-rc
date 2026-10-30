@@ -9,8 +9,9 @@
     "dev": "node --dns-result-order=ipv4first index.js"
   },
   "dependencies": {
-    "@whiskeysockets/baileys": "^6.7.12",
     "@hapi/boom": "^10.0.1",
+    "@whiskeysockets/baileys": "^6.7.12",
+    "baileys-antiban": "^4.10.0",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "pino": "^9.0.0",

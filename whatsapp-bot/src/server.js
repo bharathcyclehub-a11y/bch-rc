@@ -11,11 +11,20 @@ export function createServer(botInstance) {
 
   // Health endpoint
   app.get('/health', (req, res) => {
+    const antibanStats = botInstance.sock?.antiban?.getStats?.() || null;
     res.json({
       status: 'ok',
       isReady: botInstance.isReady,
       user: botInstance.connectedUser,
-      uptimeSec: Math.floor((Date.now() - botInstance.startTime) / 1000)
+      uptimeSec: Math.floor((Date.now() - botInstance.startTime) / 1000),
+      antiban: antibanStats ? {
+        risk: antibanStats.health?.risk || 'low',
+        score: antibanStats.health?.score || 0,
+        warmupDay: antibanStats.warmUp?.day || 1,
+        dailyLimit: antibanStats.warmUp?.todayLimit || 15,
+        todaySent: antibanStats.warmUp?.todaySent || 0,
+        rateLimits: antibanStats.rateLimiter?.limits || null
+      } : null
     });
   });
 

@@ -3,6 +3,11 @@ import makeWASocket, {
   DisconnectReason,
   fetchLatestBaileysVersion
 } from '@whiskeysockets/baileys';
+import {
+  wrapSocket,
+  applyFingerprint,
+  PRESETS
+} from 'baileys-antiban';
 import pino from 'pino';
 import { Boom } from '@hapi/boom';
 import qrcodeTerminal from 'qrcode-terminal';
@@ -135,17 +140,32 @@ export class WhatsAppBot {
     const { version, isLatest } = await fetchLatestBaileysVersion();
     console.log(`[Baileys] WhatsApp Web version: v${version.join('.')}, isLatest: ${isLatest}`);
 
-    this.sock = makeWASocket({
+    const rawSocketConfig = {
       version,
       logger: pino({ level: 'warn' }),
       auth: state,
       printQRInTerminal: false,
-      browser: ['Pocket RC Assistant', 'Chrome', '124.0.0.0'],
+      browser: ['Windows', 'Chrome', '121.0.6167.85'],
       generateHighQualityLinkPreview: true,
       syncFullHistory: false, // SAFE: Never request bulk full history to prevent automated spam flags
       getMessage: async (key) => {
         return { conversation: '' };
       }
+    };
+
+    // Apply realistic desktop browser fingerprint (Windows 11 / Chrome 121)
+    const socketConfig = applyFingerprint(rawSocketConfig, {
+      deviceModel: 'Chrome',
+      osVersion: 'Windows',
+      appVersion: version
+    });
+
+    const rawSock = makeWASocket(socketConfig);
+
+    // Wrap with open-source baileys-antiban middleware (Rate limiting, Gaussian jitter, TimelockGuard)
+    this.sock = wrapSocket(rawSock, PRESETS.conservative, undefined, {
+      legitimacySignals: false, // Keep customer service messages professional and accurate
+      logging: true
     });
 
     this.sock.ev.on('creds.update', saveCreds);
@@ -166,12 +186,22 @@ export class WhatsAppBot {
         this.isReady = false;
         this.currentQr = null;
         const statusCode = (lastDisconnect?.error instanceof Boom) ? lastDisconnect.error.output.statusCode : 0;
+        
+        // If logged out (401) or forbidden (403), pause to prevent aggressive loop penalties
+        if (statusCode === 401 || statusCode === 403) {
+          this.logEvent({
+            type: 'WARN',
+            message: `WhatsApp session ended (Status: ${statusCode}). Account requires cooldown before relinking.`
+          });
+          return;
+        }
+
         this.logEvent({
           type: 'WARN',
-          message: `WhatsApp connection closed (Status: ${statusCode}). Reconnecting in 3s...`
+          message: `WhatsApp connection closed (Status: ${statusCode}). Reconnecting in 10s...`
         });
 
-        setTimeout(() => this.start(), 3000);
+        setTimeout(() => this.start(), 10000);
       } else if (connection === 'open') {
         this.isReady = true;
         this.currentQr = null;
