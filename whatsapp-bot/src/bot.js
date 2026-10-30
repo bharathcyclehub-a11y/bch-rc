@@ -9,6 +9,54 @@ import qrcodeTerminal from 'qrcode-terminal';
 import { CONFIG } from './config.js';
 import { generateResponse } from './responder.js';
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Human-Safe Outbound Message Queue:
+ * Guarantees a minimum human-like interval (3.5s - 6s) between any two outgoing messages,
+ * ensuring the bot never triggers WhatsApp bulk/automated messaging rate-limits.
+ */
+class HumanSafeQueue {
+  constructor() {
+    this.queue = [];
+    this.isProcessing = false;
+    this.lastSentTimestamp = 0;
+  }
+
+  enqueue(task) {
+    return new Promise((resolve, reject) => {
+      this.queue.push({ task, resolve, reject });
+      this.process();
+    });
+  }
+
+  async process() {
+    if (this.isProcessing) return;
+    this.isProcessing = true;
+
+    while (this.queue.length > 0) {
+      const item = this.queue.shift();
+      try {
+        const now = Date.now();
+        const elapsed = now - this.lastSentTimestamp;
+        // Human gap: 3.5 to 5.5 seconds random interval
+        const minGap = Math.floor(Math.random() * 2000) + 3500;
+        if (elapsed < minGap) {
+          await sleep(minGap - elapsed);
+        }
+
+        const result = await item.task();
+        this.lastSentTimestamp = Date.now();
+        item.resolve(result);
+      } catch (err) {
+        item.reject(err);
+      }
+    }
+
+    this.isProcessing = false;
+  }
+}
+
 export class WhatsAppBot {
   constructor() {
     this.sock = null;
@@ -18,7 +66,9 @@ export class WhatsAppBot {
     this.startTime = Date.now();
     this.processedMessageIds = new Set();
     this.recentLogs = [];
-    this.isProcessingPending = false;
+    this.outboundQueue = new HumanSafeQueue();
+    // Anti-flood: remoteJid -> Array of timestamps within last 10m
+    this.chatReplyHistory = new Map();
   }
 
   logEvent(entry) {
@@ -36,6 +86,10 @@ export class WhatsAppBot {
     if (remoteJid.endsWith('@g.us')) return false; // groups
     if (remoteJid.endsWith('@newsletter')) return false; // channels
     if (remoteJid.includes('broadcast')) return false; // status/broadcast
+    
+    // Ignore telecom automated systems / shortcodes
+    if (remoteJid.startsWith('158660420452482') || remoteJid.startsWith('0@')) return false;
+
     return (
       remoteJid.endsWith('@s.whatsapp.net') ||
       remoteJid.endsWith('@lid') ||
@@ -75,7 +129,7 @@ export class WhatsAppBot {
   }
 
   async start() {
-    this.logEvent({ type: 'INFO', message: 'Initializing Baileys WhatsApp client with full history sync...' });
+    this.logEvent({ type: 'INFO', message: 'Initializing Baileys WhatsApp client with full safety controls...' });
 
     const { state, saveCreds } = await useMultiFileAuthState(CONFIG.AUTH_DIR);
     const { version, isLatest } = await fetchLatestBaileysVersion();
@@ -88,7 +142,7 @@ export class WhatsAppBot {
       printQRInTerminal: false,
       browser: ['Pocket RC Assistant', 'Chrome', '124.0.0.0'],
       generateHighQualityLinkPreview: true,
-      syncFullHistory: true,
+      syncFullHistory: false, // SAFE: Never request bulk full history to prevent automated spam flags
       getMessage: async (key) => {
         return { conversation: '' };
       }
@@ -112,17 +166,12 @@ export class WhatsAppBot {
         this.isReady = false;
         this.currentQr = null;
         const statusCode = (lastDisconnect?.error instanceof Boom) ? lastDisconnect.error.output.statusCode : 0;
-        const shouldReconnect = statusCode !== DisconnectReason.loggedOut;
         this.logEvent({
           type: 'WARN',
-          message: `WhatsApp connection closed (Status: ${statusCode}). Reconnect: ${shouldReconnect}`
+          message: `WhatsApp connection closed (Status: ${statusCode}). Reconnecting in 3s...`
         });
 
-        if (shouldReconnect) {
-          setTimeout(() => this.start(), 3000);
-        } else {
-          this.logEvent({ type: 'ERROR', message: 'Client logged out. Please re-scan QR code.' });
-        }
+        setTimeout(() => this.start(), 3000);
       } else if (connection === 'open') {
         this.isReady = true;
         this.currentQr = null;
@@ -134,20 +183,21 @@ export class WhatsAppBot {
       }
     });
 
-    // Handle WhatsApp history sync
-    this.sock.ev.on('messaging-history.set', async ({ chats, contacts, messages, isLatest }) => {
+    // Handle WhatsApp history sync safely (ONLY index IDs, NEVER blast historical outbound replies)
+    this.sock.ev.on('messaging-history.set', async ({ chats, contacts, messages }) => {
       this.logEvent({
         type: 'INFO',
-        message: `[History Sync] Received ${chats?.length || 0} chats and ${messages?.length || 0} messages. Checking for pending customer messages...`
+        message: `[History Sync] Indexed ${chats?.length || 0} chats and ${messages?.length || 0} past messages safely.`
       });
-      if (Array.isArray(messages) && messages.length > 0) {
-        await this.processPendingMessages(messages);
+      if (Array.isArray(messages)) {
+        for (const m of messages) {
+          if (m.key?.id) this.processedMessageIds.add(m.key.id);
+        }
       }
     });
 
-    // Handle live incoming messages
+    // Handle live incoming customer messages with human-like delays
     this.sock.ev.on('messages.upsert', async ({ messages, type }) => {
-      console.log(`[messages.upsert] Received ${messages?.length} messages (type: ${type})`);
       for (const msg of messages) {
         try {
           await this.handleSingleMessage(msg);
@@ -159,116 +209,38 @@ export class WhatsAppBot {
   }
 
   /**
-   * Process historical chats and reply to unreplied customer inquiries
+   * Check if chat is within safe limits (prevents infinite bot loops / spammers)
    */
-  async processPendingMessages(rawMessages) {
-    if (this.isProcessingPending) return;
-    this.isProcessingPending = true;
+  checkRateLimit(remoteJid, hasOrderQuery) {
+    if (hasOrderQuery) return true; // Order queries are always honored
 
-    try {
-      const chatsMap = new Map();
-      const cutoffMs = Date.now() - (7 * 24 * 3600 * 1000); // 7 days lookback
-
-      for (const msg of rawMessages) {
-        const remoteJid = msg.key?.remoteJid || '';
-        if (!this.isDirectChat(remoteJid)) continue;
-
-        if (!chatsMap.has(remoteJid)) {
-          chatsMap.set(remoteJid, []);
-        }
-        chatsMap.get(remoteJid).push(msg);
-      }
-
-      console.log(`[Pending Scanner] Inspecting ${chatsMap.size} direct customer conversations...`);
-
-      for (const [remoteJid, msgList] of chatsMap.entries()) {
-        msgList.sort((a, b) => Number(a.messageTimestamp || 0) - Number(b.messageTimestamp || 0));
-
-        const lastMsg = msgList[msgList.length - 1];
-        if (!lastMsg || !lastMsg.key) continue;
-
-        // If the LAST message was from us, skip (already answered)
-        if (lastMsg.key.fromMe) {
-          continue;
-        }
-
-        const lastMsgTime = Number(lastMsg.messageTimestamp || 0) * 1000;
-        if (lastMsgTime < cutoffMs) {
-          continue;
-        }
-
-        const unrepliedCustomerMsgs = [];
-        for (let i = msgList.length - 1; i >= 0; i--) {
-          const m = msgList[i];
-          if (m.key?.fromMe) break;
-          unrepliedCustomerMsgs.unshift(m);
-        }
-
-        if (unrepliedCustomerMsgs.length === 0) continue;
-
-        if (this.processedMessageIds.has(lastMsg.key.id)) continue;
-
-        const combinedTexts = unrepliedCustomerMsgs.map(m => this.extractText(m)).filter(Boolean);
-        const combinedText = combinedTexts.join('\n');
-        const hasMedia = unrepliedCustomerMsgs.some(m => this.hasMedia(m));
-
-        if (!combinedText && !hasMedia) continue;
-
-        const senderPhone = remoteJid.includes('@') ? remoteJid.split('@')[0].replace(/\D/g, '') : remoteJid;
-        this.logEvent({
-          type: 'PENDING_FOUND',
-          message: `Found pending unreplied inquiry from ${senderPhone} (${unrepliedCustomerMsgs.length} msgs): "${combinedText.slice(0, 60)}..."`
-        });
-
-        for (const m of unrepliedCustomerMsgs) {
-          if (m.key?.id) this.processedMessageIds.add(m.key.id);
-        }
-
-        const decision = await generateResponse({
-          senderPhone,
-          messageText: combinedText,
-          hasMedia
-        });
-
-        if (decision.action === 'reply' && decision.text) {
-          await this.sock.sendMessage(remoteJid, { text: decision.text }, { quoted: lastMsg });
-          this.logEvent({
-            type: 'REPLY',
-            message: `[Pending Resolved] Replied to ${senderPhone}: ${decision.logReason}`
-          });
-        } else if (decision.action === 'react' && decision.emoji) {
-          await this.sock.sendMessage(remoteJid, {
-            react: { text: decision.emoji, key: lastMsg.key }
-          });
-          this.logEvent({
-            type: 'REACT',
-            message: `[Pending Resolved] Reacted with ${decision.emoji} to ${senderPhone}`
-          });
-        } else if (decision.action === 'ignore') {
-          this.logEvent({
-            type: 'IGNORE',
-            message: `[Pending Dropped] Ignored spam from ${senderPhone}`
-          });
-        }
-
-        await new Promise(r => setTimeout(r, 1500));
-      }
-
-      this.logEvent({
-        type: 'SUCCESS',
-        message: '✅ Pending customer messages scan & reply completed!'
-      });
-    } catch (err) {
-      console.error('[Pending Processor] Error processing pending messages:', err);
-    } finally {
-      this.isProcessingPending = false;
+    const now = Date.now();
+    const history = (this.chatReplyHistory.get(remoteJid) || []).filter(t => now - t < 10 * 60 * 1000);
+    
+    // Don't reply more than once every 12 seconds to the same chat
+    if (history.length > 0 && now - history[history.length - 1] < 12000) {
+      return false;
     }
+
+    // Maximum 4 automated bot replies per chat in any 10-minute window
+    if (history.length >= 4) {
+      return false;
+    }
+
+    return true;
+  }
+
+  recordReply(remoteJid) {
+    const now = Date.now();
+    const history = (this.chatReplyHistory.get(remoteJid) || []).filter(t => now - t < 10 * 60 * 1000);
+    history.push(now);
+    this.chatReplyHistory.set(remoteJid, history);
   }
 
   async handleSingleMessage(msg) {
     if (!msg || !msg.key) return;
 
-    // Ignore own messages
+    // Ignore own messages (prevent self-loops)
     if (msg.key.fromMe) return;
 
     const remoteJid = msg.key.remoteJid || '';
@@ -277,7 +249,7 @@ export class WhatsAppBot {
     const unwrapped = this.unwrapMessage(msg);
     if (!unwrapped) return;
 
-    // Only skip pure protocol/reaction messages with no user content
+    // Skip pure protocol/reaction messages
     if (unwrapped.protocolMessage || unwrapped.senderKeyDistributionMessage || unwrapped.reactionMessage) {
       return;
     }
@@ -285,9 +257,7 @@ export class WhatsAppBot {
     const messageText = this.extractText(msg);
     const hasMedia = this.hasMedia(msg);
 
-    if (!messageText && !hasMedia) {
-      return;
-    }
+    if (!messageText && !hasMedia) return;
 
     const messageId = msg.key.id;
     if (this.processedMessageIds.has(messageId)) return;
@@ -297,36 +267,86 @@ export class WhatsAppBot {
       this.processedMessageIds.delete(first);
     }
 
+    // Ignore old messages older than 2 hours (avoids delayed blasts on reconnect)
     const msgTimeMs = (msg.messageTimestamp ? Number(msg.messageTimestamp) * 1000 : Date.now());
-    if (msgTimeMs < Date.now() - (7 * 24 * 3600 * 1000)) {
+    if (msgTimeMs < Date.now() - (2 * 3600 * 1000)) {
       return;
     }
 
     const senderPhone = remoteJid.includes('@') ? remoteJid.split('@')[0].replace(/\D/g, '') : remoteJid;
+
+    // Skip shortcode / automated telecom numbers (< 10 digits)
+    if (senderPhone.length < 10 && !remoteJid.endsWith('@lid')) {
+      return;
+    }
+
+    const hasOrderQuery = /PRC-[A-Z0-9]{8}/i.test(messageText);
+    if (!this.checkRateLimit(remoteJid, hasOrderQuery)) {
+      console.log(`[Rate Limit] Cooldown active for ${senderPhone}. Skipping rapid reply.`);
+      return;
+    }
+
     this.logEvent({
       type: 'INCOMING',
       message: `📩 From: ${senderPhone} | Text: "${messageText.slice(0, 80)}" | Media: ${hasMedia}`
     });
 
+    // 1. Natural Human Reading Delay (1.5s - 3s)
+    await sleep(Math.floor(Math.random() * 1500) + 1500);
+
+    // 2. Send Blue Tick / Read Receipt
+    try {
+      await this.sock.readMessages([msg.key]);
+    } catch (e) {}
+
+    // 3. Generate response
     const decision = await generateResponse({
       senderPhone,
       messageText,
       hasMedia
     });
 
+    const targetJid = remoteJid.replace('@c.us', '@s.whatsapp.net');
+
+    // 4. Dispatch via Human-Safe Queue with Typing Indicator
     if (decision.action === 'reply' && decision.text) {
-      await this.sock.sendMessage(remoteJid, { text: decision.text }, { quoted: msg });
-      this.logEvent({
-        type: 'REPLY',
-        message: `Replied to ${senderPhone}: ${decision.logReason}`
+      await this.outboundQueue.enqueue(async () => {
+        try {
+          // Human typing indicator: "Typing..."
+          await this.sock.sendPresenceUpdate('composing', targetJid);
+
+          // Realistic human typing duration based on message length (clamped 2.5s to 6.5s)
+          const charCount = decision.text.length;
+          const typingDuration = Math.min(Math.max(charCount * 30, 2500), 6000) + Math.floor(Math.random() * 1000);
+          await sleep(typingDuration);
+
+          // Stop typing & send
+          await this.sock.sendPresenceUpdate('paused', targetJid);
+          await this.sock.sendMessage(targetJid, { text: decision.text }, { quoted: msg });
+
+          this.recordReply(remoteJid);
+          this.logEvent({
+            type: 'REPLY',
+            message: `Replied to ${senderPhone} (human delay: ${(typingDuration/1000).toFixed(1)}s): ${decision.logReason}`
+          });
+        } catch (e) {
+          console.error('[Bot Send Error]', e.message);
+        }
       });
     } else if (decision.action === 'react' && decision.emoji) {
-      await this.sock.sendMessage(remoteJid, {
-        react: { text: decision.emoji, key: msg.key }
-      });
-      this.logEvent({
-        type: 'REACT',
-        message: `Reacted with ${decision.emoji} to ${senderPhone}: ${decision.logReason}`
+      await this.outboundQueue.enqueue(async () => {
+        try {
+          // Natural reaction delay (1.5s - 2.5s)
+          await sleep(Math.floor(Math.random() * 1000) + 1500);
+          await this.sock.sendMessage(targetJid, {
+            react: { text: decision.emoji, key: msg.key }
+          });
+          this.recordReply(remoteJid);
+          this.logEvent({
+            type: 'REACT',
+            message: `Reacted with ${decision.emoji} to ${senderPhone}`
+          });
+        } catch (e) {}
       });
     } else if (decision.action === 'ignore') {
       this.logEvent({

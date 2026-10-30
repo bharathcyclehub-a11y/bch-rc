@@ -83,7 +83,15 @@ export function createServer(botInstance) {
         return res.status(400).json({ success: false, error: 'Could not generate message for this customer' });
       }
 
-      await botInstance.sock.sendMessage(jid, { text: messageToSend });
+      await botInstance.outboundQueue.enqueue(async () => {
+        try {
+          await botInstance.sock.sendPresenceUpdate('composing', jid);
+          await new Promise(r => setTimeout(r, 2000));
+          await botInstance.sock.sendPresenceUpdate('paused', jid);
+        } catch (e) {}
+        await botInstance.sock.sendMessage(jid, { text: messageToSend });
+      });
+
       botInstance.logEvent({
         type: 'REPLY',
         message: `[Direct Send] Sent to ${fullPhone}: "${messageToSend.slice(0, 50)}..."`

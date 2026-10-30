@@ -42,8 +42,15 @@ export function quickClassify(text, hasMedia) {
     };
   }
 
-  // 2. Spam / forward spam detection
+  // 2. Spam / forward spam / carrier telecom detection
   if (
+    lower.includes('jiocare') ||
+    lower.includes('airtel') ||
+    lower.includes('recharge') ||
+    lower.includes('otp') ||
+    lower.includes('verification code') ||
+    lower.includes('data balance') ||
+    lower.includes('validity') ||
     lower.includes('congratulations you won') ||
     lower.includes('click this link to claim') ||
     lower.includes('work from home earn 5000') ||
@@ -52,7 +59,7 @@ export function quickClassify(text, hasMedia) {
     return {
       intent: 'SPAM',
       confidence: 0.95,
-      reason: 'Detected spam or scam promotion'
+      reason: 'Detected telecom/spam/scam message'
     };
   }
 
@@ -91,7 +98,7 @@ export function quickClassify(text, hasMedia) {
 }
 
 /**
- * Call Gemini 3.8 Flash (with intelligent fallback to 3.5 Flash) for intent classification and query answering.
+ * Call Gemini 3.8 Flash (with intelligent fallback chain: 3.8-flash -> 3.5-flash -> 2.5-flash)
  */
 export async function callGemini(prompt, systemInstruction = '', model = CONFIG.GEMINI_PRIMARY_MODEL) {
   const apiKey = CONFIG.GEMINI_API_KEY;
@@ -128,10 +135,15 @@ export async function callGemini(prompt, systemInstruction = '', model = CONFIG.
     if (!res.ok) {
       const errText = await res.text();
       console.warn(`[Gemini] ${model} returned ${res.status}: ${errText.slice(0, 150)}`);
-      // If primary model failed with 503/429/404, fallback to secondary model
-      if (model === CONFIG.GEMINI_PRIMARY_MODEL && CONFIG.GEMINI_FALLBACK_MODEL) {
-        console.log(`[Gemini] Falling back from ${model} to ${CONFIG.GEMINI_FALLBACK_MODEL}...`);
-        return callGemini(prompt, systemInstruction, CONFIG.GEMINI_FALLBACK_MODEL);
+      
+      // Fallback chain: 3.8-flash -> 3.5-flash -> 2.5-flash
+      const nextModel = model === CONFIG.GEMINI_PRIMARY_MODEL
+        ? CONFIG.GEMINI_FALLBACK_MODEL
+        : (model === CONFIG.GEMINI_FALLBACK_MODEL ? 'gemini-2.5-flash' : null);
+
+      if (nextModel) {
+        console.log(`[Gemini] Falling back from ${model} to ${nextModel}...`);
+        return callGemini(prompt, systemInstruction, nextModel);
       }
       return null;
     }
@@ -145,9 +157,14 @@ export async function callGemini(prompt, systemInstruction = '', model = CONFIG.
   } catch (err) {
     clearTimeout(timeout);
     console.warn(`[Gemini] Call to ${model} failed/timed out:`, err.message);
-    if (model === CONFIG.GEMINI_PRIMARY_MODEL && CONFIG.GEMINI_FALLBACK_MODEL) {
-      console.log(`[Gemini] Retrying with fallback ${CONFIG.GEMINI_FALLBACK_MODEL}...`);
-      return callGemini(prompt, systemInstruction, CONFIG.GEMINI_FALLBACK_MODEL);
+
+    const nextModel = model === CONFIG.GEMINI_PRIMARY_MODEL
+      ? CONFIG.GEMINI_FALLBACK_MODEL
+      : (model === CONFIG.GEMINI_FALLBACK_MODEL ? 'gemini-2.5-flash' : null);
+
+    if (nextModel) {
+      console.log(`[Gemini] Retrying with fallback ${nextModel}...`);
+      return callGemini(prompt, systemInstruction, nextModel);
     }
     return null;
   }
