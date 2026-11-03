@@ -27,7 +27,7 @@ export default function AdminLogin() {
     // never trip it, but a true hang now surfaces an actionable error
     // instead of a stuck button.
     const ac = new AbortController();
-    const timeoutId = setTimeout(() => ac.abort(), 15_000);
+    const timeoutId = setTimeout(() => ac.abort(), 30_000);
 
     try {
       const res = await fetch("/api/admin/signin", {

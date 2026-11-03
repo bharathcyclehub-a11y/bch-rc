@@ -16,7 +16,9 @@ import {
   FOUNDER_BOOTSTRAP_ENABLED,
   type AdminContext,
 } from "@/lib/admin-auth";
-import { DatabaseUnavailableError } from "@/db";
+import { DatabaseUnavailableError, db, withDbRetry } from "@/db";
+import { admins } from "@/db/schema";
+import { eq } from "drizzle-orm";
 import { checkLimits, clientIp } from "@/lib/rate-limit";
 import { logError } from "@/lib/logger";
 
@@ -114,10 +116,7 @@ export async function POST(req: Request) {
 
   if (!signInError && signInData.session) {
     // Authentication succeeded. Now AUTHORIZE in the same request: the user
-    // must be an active admin (or a bootstrappable founder). Returning ok:true
-    // here without this check is what left non-admins authenticated-but-
-    // unauthorized — the layout would then redirect them back to /admin/login
-    // and the button froze on "Signing in…" forever.
+    // must be an active admin (or a bootstrappable founder).
     const authz = await authorize({
       id: signInData.user.id,
       email: body.email,
@@ -141,9 +140,21 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, created: false });
   }
 
-  // 2. Sign-in failed. If this is a founder email, auto-create the user
-  // with the supplied password and try again.
-  if (!FOUNDER_EMAILS.includes(body.email)) {
+  // 2. Sign-in failed. Check if this account already exists in the admins table.
+  // If it already exists, the password was simply wrong — do not attempt or message
+  // about bootstrap.
+  const [existingAdmin] = await withDbRetry(
+    () =>
+      db
+        .select({ id: admins.id })
+        .from(admins)
+        .where(eq(admins.email, body.email))
+        .limit(1),
+    "admins.check-exists",
+    { timeoutMs: 4000 },
+  ).catch(() => [null]);
+
+  if (existingAdmin || !FOUNDER_EMAILS.includes(body.email)) {
     return NextResponse.json(
       { error: "Invalid email or password." },
       { status: 401 },

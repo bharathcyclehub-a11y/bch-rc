@@ -9,7 +9,7 @@
  */
 
 import { eq, sql } from "drizzle-orm";
-import { db } from "@/db";
+import { db, withDbRetry } from "@/db";
 import { appSettings } from "@/db/schema";
 import { logWarn } from "@/lib/logger";
 
@@ -20,10 +20,15 @@ export async function getSetting<T = unknown>(key: string): Promise<T | null> {
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.value as T | null;
   try {
-    const [row] = await db
-      .select({ value: appSettings.value })
-      .from(appSettings)
-      .where(eq(appSettings.key, key));
+    const [row] = await withDbRetry(
+      () =>
+        db
+          .select({ value: appSettings.value })
+          .from(appSettings)
+          .where(eq(appSettings.key, key)),
+      "settings.get",
+      { timeoutMs: 4000 },
+    );
     const value = (row?.value ?? null) as T | null;
     cache.set(key, { value, at: Date.now() });
     return value;
@@ -34,13 +39,18 @@ export async function getSetting<T = unknown>(key: string): Promise<T | null> {
 }
 
 export async function setSetting(key: string, value: unknown, updatedBy: string | null): Promise<void> {
-  await db
-    .insert(appSettings)
-    .values({ key, value, updatedBy, updatedAt: new Date() })
-    .onConflictDoUpdate({
-      target: appSettings.key,
-      set: { value, updatedBy, updatedAt: sql`now()` },
-    });
+  await withDbRetry(
+    () =>
+      db
+        .insert(appSettings)
+        .values({ key, value, updatedBy, updatedAt: new Date() })
+        .onConflictDoUpdate({
+          target: appSettings.key,
+          set: { value, updatedBy, updatedAt: sql`now()` },
+        }),
+    "settings.set",
+    { timeoutMs: 5000 },
+  );
   cache.delete(key);
 }
 
