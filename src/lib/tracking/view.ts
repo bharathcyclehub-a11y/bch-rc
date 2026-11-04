@@ -20,7 +20,7 @@ import { DEFAULT_TRACKING_CONFIG } from "./config";
 import { factsFromRow, storeEstimateFor } from "./exceptions";
 import { CUSTOMER_STATUS_LABEL, isTrackingStatus, type TrackingStatus } from "./status";
 import { formatIstDate, formatIstDateTime, istEndOfDay } from "./time";
-import { loadTrackingConfig } from "./sync";
+import { ensureForwardTracking, loadTrackingConfig, syncTrackingNow } from "./sync";
 
 export type Tone = "positive" | "info" | "attention" | "negative" | "neutral";
 
@@ -158,7 +158,34 @@ export async function getPublicTrackingView(orderId: string, now: Date = new Dat
   const [o] = await db.select().from(orders).where(eq(orders.id, orderId));
   if (!o) return null;
   const cfg = await loadTrackingConfig().catch(() => DEFAULT_TRACKING_CONFIG);
-  const { row, events } = await loadTracking(orderId);
+  let { row, events } = await loadTracking(orderId);
+
+  // If no tracking row exists yet, but the order has an AWB or shipment ID, ensure one
+  if (!row && (o.awbCode || (o.shiprocketShipmentId && o.shiprocketShipmentId !== "undefined"))) {
+    row = await ensureForwardTracking(orderId, now).catch(() => null);
+  }
+
+  // Live on-demand courier sync: if active and stale (>10 min since last success)
+  // or never synced, pull the latest timeline directly from Delhivery / courier.
+  // Throttled by 2-minute attempt window to prevent courier overload.
+  if (
+    row &&
+    row.active &&
+    !["DELIVERED", "CANCELLED", "RTO_DELIVERED"].includes(row.status) &&
+    (!row.lastSyncSuccessAt || now.getTime() - row.lastSyncSuccessAt.getTime() > 10 * 60_000) &&
+    (!row.lastSyncAttemptAt || now.getTime() - row.lastSyncAttemptAt.getTime() > 2 * 60_000)
+  ) {
+    try {
+      await syncTrackingNow(row.id, now);
+      const reloaded = await loadTracking(orderId);
+      if (reloaded.row) {
+        row = reloaded.row;
+        events = reloaded.events;
+      }
+    } catch (err) {
+      logWarn("tracking:live-sync", err instanceof Error ? err.message : String(err), { orderId });
+    }
+  }
 
   const a: Assessment | null = row
     ? assessTracking(factsFromRow(row), {

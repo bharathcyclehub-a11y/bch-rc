@@ -124,4 +124,4 @@ jobs:
           SSHPASS: ${{ secrets.VPS_PASSWORD }}
           APP_DIR: ${{ secrets.VPS_DEPLOY_PATH }}
           APP_PORT: ${{ vars.VPS_APP_PORT || '3000' }}
-          INSTALL_CRONS: ${{ vars.VPS_INSTALL_CRONS || 'false' }}
+          INSTALL_CRONS: ${{ vars.VPS_INSTALL_CRONS || 'true' }}

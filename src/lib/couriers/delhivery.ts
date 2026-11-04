@@ -319,7 +319,9 @@ export const delhiveryAdapter: CourierAdapter = {
     const remark =
       [...new Set([remarkText(pkg?.remarks), (resp.rmk ?? "").trim()].filter(Boolean))].join(" — ") ||
       JSON.stringify(resp).slice(0, 200);
-    // "Duplicate order id": an earlier attempt DID book it — adopt that booking.
+    // "Duplicate order id": an earlier attempt DID book it — adopt that booking
+    // if it is still live; if the earlier waybill was cancelled ("Not Picked" /
+    // X-PNP), retry once with a "-R" refnum suffix so re-booking works cleanly.
     if (/duplicate/i.test(remark)) {
       const existing = await delhiveryAdapter.findBooking(input.orderId);
       if (existing) {
@@ -333,6 +335,9 @@ export const delhiveryAdapter: CourierAdapter = {
           requestId: null,
         };
       }
+      if (!/-R\d*$/.test(input.orderId)) {
+        return delhiveryAdapter.book({ ...input, orderId: `${input.orderId}-R` });
+      }
       throw new DelhiveryAmbiguousError(remark.slice(0, 300));
     }
     if (/partially saved|crashing while saving/i.test(remark)) throw new DelhiveryAmbiguousError(remark.slice(0, 300));
@@ -343,8 +348,8 @@ export const delhiveryAdapter: CourierAdapter = {
   /**
    * The live booking under our order id, if any (GET packages by ref_ids).
    * Unknown ids answer `{ Error: "No such waybill or Order Id found" }`. A
-   * forward shipment cancelled before pickup still reads "Manifested" here,
-   * so a cancelled-by-us booking is excluded by our own records, not this.
+   * forward shipment cancelled before pickup reads "Not Picked" (X-PNP) or
+   * "Canceled" (CN) and is skipped so a re-book doesn't adopt a dead waybill.
    */
   async findBooking(orderId) {
     const data = await dlvFetch<TrackResp>(`/api/v1/packages/json/?ref_ids=${encodeURIComponent(orderId)}`, {
@@ -354,7 +359,7 @@ export const delhiveryAdapter: CourierAdapter = {
       const sh = s.Shipment;
       const awb = String(sh?.AWB ?? "").trim();
       if (!awb || String(sh?.ReferenceNo ?? "").trim() !== orderId) continue;
-      if (sh?.Status?.StatusType === "CN" || /cancel/i.test(sh?.Status?.Status ?? "")) continue;
+      if (sh?.Status?.StatusType === "CN" || /cancel|not picked/i.test(sh?.Status?.Status ?? "")) continue;
       return { awb };
     }
     return null;

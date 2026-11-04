@@ -104,7 +104,7 @@ pm2 save >/dev/null
 BEGIN="# >>> bch-rc managed crons >>>"
 END="# <<< bch-rc managed crons <<<"
 current_tab="$(crontab -l 2>/dev/null | sed "/^$BEGIN\$/,/^$END\$/d" || true)"
-if [ "$INSTALL_CRONS" = "true" ]; then
+if [ "${INSTALL_CRONS:-true}" = "true" ]; then
   CRON="$APP_DIR/current/cron.sh"
   chmod +x "$CRON"
   printf '%s\n' "$current_tab" "$BEGIN" \
