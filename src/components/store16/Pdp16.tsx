@@ -17,6 +17,7 @@ import { useCart16 } from "@/lib/cart-store";
 import { OFFERS } from "@/lib/config";
 import { calcDiscountPct } from "@/lib/utils";
 import { formatINR16, type Store16Product } from "@/lib/store16";
+import { getSkuBySlug } from "@/lib/products";
 import { trackFunnel } from "@/lib/funnel-client";
 
 // Key selling points — the 1:16 hardware is shared across finishes, so these
@@ -40,6 +41,7 @@ export default function Pdp16({ product }: { product: Store16Product }) {
   const [activeImg, setActiveImg] = useState(0);
   const [showStickyBar, setShowStickyBar] = useState(false);
   const onlinePrice = product.priceINR - OFFERS.prepaidDiscountINR;
+  const skuCode = getSkuBySlug(product.slug)?.skuCode;
   const gallery = product.images ?? [];
   // MRP anchor per series (mirrors the lineup card), for the slash + % off.
   const mrpINR = product.series === "Dares" ? 4999 : 3999;
@@ -142,7 +144,7 @@ export default function Pdp16({ product }: { product: Store16Product }) {
 
         <div>
           <span className="font-mono text-[11px] uppercase tracking-[0.25em] text-brand-ink-soft">
-            {product.series} · {product.edition}
+            {product.series} · {product.edition}{skuCode ? ` · SKU: ${skuCode}` : ""}
           </span>
           <div className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.25em] text-brand-red">
             1:16 RC drift car

@@ -130,7 +130,7 @@ export function CatalogueStockEditor({
             <div className="min-w-0 flex-1">
               <p className="truncate text-[13px] font-medium text-brand-ink">{v.name}</p>
               <p className="flex items-center gap-2 text-xs text-admin-muted">
-                <span className="font-mono">{v.slug || "default"}</span>
+                <span className="font-mono">{v.sku || v.slug || "default"}</span>
                 {changed && <span className={cn("font-medium", "text-tone-info")}>was {before === "" ? "—" : before}</span>}
               </p>
             </div>

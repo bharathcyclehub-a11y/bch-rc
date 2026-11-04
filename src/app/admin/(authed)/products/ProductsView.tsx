@@ -209,6 +209,7 @@ export function ProductsView({
           stockMatch(p, state.stock) &&
           (!q ||
             p.name.toLowerCase().includes(q) ||
+            p.skuCode.toLowerCase().includes(q) ||
             p.slug.includes(q) ||
             p.id.toLowerCase().includes(q) ||
             p.variants.some((v) => v.sku?.toLowerCase().includes(q) || v.name.toLowerCase().includes(q))),

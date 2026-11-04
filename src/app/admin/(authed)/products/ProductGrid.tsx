@@ -70,7 +70,7 @@ export function ProductGrid({
               </label>
             </div>
             <div className="flex flex-1 flex-col p-3 md:p-3.5">
-              <p className="truncate text-[11px] font-medium uppercase tracking-[0.04em] text-admin-muted">{p.categoryLabel}</p>
+              <p className="truncate text-[11px] font-medium uppercase tracking-[0.04em] text-admin-muted">{p.categoryLabel} · <span className="font-mono">{p.skuCode}</span></p>
               {selecting ? (
                 <button
                   type="button"

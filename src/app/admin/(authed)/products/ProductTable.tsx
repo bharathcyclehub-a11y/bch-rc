@@ -60,7 +60,8 @@ export function ProductTable({
                       {p.name}
                     </RowLink>
                     <p className="truncate font-mono text-[11px] text-admin-muted">
-                      {p.source === "draft" ? p.slug : p.id}
+                      {p.skuCode}
+                      {p.source === "catalogue" && ` · ${p.id}`}
                       {p.internal && " · internal"}
                     </p>
                   </div>

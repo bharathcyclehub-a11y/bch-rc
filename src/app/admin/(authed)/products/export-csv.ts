@@ -9,10 +9,11 @@ function cell(value: string | number | null | undefined): string {
 
 /** Client-side CSV of the given products (current filter or selection). */
 export function downloadProductsCsv(rows: AdminProduct[], filename = "pocketrc-products.csv") {
-  const header = ["id", "name", "status", "source", "category", "scale", "price_inr", "mrp_inr", "stock", "stock_kind", "variants", "updated_at"];
+  const header = ["id", "sku_code", "name", "status", "source", "category", "scale", "price_inr", "mrp_inr", "stock", "stock_kind", "variants", "updated_at"];
   const lines = rows.map((p) =>
     [
       p.id,
+      p.skuCode,
       p.name,
       PRODUCT_STATUS_META[p.status].label,
       p.source,

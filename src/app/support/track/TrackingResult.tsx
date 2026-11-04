@@ -5,14 +5,11 @@ import Link from "next/link";
 import {
   AlertTriangle,
   Check,
-  CheckCircle2,
   Clock,
   Copy,
   ExternalLink,
   Info,
   RefreshCw,
-  Truck,
-  XCircle,
 } from "lucide-react";
 import type { JourneyStep, PublicTrackingView, Tone } from "@/lib/tracking/view";
 import { WhatsAppIcon } from "@/components/BrandIcons";
@@ -44,23 +41,6 @@ const TONE_CLASS: Record<Tone, string> = {
   negative: "bg-tone-neg-bg text-tone-neg border-tone-neg/30",
   neutral: "bg-tone-neutral-bg text-tone-neutral border-tone-neutral/30",
 };
-
-function StatusIcon({ view, size, className }: { view: PublicTrackingView; size: number; className?: string }) {
-  const p = { size, className, "aria-hidden": true } as const;
-  if (view.orderState === "PAYMENT_PENDING" || view.orderState === "AWAITING_CONFIRMATION") return <Clock {...p} />;
-  switch (view.headline.tone) {
-    case "positive":
-      return <CheckCircle2 {...p} />;
-    case "attention":
-      return <AlertTriangle {...p} />;
-    case "negative":
-      return <XCircle {...p} />;
-    case "info":
-      return <Truck {...p} />;
-    default:
-      return <Info {...p} />;
-  }
-}
 
 const STATE_MESSAGE: Partial<Record<PublicTrackingView["orderState"], string>> = {
   PAYMENT_PENDING:
@@ -122,9 +102,8 @@ export default function TrackingResult({ view, refreshing, refreshError, onRefre
             <p className="font-mono text-base sm:text-lg font-bold text-brand-ink break-all">{view.orderId}</p>
           </div>
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${TONE_CLASS[view.headline.tone]}`}
+            className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold ${TONE_CLASS[view.headline.tone]}`}
           >
-            <StatusIcon view={view} size={14} />
             {view.headline.label}
           </span>
         </div>
@@ -160,10 +139,7 @@ export default function TrackingResult({ view, refreshing, refreshError, onRefre
 
         <dl className="divide-y divide-brand-line border-t border-brand-line text-sm">
           <FactRow label="Current status">
-            <span className="inline-flex items-center justify-end gap-1.5">
-              <StatusIcon view={view} size={15} className="shrink-0" />
-              {facts.currentStatus}
-            </span>
+            <span>{facts.currentStatus}</span>
           </FactRow>
 
           {tracked && (
@@ -209,8 +185,21 @@ export default function TrackingResult({ view, refreshing, refreshError, onRefre
             <FactRow label="Courier">
               <span className="block">{courier.name ?? "Assigned"}</span>
               {courier.awb && (
-                <span className="mt-0.5 flex items-center justify-end gap-1">
-                  <span className="font-mono text-xs break-all">AWB {courier.awb}</span>
+                <span className="mt-0.5 flex items-center justify-end gap-1.5">
+                  {courier.trackingUrl ? (
+                    <a
+                      href={courier.trackingUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-mono text-xs text-brand-red font-semibold hover:underline inline-flex items-center gap-1"
+                      title="Open tracking on courier portal"
+                    >
+                      AWB {courier.awb}
+                      <ExternalLink size={12} aria-hidden />
+                    </a>
+                  ) : (
+                    <span className="font-mono text-xs break-all">AWB {courier.awb}</span>
+                  )}
                   <CopyAwb awb={courier.awb} />
                 </span>
               )}
@@ -227,6 +216,30 @@ export default function TrackingResult({ view, refreshing, refreshError, onRefre
           </FactRow>
         </dl>
       </section>
+
+      {/* ── Direct Courier Portal Link ──────────────────────────────────── */}
+      {courier?.trackingUrl && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-neutral-50 p-4">
+          <div className="min-w-0">
+            <p className="text-xs font-bold text-brand-ink uppercase tracking-wider">
+              {courier.name || "Delhivery"} Official Tracking
+            </p>
+            <p className="text-xs text-brand-ink-soft mt-0.5">
+              View official live carrier scans and transit logs directly on {courier.name || "Delhivery"}.
+            </p>
+          </div>
+          <a
+            href={courier.trackingUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-ink px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-brand-ink-soft transition-colors"
+          >
+            <span>Track on {courier.name || "Delhivery"}</span>
+            <ExternalLink size={14} aria-hidden />
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
+        </div>
+      )}
 
       {/* ── Courier timeline ───────────────────────────────────────────── */}
       {(view.events.length > 0 || orderState === "ACTIVE") && (

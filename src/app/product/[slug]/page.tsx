@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
-import { PRODUCTS, type Sku } from "@/lib/products";
+import { PRODUCTS, formatSkuCode, type Sku } from "@/lib/products";
 import {
   getOverrideForSku,
   applyOverride,
@@ -113,7 +113,7 @@ function productJsonLd(
           "@type": "Product",
           "@id": `${url}#variant-${c.slug}`,
           name: `${sku.name} — ${c.name}`,
-          sku: `${sku.id}-${c.slug}`,
+          sku: formatSkuCode(sku, c.slug),
           color: c.name,
           image: `https://${THEME.domain}${c.image}`,
           brand: { "@type": "Brand", name: THEME.brandName },
@@ -138,8 +138,8 @@ function productJsonLd(
     "@id": `${url}#product`,
     name: sku.name,
     description: `${sku.tagline}. ${sku.bullets.join(" ")}`,
-    sku: sku.id,
-    mpn: sku.id,
+    sku: formatSkuCode(sku),
+    mpn: formatSkuCode(sku),
     image: images,
     category: primaryCat.name,
     color: sku.colors?.length

@@ -67,7 +67,7 @@ export default async function ProductControlCentre({
   const meta = [
     product.categoryLabel,
     product.categoryLabel.includes(product.scale) ? null : product.scale,
-    `SKU ${product.source === "draft" ? product.slug : product.id}`,
+    `SKU ${product.skuCode}`,
     product.updatedAt
       ? `Updated ${formatRelative(product.updatedAt, now).toLowerCase()}${product.updatedBy ? ` by ${product.updatedBy.split("@")[0]}` : ""}`
       : null,
@@ -329,6 +329,7 @@ function Overview({
             <PanelHeader title="Details & Merchandising" />
             <KeyValue
               items={[
+                { label: "SKU code", value: <span className="font-mono">{product.skuCode}</span> },
                 { label: "Category", value: product.categoryLabel },
                 { label: "Scale", value: product.scale },
                 { label: "Badge", value: product.badge ? <Tag>{product.badge}</Tag> : "None" },

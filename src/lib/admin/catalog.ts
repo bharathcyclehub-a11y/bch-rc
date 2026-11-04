@@ -18,7 +18,7 @@ import {
   products as draftTable,
   productVariants as draftVariantTable,
 } from "@/db/schema";
-import { PRODUCTS, getProductById, pdpSpecRows, type Sku } from "@/lib/products";
+import { PRODUCTS, formatSkuCode, getProductById, pdpSpecRows, type Sku } from "@/lib/products";
 import { HUB_CATEGORIES } from "@/lib/hub-categories";
 import { applyOverride, type ProductOverride } from "@/lib/product-overrides";
 import { PAID_STATUSES } from "@/lib/order-status";
@@ -75,6 +75,7 @@ export type AdminVariant = {
 export type AdminProduct = {
   id: string;
   source: "catalogue" | "draft";
+  skuCode: string;
   slug: string;
   name: string;
   image: string | null;
@@ -203,7 +204,7 @@ function toCatalogueProduct(
         name: c.name,
         swatch: c.swatch,
         image: c.image ?? null,
-        sku: null,
+        sku: formatSkuCode(sku, c.slug),
         priceInr: null,
         stock: stock?.has(c.slug) ? (stock.get(c.slug) as number) : null,
       }))
@@ -213,7 +214,7 @@ function toCatalogueProduct(
           name: "Default",
           swatch: null,
           image: sku.heroImage ?? null,
-          sku: null,
+          sku: sku.skuCode,
           priceInr: null,
           stock: stock?.has("") ? (stock.get("") as number) : null,
         },
@@ -224,6 +225,7 @@ function toCatalogueProduct(
     id: sku.id,
     source: "catalogue",
     slug: sku.slug,
+    skuCode: sku.skuCode,
     name: sku.name,
     image: sku.heroImage ?? null,
     scale: sku.scale,
@@ -297,6 +299,7 @@ function toDraftProduct(p: DraftRow, vs: DraftVariantRow[], position: number): A
     id: p.id,
     source: "draft",
     slug: p.slug,
+    skuCode: vs.find((v) => v.sku)?.sku || p.slug.toUpperCase(),
     name: p.name,
     image: p.heroImage,
     scale: p.scale ?? "—",

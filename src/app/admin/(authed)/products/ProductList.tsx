@@ -43,7 +43,7 @@ export function ProductList({
                   {p.name}
                 </Link>
               )}
-              <p className="truncate font-mono text-[11px] text-admin-muted">{p.source === "draft" ? p.slug : p.id}</p>
+              <p className="truncate font-mono text-[11px] text-admin-muted">{p.skuCode}</p>
               <PriceText price={p.priceInr} mrp={p.mrpInr} className="mt-1 text-[13px]" />
               <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                 <ProductStatusBadge status={p.status} />

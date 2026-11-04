@@ -36,7 +36,7 @@ export function VariantStock({
   const live = source === "catalogue";
   const adjustable = live && canAdjust;
   const detail = (v: AdminVariant) =>
-    [live ? v.slug || "default" : v.sku, v.priceInr != null ? `${formatINR(v.priceInr)} override` : null]
+    [v.sku || (live ? v.slug || "default" : null), v.priceInr != null ? `${formatINR(v.priceInr)} override` : null]
       .filter(Boolean)
       .join(" · ");
   const adjust = (v: AdminVariant) => setTarget({ slug: v.slug, name: v.name, stock: v.stock });

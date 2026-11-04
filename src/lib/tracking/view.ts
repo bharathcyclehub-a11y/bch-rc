@@ -172,8 +172,8 @@ export async function getPublicTrackingView(orderId: string, now: Date = new Dat
     row &&
     row.active &&
     !["DELIVERED", "CANCELLED", "RTO_DELIVERED"].includes(row.status) &&
-    (!row.lastSyncSuccessAt || now.getTime() - row.lastSyncSuccessAt.getTime() > 10 * 60_000) &&
-    (!row.lastSyncAttemptAt || now.getTime() - row.lastSyncAttemptAt.getTime() > 2 * 60_000)
+    (!row.lastSyncSuccessAt || now.getTime() - row.lastSyncSuccessAt.getTime() > 30_000) &&
+    (!row.lastSyncAttemptAt || now.getTime() - row.lastSyncAttemptAt.getTime() > 10_000)
   ) {
     try {
       await syncTrackingNow(row.id, now);
@@ -294,11 +294,23 @@ export async function getPublicTrackingView(orderId: string, now: Date = new Dat
     journey: journeyFor(o, row, a, firstTransit?.eventAt ?? null),
     courier:
       row?.awbCode || o.awbCode || (o.courierName ?? "").trim()
-        ? {
-            name: row?.courierName ?? ((o.courierName ?? "").trim() || null),
-            awb: row?.awbCode ?? o.awbCode,
-            trackingUrl: o.trackingUrl,
-          }
+        ? (() => {
+            const awb = row?.awbCode ?? o.awbCode ?? null;
+            const isDelhivery =
+              row?.courierProvider === "delhivery" ||
+              o.courierProvider === "delhivery" ||
+              /delhivery/i.test(row?.courierName ?? o.courierName ?? "");
+            const fallbackUrl = awb
+              ? (isDelhivery
+                  ? `https://www.delhivery.com/track-v2/package/${encodeURIComponent(awb)}`
+                  : `https://shiprocket.co//tracking/${encodeURIComponent(awb)}`)
+              : null;
+            return {
+              name: row?.courierName ?? ((o.courierName ?? "").trim() || (isDelhivery ? "Delhivery" : null)),
+              awb,
+              trackingUrl: o.trackingUrl || fallbackUrl,
+            };
+          })()
         : null,
     facts: {
       currentStatus,

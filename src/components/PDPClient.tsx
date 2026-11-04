@@ -18,7 +18,7 @@ import {
   Sparkles,
   AlertCircle,
 } from "lucide-react";
-import { ALL_SKUS, pdpSpecRows, type Sku } from "@/lib/products";
+import { ALL_SKUS, formatSkuCode, pdpSpecRows, type Sku } from "@/lib/products";
 import { formatINR, calcDiscountPct, cn } from "@/lib/utils";
 import { useCart } from "@/lib/cart-store";
 import { ProductPlaceholder } from "@/components/ProductPlaceholder";
@@ -328,8 +328,8 @@ export default function PDPClient({
               {!stockLoaded ? "Checking stock…" : selectedAvail.label}
             </span>
             <span className="text-[11px] font-mono text-brand-ink-soft">
-              SKU: {sku.id}
-              {selectedColorSlug ? `-${selectedColorSlug}` : ""}
+              SKU: {formatSkuCode(sku, selectedColorSlug)}
+
             </span>
           </div>
 
