@@ -9,6 +9,7 @@ import {
   getDiwaliSaleState,
   type DiwaliSaleState,
 } from "@/lib/config";
+import { triggerCrackerBurst, HeroCrackerFireworks } from "@/components/FestiveCrackerBurst";
 
 /**
  * Hub hero — full-bleed Diwali Sale Hero Banner (100svh minus announcement bar).
@@ -379,9 +380,32 @@ export default function HubHero() {
           className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/80 via-black/35 to-black/25 sm:bg-gradient-to-r sm:from-black/85 sm:via-black/45 sm:to-transparent"
         />
 
+        {/* Atmospheric Diwali Cracker Fireworks bursting in the night sky */}
+        <HeroCrackerFireworks />
+
         {/* Single Unified Content Overlay & Motorsport Countdown Strip */}
         <div className="absolute inset-x-0 top-14 z-20 mx-auto flex max-w-7xl items-start px-3.5 min-[375px]:px-5 sm:inset-0 sm:items-center sm:px-8 lg:px-14">
-          <div className="w-full max-w-md text-left sm:max-w-xl">
+          <div className="relative w-full max-w-md text-left sm:max-w-xl">
+            {/* Ambient Festive Floating Sparkles (Pure CSS composited, respects reduced-motion) */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-8 -left-4 sm:-top-10 sm:-left-8 text-amber-300"
+            >
+              <span className="festive-twinkle inline-block opacity-75">✦</span>
+            </div>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-6 right-8 sm:-top-8 sm:right-16 text-amber-400"
+            >
+              <span className="festive-twinkle-delay-1 inline-block text-xs opacity-60">✨</span>
+            </div>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-28 -right-4 sm:top-24 sm:-right-8 text-amber-300"
+            >
+              <span className="festive-twinkle-delay-2 inline-block text-xs opacity-70">✦</span>
+            </div>
+
             {/* 1. Diwali Sale Promotional Headline (White + Red RC + Yellow SALE) */}
             <h1 className="font-display text-[24px] min-[375px]:text-[28px] font-black uppercase leading-[0.98] tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)] sm:text-5xl lg:text-6xl">
               {isLive ? (
@@ -401,13 +425,17 @@ export default function HubHero() {
               )}
             </h1>
 
-            {/* 2. Discount Headline Badge (Clean dark glass + Brand Red tag — Zero Yellow) */}
-            <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/60 px-3 py-1 text-white shadow-md backdrop-blur-md sm:mt-3.5 sm:px-4 sm:py-1.5">
-              <span className="rounded-full bg-brand-red px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white sm:text-xs">
+            {/* 2. Discount Headline Badge (Clean dark glass + Brand Red tag + Diya accent) */}
+            <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-black/60 px-3 py-1 text-white shadow-md backdrop-blur-md sm:mt-3.5 sm:px-4 sm:py-1.5">
+              <span className="inline-flex items-center gap-1 rounded-full bg-brand-red px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white sm:text-xs">
+                <span aria-hidden className="text-[11px] leading-none">🪔</span>
                 {isEnded ? "FROM ₹999" : "70% – 79% OFF"}
               </span>
               <span className="text-[11px] min-[375px]:text-xs font-extrabold uppercase tracking-wider text-white sm:text-sm">
                 {isEnded ? "DIE-CAST & PRO DRIFT RC" : "ALL PRODUCTS"}
+              </span>
+              <span aria-hidden className="text-[9px] text-amber-300/80 font-bold uppercase tracking-wider hidden min-[420px]:inline-block">
+                · FESTIVE EDITION
               </span>
             </div>
 
@@ -418,12 +446,13 @@ export default function HubHero() {
               hasMounted={hasMounted}
             />
 
-            {/* 4. Main Red CTA Button (Smooth scroll to store section) */}
+            {/* 4. Main Red CTA Button (Festive glow pulse + Smooth scroll to store section) */}
             <div className="mt-3 flex items-center sm:mt-5">
               <a
                 href="#hub-shop"
                 onClick={(e) => {
                   e.preventDefault();
+                  triggerCrackerBurst(e.clientX, e.clientY);
                   const el = document.getElementById("hub-shop");
                   if (el) {
                     el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -432,13 +461,29 @@ export default function HubHero() {
                     window.location.hash = "hub-shop";
                   }
                 }}
-                className="group inline-flex items-center gap-2 rounded-full bg-brand-red px-5 py-2.5 text-xs min-[375px]:text-sm font-bold text-white shadow-[0_8px_24px_rgba(225,29,42,0.45)] transition-colors hover:bg-brand-red-hover sm:px-7 sm:py-3.5 sm:text-base cursor-pointer"
+                className="group relative inline-flex items-center gap-2 rounded-full bg-brand-red px-5 py-2.5 text-xs min-[375px]:text-sm font-bold text-white shadow-[0_8px_24px_rgba(225,29,42,0.45)] transition-all hover:bg-brand-red-hover sm:px-7 sm:py-3.5 sm:text-base cursor-pointer festive-glow-pulse"
               >
-                {isPre
-                  ? "Explore Diwali Deals · From ₹999"
-                  : isLive
-                    ? "Shop Diwali Sale · 79% OFF"
-                    : "Shop All RC Cars · From ₹999"}
+                {/* Subtle corner cracker sparkle on hover */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-1.5 -right-1.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100 text-amber-300"
+                >
+                  ✨
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-1 -left-1 opacity-0 transition-opacity duration-200 group-hover:opacity-100 text-amber-300 text-[10px]"
+                >
+                  ✦
+                </span>
+
+                <span>
+                  {isPre
+                    ? "Explore Diwali Deals · From ₹999"
+                    : isLive
+                      ? "Shop Diwali Sale · 79% OFF"
+                      : "Shop All RC Cars · From ₹999"}
+                </span>
                 <span
                   aria-hidden
                   className="transition-transform group-hover:translate-x-1"
@@ -448,6 +493,14 @@ export default function HubHero() {
               </a>
             </div>
           </div>
+        </div>
+
+        {/* Subtle Diwali Anaar / Sparkler Embers rising from the diya glow */}
+        <div aria-hidden className="pointer-events-none absolute bottom-10 right-16 hidden lg:block z-20">
+          <span className="festive-ember absolute -left-4 bottom-0 block h-2 w-2 rounded-full bg-amber-300" style={{ ["--drift" as string]: "16px", ["--duration" as string]: "2.8s", ["--delay" as string]: "0.2s" }} />
+          <span className="festive-ember absolute left-4 bottom-2 block h-1.5 w-1.5 rounded-full bg-orange-400" style={{ ["--drift" as string]: "-12px", ["--duration" as string]: "2.2s", ["--delay" as string]: "0.9s" }} />
+          <span className="festive-ember absolute left-10 bottom-0 block h-2 w-2 rounded-full bg-yellow-300" style={{ ["--drift" as string]: "10px", ["--duration" as string]: "3.1s", ["--delay" as string]: "1.5s" }} />
+          <span className="festive-ember absolute left-16 bottom-3 block h-1.5 w-1.5 rounded-full bg-amber-400" style={{ ["--drift" as string]: "-18px", ["--duration" as string]: "2.5s", ["--delay" as string]: "2.0s" }} />
         </div>
       </div>
     </section>

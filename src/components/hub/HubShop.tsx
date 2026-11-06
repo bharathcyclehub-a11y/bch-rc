@@ -9,6 +9,8 @@ import { HubProductCard } from "@/components/hub/HubProductCard";
 import { useLiveStock } from "@/lib/use-live-stock";
 import { resolveProductAvailability, type ProductOverride } from "@/lib/availability";
 import { cn } from "@/lib/utils";
+import MarigoldToran from "@/components/MarigoldToran";
+import { triggerCrackerBurst } from "@/components/FestiveCrackerBurst";
 
 const PREVIEW_COUNT = 3;
 
@@ -104,6 +106,18 @@ export default function HubShop({
       className="scroll-mt-16 sm:scroll-mt-20 border-b border-brand-line/60 bg-brand-cream py-6 sm:py-10"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        {/* Traditional Marigold (Genda Phool & Mango Leaf) Toran Accent */}
+        <MarigoldToran className="mb-3 sm:mb-4" />
+
+        {/* Subtle festive category header banner */}
+        <div className="mb-4 sm:mb-6 text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-800 shadow-xs">
+            <span aria-hidden className="text-amber-600">🪔</span>
+            <span>DIWALI FESTIVE PICKS</span>
+            <span aria-hidden className="text-amber-500">✨</span>
+          </span>
+        </div>
+
         {/* Category Selector: 4 compact circular categories */}
         <div className="mx-auto max-w-4xl">
           <div className="grid grid-cols-4 gap-2 sm:gap-6">
@@ -120,6 +134,7 @@ export default function HubShop({
                     onClick={(e) => {
                       if (!e.metaKey && !e.ctrlKey && !e.shiftKey) {
                         e.preventDefault();
+                        triggerCrackerBurst(e.clientX, e.clientY);
                         setActive(c.key);
                       }
                     }}
@@ -128,10 +143,10 @@ export default function HubShop({
                   >
                     <span
                       className={cn(
-                        "relative block aspect-square w-16 overflow-hidden rounded-full bg-white ring-2 transition-all duration-200 group-hover:scale-105 sm:w-24",
+                        "relative block aspect-square w-16 overflow-hidden rounded-full bg-white ring-2 transition-all duration-200 group-hover:scale-105 sm:w-24 group-hover:ring-amber-400 group-hover:shadow-[0_0_12px_rgba(245,158,11,0.35)]",
                         isActive
                           ? "ring-brand-red shadow-sm"
-                          : "ring-brand-line group-hover:ring-brand-red/60",
+                          : "ring-brand-line",
                       )}
                     >
                       <Image
@@ -180,6 +195,7 @@ export default function HubShop({
               <div className="hidden items-center justify-center lg:flex">
                 <Link
                   href={cat.url}
+                  onClick={(e) => triggerCrackerBurst(e.clientX, e.clientY)}
                   className="group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-brand-red px-7 py-3.5 text-base font-semibold text-white shadow-md animate-heartbeat hover:bg-brand-red-hover transition-colors"
                 >
                   View Virtual Store
@@ -192,6 +208,7 @@ export default function HubShop({
             <div className="mt-4 flex justify-center sm:mt-6 lg:hidden">
               <Link
                 href={cat.url}
+                onClick={(e) => triggerCrackerBurst(e.clientX, e.clientY)}
                 className="group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-brand-red px-7 py-3.5 text-base font-semibold text-white shadow-md animate-heartbeat hover:bg-brand-red-hover transition-colors"
               >
                 View Virtual Store

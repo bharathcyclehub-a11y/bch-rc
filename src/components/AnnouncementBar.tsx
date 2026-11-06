@@ -1,43 +1,48 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ANNOUNCEMENTS } from "@/lib/copy";
 import {
   DIWALI_SALE,
   formatIstTimestamp,
   getDiwaliSaleState,
   type DiwaliSaleState,
 } from "@/lib/config";
+import { SparkleStar } from "@/components/FestiveIcons";
 
 const LAUNCH_LABEL_UPPER = formatIstTimestamp(DIWALI_SALE.startMs).toUpperCase();
 
-function getHeadlineAnnouncement(state: DiwaliSaleState): string {
-  if (state === "pre") {
-    return `🪔 DIWALI SALE LAUNCHES ${LAUNCH_LABEL_UPPER} — All Products 70%–79% OFF · Mini RC from ₹999 · 1:16 Pro Drift ₹1,989`;
-  }
-  if (state === "live") {
-    return "🪔 DIWALI SALE LIVE NOW — All Products 70%–79% OFF · Mini RC from ₹999 · 1:16 Pro Drift ₹1,989";
-  }
-  return "Dispatched within 24 hrs from Bangalore · Mini RC from ₹999 · 1:16 Pro Drift ₹1,989";
+function getFestiveAnnouncements(state: DiwaliSaleState) {
+  const headline =
+    state === "pre"
+      ? `🪔 DIWALI SALE LAUNCHES ${LAUNCH_LABEL_UPPER} — Gift-Ready RC Cars · 70%–79% OFF · From ₹999`
+      : state === "live"
+        ? "🪔 DIWALI MEGA SALE LIVE NOW — Gift-Ready RC Cars · 70%–79% OFF · From ₹999"
+        : "🪔 Diwali Celebration — Handpicked Gift-Ready RC Cars & Bundles";
+
+  return [
+    { emoji: "🪔", text: headline },
+    { emoji: "🎁", text: "Festive Gifting & Family Race Bundles · Extra 15% OFF on Multi-Car Packs" },
+    { emoji: "⚡", text: "Pay Online with UPI → Extra ₹100 Bonus Discount · Free Express Shipping" },
+    { emoji: "📦", text: "Pan-India COD Available · 7-Day Replacement · Real WhatsApp Support" },
+  ];
 }
 
 function Track({ state }: { state: DiwaliSaleState }) {
-  const headline = getHeadlineAnnouncement(state);
-  const items = ANNOUNCEMENTS.filter((a) => a.tag !== "CODE").map((a, idx) =>
-    idx === 0 ? { ...a, text: headline } : a,
-  );
+  const items = getFestiveAnnouncements(state);
 
   return (
     <>
       {items.map((a, i) => (
         <span
           key={i}
-          className="inline-flex items-center gap-1.5 shrink-0 text-white"
+          className="inline-flex items-center gap-1.5 shrink-0 text-white font-medium"
         >
-          {a.emoji && <span aria-hidden>{a.emoji}</span>}
+          {a.emoji && <span aria-hidden className="text-amber-300">{a.emoji}</span>}
           <span>{a.text}</span>
           {i < items.length - 1 && (
-            <span aria-hidden className="text-white/40 ml-4">·</span>
+            <span aria-hidden className="inline-flex items-center mx-4 text-amber-300/70">
+              <SparkleStar size={10} className="festive-twinkle" />
+            </span>
           )}
         </span>
       ))}
@@ -70,8 +75,8 @@ export function AnnouncementBar() {
     <div
       role="status"
       aria-live="polite"
-      aria-label="Site announcements"
-      className="relative z-40 bg-brand-red text-white text-[12px] sm:text-[13px] font-medium tracking-wide overflow-hidden"
+      aria-label="Festive Diwali announcements and offers"
+      className="relative z-40 bg-gradient-to-r from-[#991b1b] via-brand-red to-[#991b1b] border-b border-amber-400/30 text-white text-[12px] sm:text-[13px] font-medium tracking-wide overflow-hidden shadow-sm"
     >
       <div className="h-8 flex items-center">
         <div className="flex shrink-0 gap-4 whitespace-nowrap pr-4 animate-marquee motion-reduce:animate-none">

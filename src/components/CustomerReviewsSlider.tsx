@@ -166,6 +166,11 @@ export default function CustomerReviewsSlider({ compact = false }: { compact?: b
       className={`bg-brand-cream border-y border-brand-line ${compact ? "py-7" : "py-10"} sm:py-16`}
     >
       <header className={`text-center ${compact ? "mb-4" : "mb-6"} sm:mb-10 px-4`}>
+        <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-50 px-3 py-0.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-amber-800 shadow-xs">
+          <span aria-hidden>✨</span>
+          <span>Gifted, raced, and loved this festive season</span>
+          <span aria-hidden>🪔</span>
+        </div>
         <p className="text-[10px] sm:text-xs font-mono uppercase tracking-widest text-brand-red">
           Real buyers · real cars
         </p>
