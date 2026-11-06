@@ -31,6 +31,51 @@ export const OFFERS = {
 } as const;
 
 /**
+ * Authoritative Diwali Sale campaign configuration (Asia/Kolkata IST).
+ * Used across the homepage hero countdown and sitewide announcement bar.
+ */
+export type DiwaliSaleState = "pre" | "live" | "ended";
+
+export const DIWALI_SALE = {
+  startIso: "2026-11-07T09:00:00+05:30",
+  endIso: "2026-11-17T09:00:00+05:30",
+  startMs: new Date("2026-11-07T09:00:00+05:30").getTime(),
+  endMs: new Date("2026-11-17T09:00:00+05:30").getTime(),
+  timeZone: "Asia/Kolkata",
+  discountRangeLabel: "70% – 79% OFF",
+  maxDiscountPct: 79,
+} as const;
+
+export function getDiwaliSaleState(nowMs: number): DiwaliSaleState {
+  if (nowMs < DIWALI_SALE.startMs) return "pre";
+  if (nowMs < DIWALI_SALE.endMs) return "live";
+  return "ended";
+}
+
+const IST_FORMATTER = new Intl.DateTimeFormat("en-IN", {
+  timeZone: DIWALI_SALE.timeZone,
+  day: "numeric",
+  month: "short",
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+});
+
+/**
+ * Formats an epoch timestamp in Asia/Kolkata IST, e.g. "6 Nov, 9:00 am IST".
+ */
+export function formatIstTimestamp(ms: number): string {
+  const parts = IST_FORMATTER.formatToParts(new Date(ms));
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  const day = get("day");
+  const month = get("month");
+  const hour = get("hour");
+  const minute = get("minute");
+  const dayPeriod = get("dayPeriod").toUpperCase();
+  return `${day} ${month} · ${hour}:${minute} ${dayPeriod} IST`;
+}
+
+/**
  * Partial-prepaid COD confirmation fee — what the customer pays upfront via
  * Razorpay when they pick "Pay X now and rest Cash on Delivery". The rest
  * (total - confirmation fee) is collected by the courier at the door.

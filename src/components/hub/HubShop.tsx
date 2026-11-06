@@ -101,7 +101,7 @@ export default function HubShop({
     <section
       id="hub-shop"
       aria-label="Shop by Category"
-      className="border-b border-brand-line/60 bg-brand-cream py-6 sm:py-10"
+      className="scroll-mt-16 sm:scroll-mt-20 border-b border-brand-line/60 bg-brand-cream py-6 sm:py-10"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* Category Selector: 4 compact circular categories */}

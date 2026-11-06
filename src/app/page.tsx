@@ -115,8 +115,8 @@ export default async function Page() {
         {/* best-sellers — one pick per range, each CTA opens that PDP */}
         <HubBestSellers />
 
-        {/* pocket-performance promo banner (full-bleed) */}
-        <HubPerfBanner />
+        {/* pocket-performance promo banner (hidden: only keep diwali sale countdown) */}
+        {/* <HubPerfBanner /> */}
 
         {/* drift video — clip + tagline */}
         <HubDriftVideo />
