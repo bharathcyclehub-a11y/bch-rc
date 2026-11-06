@@ -21,7 +21,8 @@ function getFestiveAnnouncements(state: DiwaliSaleState) {
 
   return [
     { emoji: "🪔", text: headline },
-    { emoji: "🎁", text: "Festive Gifting & Family Race Bundles · Extra 15% OFF on Multi-Car Packs" },
+    { emoji: "🎁", text: "Buy for ₹10K+ & Win ₹5,000 Gifts — Only 10 Lucky Customers!" },
+    { emoji: "🏎️", text: "Festive Gifting & Family Race Bundles · Extra 15% OFF on Multi-Car Packs" },
     { emoji: "⚡", text: "Pay Online with UPI → Extra ₹100 Bonus Discount · Free Express Shipping" },
     { emoji: "📦", text: "Pan-India COD Available · 7-Day Replacement · Real WhatsApp Support" },
   ];

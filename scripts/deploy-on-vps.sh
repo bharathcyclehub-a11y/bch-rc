@@ -12,13 +12,13 @@ export PATH="$HOME/.npm-global/bin:/usr/local/bin:$PATH"
 echo "Node: $(node -v) — Building $SHA"
 
 rm -rf "$WORK"
-mkdir -p "$WORK"
+mkdir -p "$WORK/public"
 tar -xzf /tmp/code.tar.gz -C "$WORK"
 cd "$WORK"
 
-# Copy public directory from current release
+# Copy public directory from current release without nesting
 if [ -d "$APP_DIR/current/public" ]; then
-  cp -r "$APP_DIR/current/public" "$WORK/public"
+  cp -rn "$APP_DIR/current/public/." "$WORK/public/" 2>/dev/null || cp -r "$APP_DIR/current/public/." "$WORK/public/"
 fi
 
 echo "Installing npm dependencies (with linux-x64 sharp)..."
@@ -71,4 +71,3 @@ echo "Tracking endpoint healthy!"
 
 rm -rf "$WORK" /tmp/code.tar.gz
 echo "SUCCESS: $SHA is live and fully styled!"
-
