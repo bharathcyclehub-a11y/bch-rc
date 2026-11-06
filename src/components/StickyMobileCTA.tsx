@@ -58,7 +58,7 @@ export default function StickyMobileCTA({
     useCart.getState().open();
   };
 
-  const prepaidPrice = hero.retailINR - THEME.prepaidDiscountINR;
+  const price = hero.retailINR;
 
   return (
     <AnimatePresence>
@@ -78,12 +78,9 @@ export default function StickyMobileCTA({
                 {hero.name}
               </div>
               <div className="text-lg font-bold text-brand-ink leading-tight flex items-baseline gap-1.5">
-                <span>{formatINR(prepaidPrice)}</span>
+                <span>{formatINR(price)}</span>
                 <span className="text-xs text-brand-ink-soft line-through font-normal">
                   {formatINR(hero.mrpINR)}
-                </span>
-                <span className="hidden sm:inline text-[10px] font-mono uppercase tracking-widest text-success ml-1">
-                  online
                 </span>
               </div>
             </div>

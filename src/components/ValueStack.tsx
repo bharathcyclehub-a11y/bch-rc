@@ -27,7 +27,7 @@ import { getHeroSku } from "@/lib/products";
 import { formatINR } from "@/lib/utils";
 
 const HERO = getHeroSku();
-const ONLINE_PRICE = HERO.retailINR - OFFERS.prepaidDiscountINR;
+const PRICE = HERO.retailINR;
 
 type StackItem = {
   icon: typeof Gift;
@@ -75,7 +75,7 @@ const STACK: StackItem[] = [
 ];
 
 const TOTAL_VALUE = STACK.reduce((s, i) => s + i.value, 0) + 199; // +₹199 for guarantee
-const SAVE = TOTAL_VALUE - ONLINE_PRICE;
+const SAVE = TOTAL_VALUE - PRICE;
 
 export default function ValueStack() {
   return (
@@ -86,7 +86,7 @@ export default function ValueStack() {
             What you actually get
           </p>
           <h2 className="font-display text-lg sm:text-2xl font-bold text-brand-ink mt-1 text-balance">
-            {formatINR(TOTAL_VALUE)} of car. You pay {formatINR(ONLINE_PRICE)}.
+            {formatINR(TOTAL_VALUE)} of car. You pay {formatINR(PRICE)}.
           </h2>
         </div>
 
@@ -129,7 +129,7 @@ export default function ValueStack() {
           </div>
           <div className="flex items-baseline gap-2">
             <span className="font-bold text-base sm:text-lg tabular-nums">
-              {formatINR(ONLINE_PRICE)}
+              {formatINR(PRICE)}
             </span>
             <span className="text-white/85 text-[11px] sm:text-xs font-mono uppercase tracking-widest">
               save {formatINR(SAVE)}
@@ -138,7 +138,7 @@ export default function ValueStack() {
         </div>
 
         <p className="text-center text-[10px] sm:text-xs text-brand-ink-soft mt-2 font-mono uppercase tracking-widest">
-          COD → {formatINR(HERO.retailINR)} · 7-day replacement
+          Cash on Delivery available · 7-day replacement
         </p>
       </div>
     </section>

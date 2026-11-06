@@ -144,7 +144,7 @@ function buildCollectionJsonLd(
           offers: {
             "@type": "Offer",
             priceCurrency: "INR",
-            price: onlinePrice.toString(),
+            price: sku.retailINR.toString(),
             availability: schemaAvailabilityUrl(avail.status),
             url: `https://${THEME.domain}/product/${sku.slug}`,
           },

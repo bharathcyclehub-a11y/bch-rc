@@ -141,10 +141,10 @@ export function HubProductCard({
   const [slug, setSlug] = useState<string | null>(sku.colors?.[0]?.slug ?? null);
   const [notifyOpen, setNotifyOpen] = useState(false);
 
-  const online = sku.retailINR - THEME.prepaidDiscountINR;
+  const price = sku.retailINR;
   const hasMrp = sku.mrpINR > sku.retailINR;
-  const saveINR = sku.mrpINR - online;
-  const offPct = calcDiscountPct(sku.mrpINR, online);
+  const saveINR = sku.mrpINR - price;
+  const offPct = calcDiscountPct(sku.mrpINR, price);
 
   // Authoritative availability for the whole product & the currently selected colour
   const productAvail = resolveProductAvailability(sku, stockMap, ov);
@@ -220,7 +220,7 @@ export function HubProductCard({
       via: goToCheckout ? "hub_buynow" : "hub",
     });
     if (goToCheckout) {
-      trackInitiateCheckout(online);
+      trackInitiateCheckout(price);
       router.push("/checkout");
     }
   };
@@ -528,7 +528,7 @@ export function HubProductCard({
               <div className="-mt-0.5">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="text-xl font-extrabold leading-none tracking-tight text-brand-ink sm:text-2xl">
-                    {formatINR(online)}
+                    {formatINR(price)}
                   </span>
                   {hasMrp && offPct > 0 && (
                     <span className="shrink-0 rounded-md bg-brand-red px-1.5 py-0.5 text-[10px] font-extrabold uppercase leading-none tracking-wide text-white">
@@ -551,7 +551,7 @@ export function HubProductCard({
                     )}
                   </div>
                 )}
-                <EmiBadge priceInr={online} variant="card" className="mt-1" />
+                <EmiBadge priceInr={price} variant="card" className="mt-1" />
               </div>
 
               <div className="mt-auto flex flex-col gap-1.5 pt-1.5 sm:gap-2">

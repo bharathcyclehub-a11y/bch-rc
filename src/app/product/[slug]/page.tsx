@@ -121,7 +121,7 @@ function productJsonLd(
             "@type": "Offer",
             url: `${url}?color=${c.slug}`,
             priceCurrency: "INR",
-            price: onlinePrice.toString(),
+            price: sku.retailINR.toString(),
             availability: schemaAvailabilityUrl(varAvail.status),
             itemCondition: "https://schema.org/NewCondition",
             priceValidUntil: "2027-12-31",

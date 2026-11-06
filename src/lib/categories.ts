@@ -885,8 +885,7 @@ function buildProductSeoFields(
     "skuId" | "scale" | "colorNames" | "seoTitle" | "seoDescription" | "primaryImageAlt"
   >,
 ): { seoTitle: string; seoDescription: string; primaryImageAlt: string } {
-  const onlinePrice = Math.max(0, sku.retailINR - 100);
-  const formattedOnline = `₹${onlinePrice.toLocaleString("en-IN")}`;
+  const formattedPrice = `₹${sku.retailINR.toLocaleString("en-IN")}`;
   const colorCount = sku.colors?.length ?? 0;
   const colorSuffix =
     colorCount > 1 ? ` (${colorCount} Colours)` : "";
@@ -906,7 +905,7 @@ function buildProductSeoFields(
     typeLabel = "Die-Cast RC Car";
   }
 
-  const seoTitle = `${sku.name} (${sku.scale} ${typeLabel})${colorSuffix} – ${formattedOnline} | Pocket RC Cars India`;
+  const seoTitle = `${sku.name} (${sku.scale} ${typeLabel})${colorSuffix} – ${formattedPrice} | Pocket RC Cars India`;
 
   const featureSnippet =
     sku.bullets?.[0] ??

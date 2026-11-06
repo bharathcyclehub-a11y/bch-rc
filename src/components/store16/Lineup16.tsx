@@ -119,10 +119,7 @@ function Card16({ p, index }: { p: Store16Product; index: number }) {
         <div className="-mt-1">
           <div className="flex flex-wrap items-baseline gap-2">
             <span className="text-xl font-bold text-brand-ink sm:text-2xl">
-              {formatINR16(onlinePrice)}
-            </span>
-            <span className="font-mono text-[10px] uppercase tracking-widest text-brand-ink-soft">
-              online
+              {formatINR16(p.priceINR)}
             </span>
             <span className="text-xs text-brand-ink-soft line-through">
               {formatINR16(mrpINR)}
@@ -143,7 +140,7 @@ function Card16({ p, index }: { p: Store16Product; index: number }) {
             className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-brand-red px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-red-hover"
           >
             <Zap size={15} aria-hidden />
-            Buy now — {formatINR16(onlinePrice)}
+            Buy now — {formatINR16(p.priceINR)}
           </button>
           <button
             type="button"

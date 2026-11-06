@@ -655,7 +655,6 @@ export default function PDPClient({
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                       {alternatives.map((alt) => {
-                        const altOnline = Math.max(0, alt.retailINR - 100);
                         return (
                           <Link
                             key={alt.id}
@@ -686,7 +685,7 @@ export default function PDPClient({
                                 {alt.cardTitle ?? alt.name}
                               </div>
                               <div className="mt-0.5 text-xs font-extrabold text-emerald-700">
-                                {formatINR(altOnline)} online →
+                                {formatINR(alt.retailINR)} →
                               </div>
                             </div>
                           </Link>

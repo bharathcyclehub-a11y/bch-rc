@@ -45,8 +45,8 @@ export default function Pdp16({ product }: { product: Store16Product }) {
   const gallery = product.images ?? [];
   // MRP anchor per series (mirrors the lineup card), for the slash + % off.
   const mrpINR = product.series === "Dares" ? 4999 : 3999;
-  const savings = mrpINR - onlinePrice;
-  const pct = calcDiscountPct(mrpINR, onlinePrice);
+  const savings = mrpINR - product.priceINR;
+  const pct = calcDiscountPct(mrpINR, product.priceINR);
 
   // Funnel: product_view fires once when the 1:16 PDP mounts (this store had no
   // product_view / add_to_cart instrumentation, so the prc16 funnel read empty).
@@ -158,10 +158,7 @@ export default function Pdp16({ product }: { product: Store16Product }) {
           <div className="mt-5">
             <div className="flex flex-wrap items-baseline gap-2">
               <span className="text-3xl font-bold text-brand-ink sm:text-4xl">
-                {formatINR16(onlinePrice)}
-              </span>
-              <span className="font-mono text-[10px] uppercase tracking-widest text-brand-ink-soft">
-                online
+                {formatINR16(product.priceINR)}
               </span>
               <span className="text-base text-brand-ink-soft line-through">
                 {formatINR16(mrpINR)}
@@ -193,7 +190,7 @@ export default function Pdp16({ product }: { product: Store16Product }) {
               className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-red px-8 py-4 text-base font-semibold text-white shadow-xl transition-transform hover:scale-[1.01] active:scale-[0.99]"
             >
               <Zap className="h-4 w-4" aria-hidden />
-              Buy now — {formatINR16(onlinePrice)}
+              Buy now — {formatINR16(product.priceINR)}
             </button>
 
             <button
@@ -281,10 +278,7 @@ export default function Pdp16({ product }: { product: Store16Product }) {
             </div>
             <div className="flex items-baseline gap-1.5 leading-tight">
               <span className="text-lg font-bold text-brand-ink">
-                {formatINR16(onlinePrice)}
-              </span>
-              <span className="font-mono text-[10px] uppercase tracking-widest text-brand-ink-soft">
-                online
+                {formatINR16(product.priceINR)}
               </span>
             </div>
           </div>
