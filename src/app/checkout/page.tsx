@@ -46,6 +46,7 @@ import {
   bundleDiscountInr,
   bundleTierLabel,
   computeCodConfirmationFee,
+  computeBothSideCourierFee,
   emiMonthlyInr,
 } from "@/lib/config";
 import { formatINR } from "@/lib/utils";
@@ -485,16 +486,11 @@ function CheckoutPageInner() {
   }
 
   const shipping = subtotal >= OFFERS.freeShippingMinINR ? 0 : 85;
-  const codFee =
-    payment === "cod" && subtotal < OFFERS.codFeeAppliesBelowINR
-      ? OFFERS.codFeeINR
-      : 0;
-  // Partial-prepaid CoD upfront amount (10 % of subtotal, ₹100-300, ₹50 step).
-  // Shown in the CoD option's right-side number + subtitle copy.
-  const codConfirmation = computeCodConfirmationFee(
-    subtotal,
-    is16 ? COD_CONFIRMATION_16_MAX_INR : undefined,
-  );
+  const cartScales = lines.map((l) => l.sku.scale || "1:64");
+  const bothSideCourierFee = computeBothSideCourierFee(cartScales);
+  const codFee = payment === "cod" ? bothSideCourierFee : 0;
+  // Non-refundable both-side shipping cover collected upfront via Razorpay
+  const codConfirmation = payment === "cod" ? bothSideCourierFee : 0;
   // Prepaid discount applies to any online method (UPI *or* EMI) — EMI is a
   // card charge, so it's prepaid too. Only COD forgoes the ₹100 off.
   const prepaidDiscount = payment !== "cod" ? OFFERS.prepaidDiscountINR : 0;
@@ -1881,12 +1877,12 @@ function CheckoutPageInner() {
                     <div className="font-semibold text-brand-ink">
                       {codDisabled
                         ? "Cash on Delivery"
-                        : `Pay ₹${codConfirmation} now and rest Cash on Delivery`}
+                        : `Pay ₹${codConfirmation} now (courier cover) · rest Cash on Delivery`}
                     </div>
                     <div className="text-sm text-brand-ink-soft mt-1">
                       {codDisabled
                         ? "Not available for this pincode — pay online to order."
-                        : `Pay ₹${codConfirmation} now and ₹${total - codConfirmation} on delivery.`}
+                        : `Pay ₹${codConfirmation} upfront (both-side courier cover) · Pay ₹${total - codConfirmation} in cash to courier on delivery.`}
                     </div>
                   </div>
                   {!codDisabled && (
@@ -1895,7 +1891,7 @@ function CheckoutPageInner() {
                         ₹{codConfirmation}
                       </div>
                       <div className="text-[10px] font-mono uppercase tracking-wider text-brand-ink-soft mt-0.5">
-                        now
+                        upfront
                       </div>
                     </div>
                   )}
@@ -2013,9 +2009,12 @@ function CheckoutPageInner() {
               </p>
             )}
             {codFee > 0 && (
-              <div className="flex justify-between">
-                <span>COD fee</span>
-                <span>{formatINR(codFee)}</span>
+              <div className="flex justify-between items-start">
+                <div>
+                  <span className="font-medium text-brand-ink">COD Courier Surcharge</span>
+                  <div className="text-[11px] text-brand-ink-soft">Both-side courier cover · Paid upfront</div>
+                </div>
+                <span className="font-semibold text-brand-ink">+{formatINR(codFee)}</span>
               </div>
             )}
             {/* Prepaid + bundle bonuses are hidden for a bargain order — the

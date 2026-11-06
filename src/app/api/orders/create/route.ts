@@ -38,6 +38,7 @@ import {
   OFFERS,
   bundleDiscountInr,
   computeCodConfirmationFee,
+  computeBothSideCourierFee,
   COD_CONFIRMATION_16_MAX_INR,
 } from "@/lib/config";
 import { razorpay } from "@/lib/razorpay";
@@ -301,25 +302,16 @@ export async function POST(req: NextRequest) {
 
   // ── 2. Compute fees + total server-side ────────────────────────
   const shipping = subtotal >= OFFERS.freeShippingMinINR ? 0 : 85;
-  const codFee =
-    body.paymentMethod === "COD" && subtotal < OFFERS.codFeeAppliesBelowINR
-      ? OFFERS.codFeeINR
-      : 0;
+  const cartScales = lineItems.map((li) => {
+    const sku = PRODUCTS.find((p) => p.id === li.skuId);
+    return sku?.scale || "1:64";
+  });
+  const bothSideCourierFee = computeBothSideCourierFee(cartScales);
+  const codFee = body.paymentMethod === "COD" ? bothSideCourierFee : 0;
+  // Non-refundable both-side shipping cover collected upfront via Razorpay
+  const confirmationFee = body.paymentMethod === "COD" ? bothSideCourierFee : 0;
   const prepaidDiscount =
     body.paymentMethod !== "COD" ? OFFERS.prepaidDiscountINR : 0;
-
-  const is16Order =
-    lineItems.length > 0 &&
-    lineItems.every(
-      (li) => PRODUCTS.find((p) => p.id === li.skuId)?.scale === "1:16",
-    );
-  const confirmationFee =
-    body.paymentMethod === "COD"
-      ? computeCodConfirmationFee(
-          subtotal,
-          is16Order ? COD_CONFIRMATION_16_MAX_INR : undefined,
-        )
-      : 0;
   const cartQty = body.items.reduce((n, i) => n + i.qty, 0);
   const bundleDiscount = bundleDiscountInr(cartQty, subtotal);
 

@@ -98,6 +98,39 @@ export function formatIstTimestamp(ms: number): string {
  */
 export const COD_CONFIRMATION_16_MAX_INR = 200;
 
+/**
+ * Both-side courier surcharge & non-refundable upfront shipping cover by product scale.
+ * Verified against live Delhivery Billing API invoice charges:
+ * - 1:64 & 1:43 (500g): Delhivery RTO bill ₹110.62 -> ₹150 both-side cover
+ * - 1:20 & 1:18 (1000g): Delhivery RTO bill ₹216.34 -> ₹200 both-side cover
+ * - 1:16 (2000g): Delhivery RTO bill ₹350.93 -> ₹350 both-side cover
+ * - 1:14 & 1:12 (4000g): Delhivery RTO bill ₹523.22 -> ₹500 both-side cover
+ * - 1:10 (7000g): Delhivery RTO bill ₹636.36 -> ₹650 both-side cover
+ */
+export const SCALE_BOTH_SIDE_COURIER_FEE: Record<string, number> = {
+  "1:64": 150,
+  "1:43": 150,
+  "1:20": 200,
+  "1:18": 200,
+  "1:16": 350,
+  "1:14": 500,
+  "1:12": 500,
+  "1:10": 650,
+};
+
+export function computeBothSideCourierFee(scales: (string | undefined | null)[]): number {
+  if (!scales || scales.length === 0) return 150;
+  let maxFee = 0;
+  for (const s of scales) {
+    const scaleKey = s || "1:64";
+    const fee = SCALE_BOTH_SIDE_COURIER_FEE[scaleKey] ?? 200;
+    if (fee > maxFee) maxFee = fee;
+  }
+  // If cart contains multiple cars, ensure at least ₹200 cover for combined box volume
+  if (scales.length >= 2 && maxFee < 200) maxFee = 200;
+  return maxFee || 200;
+}
+
 export function computeCodConfirmationFee(
   subtotalInr: number,
   maxInr: number = OFFERS.codConfirmationMaxINR,

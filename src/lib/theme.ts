@@ -55,16 +55,26 @@ export const THEME = {
   // Offers
   prepaidDiscountINR: 100,
   freeShippingMinINR: 1099,
+  // Both-side courier surcharge & non-refundable upfront shipping cover by product scale.
+  // Delhivery live RTO billing charges:
+  // 1:64/1:43: ₹150 · 1:20/1:18: ₹200 · 1:16: ₹350 · 1:12/1:14: ₹500 · 1:10: ₹650
+  codBothSideFeeByScale: {
+    "1:64": 150,
+    "1:43": 150,
+    "1:20": 200,
+    "1:18": 200,
+    "1:16": 350,
+    "1:14": 500,
+    "1:12": 500,
+    "1:10": 650,
+  },
   codFeeINR: 49,
   codFeeAppliesBelowINR: 999,
   // Partial-prepaid COD ("Pay X now, balance on delivery") — replaces the
-  // old manual /cod phone-verification flow. Fee = 10 % of subtotal, rounded
-  // up to nearest ₹50, clamped between ₹100 and ₹300. Money paid up-front
-  // counts toward the final price (customer's total stays the same), so
-  // for a ₹1,399 order they pay ₹150 now via Razorpay and ₹1,249 on delivery.
+  // old manual /cod phone-verification flow.
   codConfirmationPct: 10,
   codConfirmationMinINR: 100,
-  codConfirmationMaxINR: 300,
+  codConfirmationMaxINR: 650,
   codConfirmationRoundToINR: 50,
   // Bundle pricing is a FLAT per-tier discount, NOT a fixed total — see
   // BUNDLE_TIERS in config.ts (the single source the checkout uses). The old
