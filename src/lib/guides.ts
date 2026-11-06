@@ -90,9 +90,9 @@ export const BUYING_GUIDES: BuyingGuide[] = [
             colB: "20–25 mins via USB-C",
           },
           {
-            attribute: "Starting Online Price",
-            colA: "₹999 online (₹1,099 COD)",
-            colB: "₹1,699 online (₹1,799 COD)",
+            attribute: "Starting Price",
+            colA: "₹999",
+            colB: "₹1,099",
           },
         ],
       },

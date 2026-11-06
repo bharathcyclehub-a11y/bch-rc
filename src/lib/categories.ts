@@ -913,7 +913,7 @@ function buildProductSeoFields(
     sku.tagline ??
     `${sku.scale} radio-controlled model with 2.4 GHz remote.`;
 
-  const seoDescription = `Buy ${sku.name} (${sku.scale} ${typeLabel}) online in India at ${formattedOnline} (${sku.retailINR.toLocaleString("en-IN")} COD). ${featureSnippet} Ready-to-run with 2.4 GHz remote, fast 24-hr Bangalore dispatch & 7-day replacement.`;
+  const seoDescription = `Buy ${sku.name} (${sku.scale} ${typeLabel}) online in India at ₹${sku.retailINR.toLocaleString("en-IN")}. ${featureSnippet} Ready-to-run with 2.4 GHz remote, fast 24-hr Bangalore dispatch & 7-day replacement.`;
 
   const primaryImageAlt = `${sku.name} — ${sku.scale} ${typeLabel} (${meta.drivetrain}) in India by Pocket RC Cars`;
 
