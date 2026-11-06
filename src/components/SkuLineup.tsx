@@ -79,8 +79,7 @@ function SkuCard({ sku, index, stockMap }: SkuCardProps) {
   // W05 - honest dual price. The advertised "from" is the online price;
   // COD pays full retail. Surface both so a COD buyer doesn't get a
   // surprise +Rs. 100 at checkout.
-  const onlinePrice = sku.retailINR - THEME.prepaidDiscountINR;
-  const codPrice = sku.retailINR;
+  const price = sku.retailINR;
 
   // DB inventory is the source of truth. Keys: `${sku.id}:${variantSlug}`
   // ("" for colourless SKUs). Optimistic (available) until the map loads.
@@ -204,7 +203,7 @@ function SkuCard({ sku, index, stockMap }: SkuCardProps) {
                 valueInr: sku.retailINR,
                 via: "lineup_buynow",
               });
-              trackInitiateCheckout(onlinePrice);
+              trackInitiateCheckout(sku.retailINR);
               router.push("/checkout");
             }}
             className="bg-brand-red hover:bg-brand-red-hover text-white rounded-full py-2.5 px-4 transition-colors inline-flex items-center justify-center gap-2 font-semibold text-sm whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-brand-red"

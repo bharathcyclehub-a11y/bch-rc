@@ -115,9 +115,8 @@ export async function GET(request: NextRequest) {
 
     const primaryCat = getPrimaryCategoryForSku(sku);
     const cls = getProductClassification(sku);
-    const onlinePrice = Math.max(0, sku.retailINR - OFFERS.prepaidDiscountINR);
-    const basePriceStr = `${sku.retailINR}.00 INR`;
-    const salePriceStr = `${onlinePrice}.00 INR`;
+    const basePriceStr = `${sku.mrpINR}.00 INR`;
+    const salePriceStr = `${sku.retailINR}.00 INR`;
     const productType = `Home > Collections > ${primaryCat.name}`;
     const googleCategory =
       "Toys & Games > Toys > Remote Control Toys > Remote Control Cars & Trucks";

@@ -258,7 +258,6 @@ export default async function BuyingGuideDetailPage({
 
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3">
                 {recommendedProducts.map((sku) => {
-                  const onlinePrice = Math.max(0, sku.retailINR - 100);
                   return (
                     <Link
                       key={sku.id}
@@ -281,7 +280,7 @@ export default async function BuyingGuideDetailPage({
                         {sku.name}
                       </div>
                       <div className="mt-1 text-xs font-extrabold text-emerald-700">
-                        {formatINR(onlinePrice)} online · View Model →
+                        {formatINR(sku.retailINR)} · View Model →
                       </div>
                     </Link>
                   );

@@ -220,11 +220,11 @@ export default function CollectionCatalogClient({
       if (inStockOnly && !avail.purchasable) return false;
       if (scaleFilter !== "all" && s.scale !== scaleFilter) return false;
 
-      const onlinePrice = Math.max(0, (ov?.priceInr ?? s.retailINR) - 100);
-      if (priceBand === "under-1200" && onlinePrice >= 1200) return false;
-      if (priceBand === "1200-2500" && (onlinePrice < 1200 || onlinePrice > 2500))
+      const price = ov?.priceInr ?? s.retailINR;
+      if (priceBand === "under-1200" && price >= 1200) return false;
+      if (priceBand === "1200-2500" && (price < 1200 || price > 2500))
         return false;
-      if (priceBand === "above-2500" && onlinePrice <= 2500) return false;
+      if (priceBand === "above-2500" && price <= 2500) return false;
 
       if (vehicleTypeFilter !== "all" && cls?.vehicleType !== vehicleTypeFilter)
         return false;

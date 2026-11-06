@@ -40,7 +40,6 @@ export default function Pdp16({ product }: { product: Store16Product }) {
   const [added, setAdded] = useState(false);
   const [activeImg, setActiveImg] = useState(0);
   const [showStickyBar, setShowStickyBar] = useState(false);
-  const onlinePrice = product.priceINR - OFFERS.prepaidDiscountINR;
   const skuCode = getSkuBySlug(product.slug)?.skuCode;
   const gallery = product.images ?? [];
   // MRP anchor per series (mirrors the lineup card), for the slash + % off.

@@ -129,7 +129,6 @@ function buildCollectionJsonLd(
     itemListElement: skus.map((sku, idx) => {
       const ov = overridesMap?.[sku.id];
       const avail = resolveProductAvailability(sku, stockMap, ov);
-      const onlinePrice = Math.max(0, sku.retailINR - OFFERS.prepaidDiscountINR);
       return {
         "@type": "ListItem",
         position: idx + 1,

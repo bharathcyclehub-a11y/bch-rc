@@ -31,7 +31,6 @@ function cardMeta(p: Store16Product) {
 function Card16({ p, index }: { p: Store16Product; index: number }) {
   const router = useRouter();
   const { mrpINR, badge } = cardMeta(p);
-  const onlinePrice = p.priceINR - OFFERS.prepaidDiscountINR;
   const pct = calcDiscountPct(mrpINR, p.priceINR);
 
   const trackAdd = () =>

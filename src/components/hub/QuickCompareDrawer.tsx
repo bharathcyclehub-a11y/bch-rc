@@ -96,7 +96,6 @@ export function QuickCompareDrawer({
                 <th className="py-2 pr-3 text-white/50 font-semibold w-28">Model</th>
                 {selectedSkus.map((sku) => {
                   const avail = availMap[sku.id];
-                  const onlinePrice = Math.max(0, sku.retailINR - 100);
                   return (
                     <th key={sku.id} className="py-2 px-3 align-top min-w-[160px]">
                       <div className="flex items-start justify-between gap-2">
@@ -118,8 +117,7 @@ export function QuickCompareDrawer({
                               {sku.name}
                             </div>
                             <div className="text-amber-300 font-extrabold">
-                              {formatINR(onlinePrice)}{" "}
-                              <span className="text-[10px] font-normal text-white/50">online</span>
+                              {formatINR(sku.retailINR)}
                             </div>
                           </div>
                         </Link>

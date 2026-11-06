@@ -130,7 +130,6 @@ export default async function CollectionsIndexPage() {
         numberOfItems: sortedSkus.length,
         itemListElement: sortedSkus.map((sku, idx) => {
           const avail = resolveProductAvailability(sku, stockMap, overridesMap[sku.id]);
-          const onlinePrice = Math.max(0, sku.retailINR - OFFERS.prepaidDiscountINR);
           return {
             "@type": "ListItem",
             position: idx + 1,

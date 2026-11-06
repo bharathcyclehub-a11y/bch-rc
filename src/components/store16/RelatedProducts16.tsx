@@ -29,7 +29,6 @@ export default function RelatedProducts16({ currentSlug }: { currentSlug: string
 
         <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto overflow-y-hidden px-5 pb-4 no-scrollbar sm:-mx-10 sm:gap-6 sm:px-10">
           {others.map((p) => {
-            const onlinePrice = p.priceINR - OFFERS.prepaidDiscountINR;
             return (
               <Link
                 key={p.slug}
@@ -75,10 +74,7 @@ export default function RelatedProducts16({ currentSlug }: { currentSlug: string
 
                   <div className="mt-auto flex items-baseline gap-2 pt-1">
                     <span className="text-lg font-bold text-brand-ink">
-                      {formatINR16(onlinePrice)}
-                    </span>
-                    <span className="font-mono text-[10px] uppercase tracking-widest text-brand-ink-soft">
-                      online
+                      {formatINR16(p.priceINR)}
                     </span>
                   </div>
                   <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-widest text-brand-red">

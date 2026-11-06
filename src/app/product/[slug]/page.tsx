@@ -61,7 +61,7 @@ function productJsonLd(
   const url = `https://${THEME.domain}/product/${sku.slug}`;
   const primaryCat = getPrimaryCategoryForSku(sku);
   const cls = getProductClassification(sku);
-  const onlinePrice = Math.max(0, sku.retailINR - OFFERS.prepaidDiscountINR);
+  const productPrice = sku.retailINR;
   const images = [sku.heroImage, ...sku.altImages]
     .filter(Boolean)
     .map((p) => `https://${THEME.domain}${p}`);
@@ -166,7 +166,7 @@ function productJsonLd(
     offers: {
       "@type": "Offer",
       priceCurrency: "INR",
-      price: onlinePrice.toString(),
+      price: productPrice.toString(),
       url,
       priceSpecification: {
         "@type": "PriceSpecification",

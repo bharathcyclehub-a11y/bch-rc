@@ -177,10 +177,10 @@ export default function PDPClient({
     return findComparableAlternatives(sku, ALL_SKUS, stockMap, overridesMap, 3);
   }, [sku, stockMap, overridesMap]);
 
-  // Consistent pricing presentation: onlinePrice vs COD retailINR vs MRP
-  const onlinePrice = sku.id === "qa-1rs" ? 1 : Math.max(0, sku.retailINR - 100);
-  const onlineSavings = Math.max(0, sku.mrpINR - onlinePrice);
-  const onlinePct = calcDiscountPct(sku.mrpINR, onlinePrice);
+  // Consistent clean pricing: retailINR is the sale price
+  const productPrice = sku.id === "qa-1rs" ? 1 : sku.retailINR;
+  const savings = Math.max(0, sku.mrpINR - productPrice);
+  const pct = calcDiscountPct(sku.mrpINR, productPrice);
 
   const heroSrc = selectedColor?.image ?? sku.heroImage;
   const colorAlts = selectedColor?.altImages ?? [];
@@ -532,7 +532,7 @@ export default function PDPClient({
               )}
             </div>
 
-            <EmiBadge priceInr={onlinePrice} variant="pdp" className="mt-3" />
+            <EmiBadge priceInr={productPrice} variant="pdp" className="mt-3" />
 
             {(() => {
               const cartTotalForCheck = sku.retailINR;
