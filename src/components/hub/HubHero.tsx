@@ -496,9 +496,9 @@ export default function HubHero() {
               <h1 className="font-display text-[24px] min-[375px]:text-[28px] font-black uppercase leading-[0.98] tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)] sm:text-5xl lg:text-6xl">
                 {isLive ? (
                   <>
-                    10-DAY DIWALI{" "}
+                    DIWALI MEGA{" "}
                     <span className="bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-500 bg-clip-text text-transparent">
-                      CLEARANCE
+                      CELEBRATION SALE
                     </span>
                   </>
                 ) : (
