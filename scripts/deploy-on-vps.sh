@@ -21,6 +21,11 @@ if [ -d "$APP_DIR/current/public" ]; then
   cp -rn "$APP_DIR/current/public/." "$WORK/public/" 2>/dev/null || cp -r "$APP_DIR/current/public/." "$WORK/public/"
 fi
 
+# Ensure package-lock.json exists for npm ci
+if [ ! -f "$WORK/package-lock.json" ] && [ -f /tmp/package-lock.json ]; then
+  cp /tmp/package-lock.json "$WORK/package-lock.json"
+fi
+
 echo "Installing npm dependencies (with linux-x64 sharp)..."
 npm ci --no-audit --no-fund --include=optional
 

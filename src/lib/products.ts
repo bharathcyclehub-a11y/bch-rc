@@ -158,8 +158,8 @@ export const PRODUCTS: Sku[] = [
     name: "Pocket BMW",
     cardTitle: "Pocket BMW Mini Racer",
     tagline: "M-striped racing icon · 2.4 GHz · LED headlights",
-    retailINR: 1099,
-    mrpINR: 1599,
+    retailINR: 999,
+    mrpINR: 4599,
     bullets: [
       "Die-cast alloy BMW M-style body",
       "2.4 GHz · race 3 cars side-by-side",
@@ -203,8 +203,8 @@ export const PRODUCTS: Sku[] = [
     name: "Pocket Porsche",
     cardTitle: "Pocket Porsche GT3 Drift RC",
     tagline: "GT3 silhouette · drift wheels · iconic Stuttgart lines",
-    retailINR: 1399,
-    mrpINR: 1999,
+    retailINR: 999,
+    mrpINR: 4799,
     bullets: [
       "Porsche 911 GT3-inspired die-cast body",
       "Pre-tuned for tight corner drifts",
@@ -252,8 +252,8 @@ export const PRODUCTS: Sku[] = [
     // NOT upgrade this to "4x4"/"4WD".
     cardTitle: "Pocket Thar Off-Road RC",
     tagline: "Off-road champ · grippy treads · made for Indian roads",
-    retailINR: 1399,
-    mrpINR: 1999,
+    retailINR: 999,
+    mrpINR: 4799,
     bullets: [
       "Mahindra Thar-style off-road body",
       "Grippy treaded tyres for marble + tile",
@@ -298,8 +298,8 @@ export const PRODUCTS: Sku[] = [
     name: "Pocket Monster Truck",
     cardTitle: "Pocket Monster 4WD Off-Road RC",
     tagline: "Oversized wheels · 4WD · climbs anything · LED roof bar",
-    retailINR: 1899,
-    mrpINR: 2699,
+    retailINR: 1099,
+    mrpINR: 4999,
     bullets: [
       "Massive over-scaled rubber wheels",
       "4WD drive · climbs cushions, books, steps",
@@ -352,8 +352,8 @@ export const PRODUCTS: Sku[] = [
     name: "Pocket F1 Classic",
     cardTitle: "Pocket F1 Classic Track RC",
     tagline: "Formula racing silhouette · entry-grade · most popular",
-    retailINR: 1799,
-    mrpINR: 2299,
+    retailINR: 1099,
+    mrpINR: 4599,
     bullets: [
       "Trasped HG4-218 Formula 1 generic body",
       "2.4 GHz · 3-speed adjustable",
@@ -392,8 +392,8 @@ export const PRODUCTS: Sku[] = [
     scale: "1:64",
     name: "Pocket F1 Ferrari White",
     tagline: "Ferrari-livery aero · white edition · race-detail body",
-    retailINR: 1299,
-    mrpINR: 1999,
+    retailINR: 1099,
+    mrpINR: 4599,
     bullets: [
       "Trasped HG4-234 Ferrari-style F1 in white",
       "Detailed aero kit + exposed wheels",
@@ -427,8 +427,8 @@ export const PRODUCTS: Sku[] = [
     scale: "1:64",
     name: "Pocket Beetle",
     tagline: "Round-body classic · pocket-friendly drift · iconic curves",
-    retailINR: 1299,
-    mrpINR: 1999,
+    retailINR: 1099,
+    mrpINR: 4599,
     bullets: [
       "Trasped HG4-216 Beetle-style body",
       "Smooth drift on tile + marble",
@@ -462,8 +462,8 @@ export const PRODUCTS: Sku[] = [
     scale: "1:64",
     name: "Pocket F1 + Driver",
     tagline: "Premium tier · with mounted driver figurine · collector grade",
-    retailINR: 1899,
-    mrpINR: 2699,
+    retailINR: 1299,
+    mrpINR: 4999,
     bullets: [
       "F1 Leclerc-style body with seated driver figurine",
       "Higher-detail livery + collector finish",
@@ -501,8 +501,8 @@ export const PRODUCTS: Sku[] = [
     scale: "1:64",
     name: "Mini Cybertruck Camper",
     tagline: "Angular EV pickup + pop-top camper · 2.4 GHz · LED",
-    retailINR: 2099,
-    mrpINR: 2999,
+    retailINR: 1099,
+    mrpINR: 4999,
     bullets: [
       "Cybertruck-style body with detachable camper shell",
       "2.4 GHz · race up to 3 side-by-side",
@@ -536,8 +536,8 @@ export const PRODUCTS: Sku[] = [
     scale: "1:64",
     name: "Mini Ferrari Drift",
     tagline: "Prancing-horse GT · pro drift wheels · 4 colours",
-    retailINR: 1599,
-    mrpINR: 2299,
+    retailINR: 1099,
+    mrpINR: 4599,
     bullets: [
       "Ferrari-style GT die-cast body",
       "Pre-tuned drift wheels · tail-out on tap",
@@ -581,8 +581,8 @@ export const PRODUCTS: Sku[] = [
     scale: "1:64",
     name: "Mini ATV Quad",
     tagline: "Knobby-tyre quad · 4WD grip · all-terrain",
-    retailINR: 1999,
-    mrpINR: 2899,
+    retailINR: 1099,
+    mrpINR: 4999,
     bullets: [
       "Chunky all-terrain quad-bike body",
       "4WD grip tyres · climbs rough ground",
@@ -616,8 +616,8 @@ export const PRODUCTS: Sku[] = [
     scale: "1:64",
     name: "Mini BMW M4",
     tagline: "Wide-body M coupe · drift-tuned · LED",
-    retailINR: 1599,
-    mrpINR: 2299,
+    retailINR: 1099,
+    mrpINR: 4599,
     bullets: [
       "Wide-body M-style coupe die-cast",
       "Drift-tuned wheels · 2.4 GHz control",
@@ -657,8 +657,8 @@ export const PRODUCTS: Sku[] = [
     scale: "1:64",
     name: "Mini Land Rover",
     tagline: "Boxy off-roader · roof rack + bull bar · 4WD",
-    retailINR: 1899,
-    mrpINR: 2699,
+    retailINR: 1099,
+    mrpINR: 4999,
     bullets: [
       "Boxy Defender-style off-road body",
       "Roof rack + bull bar detailing · 4WD",
@@ -698,8 +698,8 @@ export const PRODUCTS: Sku[] = [
     scale: "1:64",
     name: "Mini Porsche GT3",
     tagline: "911 GT3 RS silhouette · drift wheels · LED",
-    retailINR: 1599,
-    mrpINR: 2299,
+    retailINR: 1099,
+    mrpINR: 4599,
     bullets: [
       "911 GT3 RS-style body with rear wing",
       "Pre-tuned drift wheels · 2.4 GHz",
@@ -739,8 +739,8 @@ export const PRODUCTS: Sku[] = [
     scale: "1:64",
     name: "Mini RC Tractor",
     tagline: "Farm tractor · big rear tyres · 2.4 GHz",
-    retailINR: 1999,
-    mrpINR: 2899,
+    retailINR: 1299,
+    mrpINR: 4999,
     bullets: [
       "Detailed farm-tractor body + big rear tyres",
       "2.4 GHz full-function control",
@@ -780,8 +780,8 @@ export const PRODUCTS: Sku[] = [
     scale: "1:64",
     name: "Tiger Monster Truck",
     tagline: "Monster 4x4 · giant grip tyres · bounce-proof",
-    retailINR: 1999,
-    mrpINR: 2899,
+    retailINR: 1099,
+    mrpINR: 4999,
     bullets: [
       "Monster-truck body on giant grip tyres",
       "4WD · climbs and crushes obstacles",
@@ -815,8 +815,8 @@ export const PRODUCTS: Sku[] = [
     scale: "1:64",
     name: "Toyota Trueno AE86",
     tagline: "AE86 panda drift legend · pro drift wheels",
-    retailINR: 1599,
-    mrpINR: 2299,
+    retailINR: 999,
+    mrpINR: 4799,
     bullets: [
       "AE86 Trueno panda-style drift body",
       "Pre-tuned drift wheels · tail-out on tap",
@@ -856,7 +856,7 @@ export const PRODUCTS: Sku[] = [
     scale: "1:64",
     name: "Camera Drift RC — SAMTOP C6",
     tagline: "FPV camera drift car · stream to your phone · LED",
-    retailINR: 2999,
+    retailINR: 2499,
     mrpINR: 4299,
     bullets: [
       "Built-in FPV camera — stream live to your phone",
@@ -903,8 +903,8 @@ export const PRODUCTS: Sku[] = [
     scale: "1:16",
     name: "Drift Inferno",
     tagline: "Pillar-box red · 4WD · 2.4 GHz full-proportional",
-    retailINR: 2999,
-    mrpINR: 3999,
+    retailINR: 1989,
+    mrpINR: 7999,
     bullets: [
       "4WD drivetrain · up to ~25 km/h",
       "2.4 GHz full-proportional — steer, throttle, brake + speed trim",
@@ -929,8 +929,8 @@ export const PRODUCTS: Sku[] = [
     scale: "1:16",
     name: "Drift Toxic",
     tagline: "Neon green · 4WD · 2.4 GHz full-proportional",
-    retailINR: 2999,
-    mrpINR: 3999,
+    retailINR: 1989,
+    mrpINR: 7999,
     bullets: [
       "4WD drivetrain · up to ~25 km/h",
       "2.4 GHz full-proportional — steer, throttle, brake + speed trim",
@@ -954,8 +954,8 @@ export const PRODUCTS: Sku[] = [
     scale: "1:16",
     name: "Drift Phantom",
     tagline: "Murdered-out black · 4WD · 2.4 GHz full-proportional",
-    retailINR: 2999,
-    mrpINR: 3999,
+    retailINR: 1989,
+    mrpINR: 7999,
     bullets: [
       "4WD drivetrain · up to ~25 km/h",
       "2.4 GHz full-proportional — steer, throttle, brake + speed trim",
@@ -981,8 +981,8 @@ export const PRODUCTS: Sku[] = [
     badge: "NEW",
     name: "Speed Racing GT-R",
     tagline: "Carbon-fibre look · 4WD · 2.4 GHz full-proportional",
-    retailINR: 2999,
-    mrpINR: 3999,
+    retailINR: 1989,
+    mrpINR: 7999,
     bullets: [
       "4WD drivetrain · up to ~25 km/h",
       "2.4 GHz full-proportional — steer, throttle, brake + speed trim",
@@ -1005,8 +1005,8 @@ export const PRODUCTS: Sku[] = [
     scale: "1:16",
     name: "Dares Azure",
     tagline: "White & blue race livery · flagship · 4WD",
-    retailINR: 3599,
-    mrpINR: 4999,
+    retailINR: 1989,
+    mrpINR: 7999,
     bullets: [
       "Sharper, wider race-livery shell",
       "4WD · up to ~25 km/h · 2.4 GHz full-proportional",
@@ -1031,8 +1031,8 @@ export const PRODUCTS: Sku[] = [
     scale: "1:16",
     name: "Dares Recon",
     tagline: "Green & grey stealth livery · flagship · 4WD",
-    retailINR: 3599,
-    mrpINR: 4999,
+    retailINR: 1989,
+    mrpINR: 7999,
     bullets: [
       "Sharper, wider race-livery shell",
       "4WD · up to ~25 km/h · 2.4 GHz full-proportional",
@@ -1064,7 +1064,7 @@ export const PRODUCTS: Sku[] = [
   {
     id: "bmw-m4-dtm", slug: "bmw-m4-dtm", skuCode: "PRC-16-007", scale: "1:16", category: "big",
     name: "BMW M4 DTM", tagline: "Murdered-out black · 4WD · 2.4 GHz full-proportional",
-    retailINR: 2999, mrpINR: 3999, badge: "NEW",
+    retailINR: 1989, mrpINR: 7999, badge: "NEW",
     bullets: ["4WD drivetrain · up to ~25 km/h", "2.4 GHz full-proportional — steer, throttle, brake + speed trim", "ESP stability · rubber drift tyres + spare set", "USB-C rechargeable · full LED · ready-to-run"],
     bodyShape: "1:16 drift car",
     heroImage: "/products/rcai/bmw-m4-dtm/default.webp",
@@ -1074,7 +1074,7 @@ export const PRODUCTS: Sku[] = [
   {
     id: "extreme-street-drift", slug: "extreme-street-drift", skuCode: "PRC-16-008", scale: "1:16", category: "big",
     name: "Extreme Street Drift", tagline: "Green & grey stealth livery · flagship · 4WD",
-    retailINR: 3599, mrpINR: 4999, badge: "PRO",
+    retailINR: 1989, mrpINR: 7999, badge: "PRO",
     bullets: ["Sharper, wider race-livery shell", "4WD · up to ~25 km/h · 2.4 GHz full-proportional", "ESP stability · rubber drift tyres + spare set", "USB-C rechargeable · full LED · ready-to-run"],
     bodyShape: "1:16 race-livery drift car",
     heroImage: "/products/rcai/extreme-street-drift/default.webp",
@@ -1084,7 +1084,7 @@ export const PRODUCTS: Sku[] = [
   {
     id: "gtr-gt3", slug: "gtr-gt3", skuCode: "PRC-16-009", scale: "1:16", category: "big",
     name: "GT-R GT3", tagline: "Carbon-fibre look · 4WD · 2.4 GHz full-proportional",
-    retailINR: 2999, mrpINR: 3999, badge: "NEW",
+    retailINR: 1989, mrpINR: 7999, badge: "NEW",
     bullets: ["4WD drivetrain · up to ~25 km/h", "2.4 GHz full-proportional — steer, throttle, brake + speed trim", "ESP stability · rubber drift tyres + spare set", "USB-C rechargeable · full LED · ready-to-run"],
     bodyShape: "1:16 drift car",
     heroImage: "/products/rcai/gtr-gt3/default.webp",
@@ -1094,7 +1094,7 @@ export const PRODUCTS: Sku[] = [
   {
     id: "mercedes-amg-gt3", slug: "mercedes-amg-gt3", skuCode: "PRC-16-010", scale: "1:16", category: "big",
     name: "Mercedes AMG GT3", tagline: "Neon green · 4WD · 2.4 GHz full-proportional",
-    retailINR: 2999, mrpINR: 3999, badge: "NEW",
+    retailINR: 1989, mrpINR: 7999, badge: "NEW",
     bullets: ["4WD drivetrain · up to ~25 km/h", "2.4 GHz full-proportional — steer, throttle, brake + speed trim", "ESP stability · rubber drift tyres + spare set", "USB-C rechargeable · full LED · ready-to-run"],
     bodyShape: "1:16 drift car",
     heroImage: "/products/rcai/mercedes-amg-gt3/default.webp",
@@ -1104,7 +1104,7 @@ export const PRODUCTS: Sku[] = [
   {
     id: "lamborghini-vision-gt", slug: "lamborghini-vision-gt", skuCode: "PRC-20-001", scale: "1:20", category: "s20",
     name: "Lamborghini Vision GT", tagline: "1:20 concept hypercar · 2.4 GHz · LED",
-    retailINR: 1799, mrpINR: 2599,
+    retailINR: 1299, mrpINR: 4999,
     bullets: ["1:20 Vision GT-style body", "2.4 GHz full-function control", "USB-C · LED lights", "7-day replacement"],
     badge: "NEW",
     bodyShape: "Vision GT concept",
@@ -1115,7 +1115,7 @@ export const PRODUCTS: Sku[] = [
   {
     id: "toyota-ae86-20", slug: "toyota-ae86-20", skuCode: "PRC-20-002", scale: "1:20", category: "s20",
     name: "Toyota AE86 Trueno · 1:20", tagline: "1:20 AE86 drift legend · 2.4 GHz · LED",
-    retailINR: 1699, mrpINR: 2399,
+    retailINR: 1099, mrpINR: 4599,
     bullets: ["1:20 AE86 Trueno body", "2.4 GHz full-function control", "USB-C · LED lights", "7-day replacement"],
     badge: "NEW",
     bodyShape: "AE86 Trueno hatch",
@@ -1126,7 +1126,7 @@ export const PRODUCTS: Sku[] = [
   {
     id: "track-rover", slug: "track-rover", skuCode: "PRC-20-003", scale: "1:20", category: "s20",
     name: "Track Rover", tagline: "1:20 rally off-roader · 2.4 GHz · LED",
-    retailINR: 1799, mrpINR: 2599,
+    retailINR: 1299, mrpINR: 4999,
     bullets: ["1:20 rally off-road body", "2.4 GHz full-function control", "USB-C · LED lights", "7-day replacement"],
     badge: "NEW",
     bodyShape: "Rally off-roader",
@@ -1137,7 +1137,7 @@ export const PRODUCTS: Sku[] = [
   {
     id: "vw-polo-95-white", slug: "vw-polo-95-white", skuCode: "PRC-20-004", scale: "1:20", category: "polo",
     name: "VW Polo Racing 95 — White", tagline: "1:20 Polo racing hot-hatch · 2.4 GHz · LED",
-    retailINR: 1899, mrpINR: 2699,
+    retailINR: 1099, mrpINR: 4599,
     bullets: ["Polo racing hot-hatch body", "2.4 GHz full-function control", "USB-C · LED head + tail lights", "7-day replacement"],
     badge: "NEW",
     bodyShape: "Racing hot-hatch",
@@ -1148,7 +1148,7 @@ export const PRODUCTS: Sku[] = [
   {
     id: "vw-polo-95-blue", slug: "vw-polo-95-blue", skuCode: "PRC-20-005", scale: "1:20", category: "polo",
     name: "VW Polo Racing 95 — Blue", tagline: "1:20 Polo racing hot-hatch · 2.4 GHz · LED",
-    retailINR: 1899, mrpINR: 2699,
+    retailINR: 1099, mrpINR: 4599,
     bullets: ["Polo racing hot-hatch body", "2.4 GHz full-function control", "USB-C · LED head + tail lights", "7-day replacement"],
     badge: "NEW",
     bodyShape: "Racing hot-hatch",
@@ -1163,7 +1163,7 @@ export const PRODUCTS: Sku[] = [
     id: "construction-3pack", slug: "construction-3pack", skuCode: "PRC-CON-3PK", scale: "1:64", category: "construction", bundle: true,
     bundleComponentSkuIds: ["mining-truck", "rc-excavator", "rc-forklift"],
     name: "Construction 3-Pack", tagline: "Mining Truck + Excavator + Forklift — all three, one price",
-    retailINR: 4999, mrpINR: 6297,
+    retailINR: 3499, mrpINR: 14997,
     bullets: ["Heavy Duty Mining Truck included", "Mini RC Excavator included", "Mini RC Forklift included", "Save ~₹1,300 vs buying all three separately"],
     badge: "NEW",
     bodyShape: "3-in-1 construction bundle",
@@ -1174,7 +1174,7 @@ export const PRODUCTS: Sku[] = [
   {
     id: "mining-truck", slug: "mining-truck", skuCode: "PRC-FINE-786", scale: "1:64", category: "construction",
     name: "Heavy Duty Mining Truck", tagline: "RC haul truck · 2.4 GHz · work lamp",
-    retailINR: 2099, mrpINR: 2999,
+    retailINR: 1299, mrpINR: 4999,
     bullets: ["Heavy-duty mining haul body", "2.4 GHz full-function control", "USB-C rechargeable", "7-day replacement"],
     colourNote: "We send whichever colour is in stock — see the colour photo in the gallery.",
     badge: "NEW",
@@ -1189,7 +1189,7 @@ export const PRODUCTS: Sku[] = [
   {
     id: "rc-excavator", slug: "rc-excavator", skuCode: "PRC-FINE-086", scale: "1:64", category: "construction",
     name: "Mini RC Excavator", tagline: "RC digger with working arm · 2.4 GHz",
-    retailINR: 2099, mrpINR: 2999,
+    retailINR: 1299, mrpINR: 4999,
     bullets: ["Excavator with articulating arm", "2.4 GHz full-function control", "USB-C rechargeable", "7-day replacement"],
     colourNote: "We send whichever colour is in stock — see the colour photo in the gallery.",
     badge: "NEW",
@@ -1202,7 +1202,7 @@ export const PRODUCTS: Sku[] = [
   {
     id: "rc-forklift", slug: "rc-forklift", skuCode: "PRC-FINE-01", scale: "1:64", category: "construction",
     name: "Mini RC Forklift", tagline: "RC forklift with lift mast · 2.4 GHz",
-    retailINR: 2099, mrpINR: 2999,
+    retailINR: 1299, mrpINR: 4999,
     bullets: ["Forklift with working lift mast", "2.4 GHz full-function control", "USB-C rechargeable", "7-day replacement"],
     colourNote: "We send whichever colour is in stock — see the colour photo in the gallery.",
     badge: "NEW",
@@ -1225,7 +1225,7 @@ export const PRODUCTS: Sku[] = [
   {
     id: "mustang-gt500", slug: "mustang-gt500", skuCode: "PRC-103060C", kind: "RC", scale: "1:10", category: "hobby",
     name: "Mustang GT500", tagline: "1:10 muscle-car RC · twin racing stripes · race wing",
-    retailINR: 53125, mrpINR: 53125, badge: "NEW",
+    retailINR: 26599, mrpINR: 53125, badge: "NEW",
     bullets: ["Licensed-look 1:10 GT500 body, metallic blue with white stripes", "4WD with a sensored brushless motor and 80A ESC", "Up to 47 km/h on 2S, 70 km/h on 3S", "2.4GHz radio with ~120 m range"],
     bodyShape: "1:10 muscle coupe",
     heroImage: "/products/rcai/mustang-gt500/default.webp",
@@ -1237,7 +1237,7 @@ export const PRODUCTS: Sku[] = [
   {
     id: "defender-crawler-16", slug: "defender-crawler-16", skuCode: "PRC-HBR1607-08", kind: "RC", scale: "1:16", category: "hobby",
     name: "Defender Crawler", tagline: "1:16 scale crawler · roof rack · rear spare",
-    retailINR: 9188, mrpINR: 9188, badge: "NEW",
+    retailINR: 4599, mrpINR: 9188, badge: "NEW",
     bullets: ["Classic four-door Defender-style wagon body", "4WD crawler chassis with LED lights", "Roof rack with light bar, rear-door spare wheel", "2.4GHz remote · 7.4V rechargeable battery"],
     bodyShape: "1:16 scale crawler",
     heroImage: "/products/rcai/defender-crawler-16/yellow.webp",
@@ -1255,7 +1255,7 @@ export const PRODUCTS: Sku[] = [
   {
     id: "ford-pickup-crawler-16", slug: "ford-pickup-crawler-16", skuCode: "PRC-HBR1600", kind: "RC", scale: "1:16", category: "hobby",
     name: "Ford Pickup Crawler", tagline: "1:16 scale rock crawler · classic two-tone pickup",
-    retailINR: 9188, mrpINR: 9188, badge: "NEW",
+    retailINR: 4599, mrpINR: 9188, badge: "NEW",
     bullets: ["Late-’70s full-size pickup body, blue over white", "Chrome-look grille and bumpers", "Cab-mounted roof light bar, tall crawler tyres", "Pistol-grip remote — trigger throttle, wheel steering"],
     bodyShape: "1:16 rock crawler",
     heroImage: "/products/rcai/ford-pickup-crawler-16/default.webp",
@@ -1267,7 +1267,7 @@ export const PRODUCTS: Sku[] = [
   {
     id: "bronco-crawler-16", slug: "bronco-crawler-16", skuCode: "PRC-HBR1601", kind: "RC", scale: "1:16", category: "hobby",
     name: "Bronco Crawler", tagline: "1:16 scale crawler · hardtop · tailgate spare",
-    retailINR: 9188, mrpINR: 9188, badge: "NEW",
+    retailINR: 4599, mrpINR: 9188, badge: "NEW",
     bullets: ["Modern four-door Bronco-style body in pale blue-grey", "4WD crawler chassis · ~10 km/h", "LED head, tail and roof-bar lights", "2.4GHz remote · 7.4V rechargeable battery"],
     bodyShape: "1:16 scale crawler",
     heroImage: "/products/rcai/bronco-crawler-16/default.webp",
@@ -1279,7 +1279,7 @@ export const PRODUCTS: Sku[] = [
   {
     id: "bronco-desert-racer-18", slug: "bronco-desert-racer-18", skuCode: "PRC-H182P", kind: "RC", scale: "1:18", category: "hobby",
     name: "Bronco Desert Racer", tagline: "1:18 desert racer · race livery · roll cage",
-    retailINR: 20625, mrpINR: 20625, badge: "NEW",
+    retailINR: 10299, mrpINR: 20625, badge: "NEW",
     bullets: ["Two-door Bronco-style desert-racer body", "Red, white and black race livery", "Exposed rear roll cage, red beadlock-style wheels", "Pistol-grip remote — trigger throttle, wheel steering"],
     bodyShape: "1:18 desert racer",
     heroImage: "/products/rcai/bronco-desert-racer-18/default.webp",
@@ -1291,7 +1291,7 @@ export const PRODUCTS: Sku[] = [
   {
     id: "land-cruiser-pickup-12", slug: "land-cruiser-pickup-12", skuCode: "PRC-MN82S", kind: "RC", scale: "1:12", category: "hobby",
     name: "Land Cruiser Pickup", tagline: "1:12 scale off-roader · canopy · bull bar",
-    retailINR: 11125, mrpINR: 11125, badge: "NEW",
+    retailINR: 5599, mrpINR: 11125, badge: "NEW",
     bullets: ["Classic single-cab utility body with rear canopy", "4WD with a 2-speed switch", "Working head, brake, reverse and turn lights", "2.4GHz remote · 7.4V 1200mAh battery"],
     bodyShape: "1:12 scale off-roader",
     heroImage: "/products/rcai/land-cruiser-pickup-12/default.webp",
@@ -1303,7 +1303,7 @@ export const PRODUCTS: Sku[] = [
   {
     id: "defender-pickup-12", slug: "defender-pickup-12", skuCode: "PRC-MN91", kind: "RC", scale: "1:12", category: "hobby",
     name: "Defender Pickup", tagline: "1:12 scale off-roader · snorkel · bed spare",
-    retailINR: 8000, mrpINR: 8000, badge: "NEW",
+    retailINR: 4000, mrpINR: 8000, badge: "NEW",
     bullets: ["Short-wheelbase utility pickup body in yellow", "Black cab roof and side snorkel", "Spare wheel standing in the open bed", "Pistol-grip remote — trigger throttle, wheel steering"],
     bodyShape: "1:12 scale off-roader",
     heroImage: "/products/rcai/defender-pickup-12/default.webp",
@@ -1315,7 +1315,7 @@ export const PRODUCTS: Sku[] = [
   {
     id: "land-cruiser-flatbed-12", slug: "land-cruiser-flatbed-12", skuCode: "PRC-MN82T", kind: "RC", scale: "1:12", category: "hobby",
     name: "Land Cruiser Flatbed", tagline: "1:12 scale work truck · flat tray · hook frame",
-    retailINR: 11500, mrpINR: 11500, badge: "NEW",
+    retailINR: 5749, mrpINR: 11500, badge: "NEW",
     bullets: ["Classic single-cab work-truck body in yellow", "Flat tray with lifting boom and winch hook", "4WD · working lights · ~45 min run time", "2.4GHz remote · 7.4V 1200mAh battery"],
     bodyShape: "1:12 scale work truck",
     heroImage: "/products/rcai/land-cruiser-flatbed-12/default.webp",
@@ -1327,7 +1327,7 @@ export const PRODUCTS: Sku[] = [
   {
     id: "polo-wrc-14", slug: "polo-wrc-14", skuCode: "PRC-14304", kind: "RC", scale: "1:14", category: "polo",
     name: "Polo WRC", tagline: "1:14 rally-car replica · WRC livery",
-    retailINR: 25750, mrpINR: 25750, badge: "NEW",
+    retailINR: 12899, mrpINR: 25750, badge: "NEW",
     bullets: ["Rally hatchback body in navy-to-white WRC livery", "Printed rally graphics and POLO plates", "Rear roof spoiler, multi-spoke wheels", "Pistol-grip remote — trigger throttle, wheel steering"],
     bodyShape: "1:14 rally car",
     heroImage: "/products/rcai/polo-wrc-14/default.webp",
@@ -1339,7 +1339,7 @@ export const PRODUCTS: Sku[] = [
   {
     id: "skyline-gtr-43", slug: "skyline-gtr-43", skuCode: "PRC-RP4301", kind: "RC", scale: "1:43", category: "s43",
     name: "Skyline GT-R", tagline: "1:43 palm-sized RC · 2.4GHz · ESP",
-    retailINR: 4875, mrpINR: 4875, badge: "NEW",
+    retailINR: 2499, mrpINR: 4875, badge: "NEW",
     bullets: ["Palm-sized 1:43 GT-R body in silver with blue graphics", "2.4GHz pistol-grip remote", "ESP and light buttons on the remote", "Steering trim on the remote"],
     bodyShape: "1:43 sports coupe",
     heroImage: "/products/rcai/skyline-gtr-43/default.webp",
@@ -1351,7 +1351,7 @@ export const PRODUCTS: Sku[] = [
   {
     id: "porsche-911-rsr-43", slug: "porsche-911-rsr-43", skuCode: "PRC-RP4303", kind: "RC", scale: "1:43", category: "s43",
     name: "Porsche 911 RSR", tagline: "1:43 palm-sized RC · 2.4GHz · ESP",
-    retailINR: 4875, mrpINR: 4875, badge: "NEW",
+    retailINR: 2499, mrpINR: 4875, badge: "NEW",
     bullets: ["Palm-sized 1:43 race-car body in white race livery", "Rear race wing on swan-neck mounts", "2.4GHz pistol-grip remote with ESP and light buttons", "Steering trim on the remote"],
     bodyShape: "1:43 race car",
     heroImage: "/products/rcai/porsche-911-rsr-43/default.webp",
@@ -1363,7 +1363,7 @@ export const PRODUCTS: Sku[] = [
   {
     id: "cement-mixer-truck-18", slug: "cement-mixer-truck-18", skuCode: "PRC-HN1533", kind: "RC", scale: "1:18", category: "construction",
     name: "Cement Mixer Truck", tagline: "1:18 RC construction · three-axle mixer",
-    retailINR: 6375, mrpINR: 6375, badge: "NEW",
+    retailINR: 3299, mrpINR: 6375, badge: "NEW",
     bullets: ["Three-axle concrete-mixer body with white cab", "Black drum with green spiral and green chute", "Six-wheel truck chassis", "Twin-stick gamepad remote"],
     bodyShape: "1:18 mixer truck",
     heroImage: "/products/rcai/cement-mixer-truck-18/default.webp",
@@ -1375,7 +1375,7 @@ export const PRODUCTS: Sku[] = [
   {
     id: "lowbed-trailer-truck-18", slug: "lowbed-trailer-truck-18", skuCode: "PRC-HN1318", kind: "RC", scale: "1:18", category: "construction",
     name: "Low-Bed Trailer Truck", tagline: "1:18 RC heavy haulage · tractor + low-bed trailer",
-    retailINR: 6500, mrpINR: 6500, badge: "NEW",
+    retailINR: 3399, mrpINR: 6500, badge: "NEW",
     bullets: ["Grey three-axle tractor unit with roof beacons", "Long low-bed trailer with manual folding ramps", "9-channel 2.4GHz control", "~83 cm long as a complete rig"],
     bodyShape: "1:18 tractor and low-bed trailer",
     heroImage: "/products/rcai/lowbed-trailer-truck-18/default.webp",
