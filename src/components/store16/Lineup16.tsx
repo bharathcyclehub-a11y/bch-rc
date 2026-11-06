@@ -131,9 +131,6 @@ function Card16({ p, index }: { p: Store16Product; index: number }) {
               {pct}% off
             </span>
           </div>
-          <div className="mt-0.5 font-mono text-[11px] text-brand-ink-soft">
-            or {formatINR16(p.priceINR)} cash on delivery
-          </div>
         </div>
 
         <div className="pointer-events-auto mt-auto flex flex-col gap-2">

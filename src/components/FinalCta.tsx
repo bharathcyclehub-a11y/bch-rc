@@ -30,15 +30,14 @@ export default function FinalCta() {
           The gift he&apos;ll use for months.
         </h2>
         <p className="mt-2 text-sm sm:text-base text-white/90">
-          {formatINR(online)} online · {formatINR(cod)} COD · ships from
-          Bangalore
+          From {formatINR(cod)} · Free shipping across India
         </p>
         <button
           type="button"
           onClick={handleAdd}
           className="mt-4 sm:mt-6 bg-white text-brand-red hover:bg-brand-cream px-6 sm:px-8 py-3 sm:py-4 rounded-full font-bold text-sm sm:text-lg inline-flex items-center gap-2 shadow-2xl"
         >
-          🛒 Order his gift — {formatINR(online)}, COD
+          🛒 Order his gift — {formatINR(cod)}
         </button>
         <p className="mt-3 text-[11px] sm:text-xs text-white/80 font-mono uppercase tracking-widest">
           COD · 7-day replacement · WhatsApp

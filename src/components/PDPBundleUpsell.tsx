@@ -168,7 +168,7 @@ export default function PDPBundleUpsell({
         <div className="pt-1 flex items-center justify-between gap-3">
           <div>
             <p className="text-[10px] font-mono uppercase tracking-widest text-brand-ink-soft">
-              Bundle price (COD)
+              Bundle price
             </p>
             <p className="text-lg sm:text-xl font-bold text-brand-ink leading-none">
               {formatINR(finalTotal)}

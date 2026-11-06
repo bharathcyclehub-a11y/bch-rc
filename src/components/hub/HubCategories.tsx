@@ -156,12 +156,10 @@ function PdpCard({ p, pdpBase }: { p: Product; pdpBase: string }) {
 
         <div className="-mt-0.5">
           <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 sm:gap-x-2">
-            <span className="text-base font-bold text-brand-ink sm:text-xl">{inr(p.online)}</span>
-            <span className="font-mono text-[9px] uppercase tracking-widest text-brand-ink-soft sm:text-[10px]">online</span>
+            <span className="text-base font-bold text-brand-ink sm:text-xl">{inr(p.cod)}</span>
             <span className="text-[11px] text-brand-ink-soft line-through sm:text-xs">{inr(p.mrp)}</span>
             <span className="font-mono text-[9px] font-semibold uppercase tracking-widest text-brand-red sm:text-[10px]">{p.off}% off</span>
           </div>
-          <div className="mt-0.5 font-mono text-[10px] text-brand-ink-soft sm:text-[11px]">or {inr(p.cod)} cash on delivery</div>
         </div>
 
         <span className="mt-auto inline-flex items-center gap-1 pt-1 text-xs font-semibold text-brand-red sm:text-sm">

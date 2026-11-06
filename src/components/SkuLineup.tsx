@@ -166,10 +166,7 @@ function SkuCard({ sku, index, stockMap }: SkuCardProps) {
         <div className="-mt-1">
           <div className="flex items-baseline gap-2 flex-wrap">
             <span className="text-xl sm:text-2xl font-bold text-brand-ink">
-              {formatINR(onlinePrice)}
-            </span>
-            <span className="text-[10px] font-mono uppercase tracking-widest text-brand-ink-soft">
-              online
+              {formatINR(sku.retailINR)}
             </span>
             <span className="text-xs text-brand-ink-soft line-through">
               {formatINR(sku.mrpINR)}
@@ -177,9 +174,6 @@ function SkuCard({ sku, index, stockMap }: SkuCardProps) {
             <span className="text-[10px] font-mono uppercase tracking-widest text-brand-red font-semibold">
               {pct}% off
             </span>
-          </div>
-          <div className="text-[11px] font-mono text-brand-ink-soft mt-0.5">
-            or {formatINR(codPrice)} cash on delivery
           </div>
         </div>
 
@@ -216,7 +210,7 @@ function SkuCard({ sku, index, stockMap }: SkuCardProps) {
             className="bg-brand-red hover:bg-brand-red-hover text-white rounded-full py-2.5 px-4 transition-colors inline-flex items-center justify-center gap-2 font-semibold text-sm whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-brand-red"
           >
             <Zap size={15} aria-hidden />
-            {skuSoldOut ? "Sold out" : `Buy now — ${formatINR(onlinePrice)}`}
+            {skuSoldOut ? "Sold out" : `Buy now — ${formatINR(sku.retailINR)}`}
           </button>
           <button
             type="button"

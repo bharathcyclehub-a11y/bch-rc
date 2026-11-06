@@ -107,14 +107,13 @@ export default function PDPStickyCTA({
             </div>
             <div className="flex items-baseline gap-1.5 sm:gap-2 mt-0.5">
               <span className="text-sm sm:text-lg font-extrabold text-brand-ink">
-                {formatINR(onlinePrice)}
+                {formatINR(sku.retailINR)}
               </span>
-              <span className="text-[10px] font-mono uppercase text-brand-ink-soft">
-                online
-              </span>
-              <span className="hidden sm:inline text-xs text-brand-ink-soft">
-                ({formatINR(sku.retailINR)} COD)
-              </span>
+              {sku.mrpINR > sku.retailINR && (
+                <span className="text-xs text-brand-ink-soft line-through">
+                  {formatINR(sku.mrpINR)}
+                </span>
+              )}
             </div>
           </div>
 
@@ -147,7 +146,7 @@ export default function PDPStickyCTA({
                 onClick={buyNow}
                 className="px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-brand-red hover:bg-brand-red-hover text-white font-bold text-xs sm:text-sm transition-colors cursor-pointer"
               >
-                Buy Now · {formatINR(onlinePrice)}
+                Buy Now · {formatINR(sku.retailINR)}
               </button>
             </div>
           )}

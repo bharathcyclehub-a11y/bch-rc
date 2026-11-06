@@ -488,32 +488,25 @@ export default function PDPClient({
             </div>
           )}
 
-          {/* Price & Shipping Offer Block — consistent Online vs COD pricing */}
+          {/* Price & Shipping Offer Block — clean sale pricing */}
           <div className="mt-4 rounded-2xl border border-brand-line bg-gradient-to-b from-white to-brand-cream/50 p-4 sm:p-5 shadow-sm">
             <div className="flex items-baseline gap-2 sm:gap-3 flex-wrap">
               <span className="text-4xl sm:text-5xl font-extrabold tracking-tight text-brand-ink">
-                {formatINR(onlinePrice)}
+                {formatINR(sku.retailINR)}
               </span>
-              <span className="text-[10px] sm:text-xs font-mono uppercase tracking-widest text-brand-ink-soft">
-                online (UPI / Card)
-              </span>
-              {onlineSavings > 0 ? (
+              {sku.mrpINR > sku.retailINR ? (
                 <>
                   <span className="text-base sm:text-lg text-brand-ink-soft line-through">
                     {formatINR(sku.mrpINR)}
                   </span>
                   <span className="text-xs sm:text-sm font-bold bg-success text-white px-2.5 py-1 rounded-full shadow-sm">
-                    Save {formatINR(onlineSavings)} · {onlinePct}% off
+                    Save {formatINR(sku.mrpINR - sku.retailINR)} · {calcDiscountPct(sku.mrpINR, sku.retailINR)}% off
                   </span>
                 </>
-              ) : (
-                <span className="text-xs sm:text-sm font-bold bg-success text-white px-2.5 py-1 rounded-full shadow-sm">
-                  Save {formatINR(100)} paying online
-                </span>
-              )}
+              ) : null}
             </div>
             <p className="text-xs sm:text-sm text-brand-ink-soft mt-1.5">
-              or <strong className="text-brand-ink">{formatINR(sku.retailINR)}</strong> Cash on Delivery · all taxes included
+              All taxes included · 24-hr dispatch from Bangalore · Pan-India delivery
             </p>
 
             {/* Dynamic variant-aware shipping & stock status */}
@@ -629,10 +622,7 @@ export default function PDPClient({
                   onClick={buyNow}
                   className="mt-3 w-full bg-brand-red hover:bg-brand-red-hover text-white py-3.5 sm:py-4 rounded-xl font-bold text-base transition-colors animate-heartbeat cursor-pointer"
                 >
-                  Buy Now · {formatINR(onlinePrice * qty)} Online{" "}
-                  <span className="text-xs font-normal opacity-90">
-                    ({formatINR(sku.retailINR * qty)} COD)
-                  </span>
+                  Buy Now · {formatINR(sku.retailINR * qty)}
                 </button>
               </>
             ) : (

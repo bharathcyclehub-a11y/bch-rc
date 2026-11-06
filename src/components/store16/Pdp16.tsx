@@ -171,7 +171,7 @@ export default function Pdp16({ product }: { product: Store16Product }) {
               </span>
             </div>
             <p className="mt-1 text-xs text-brand-ink-soft sm:text-sm">
-              or {formatINR16(product.priceINR)} cash on delivery · all taxes included
+              All taxes included · Pan-India delivery
             </p>
           </div>
 
