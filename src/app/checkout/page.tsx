@@ -342,7 +342,7 @@ function CheckoutPageInner() {
     (async () => {
       try {
         const r = await fetch(
-          `/api/coupons/validate?code=${encodeURIComponent(couponApplied)}&siteId=${"prc"}&subtotalInr=${subtotal}&shippingInr=${subtotal >= OFFERS.freeShippingMinINR ? 0 : 85}&skuIds=${encodeURIComponent(items.map((i) => i.skuId).join(","))}`,
+          `/api/coupons/validate?code=${encodeURIComponent(couponApplied)}&siteId=${"prc"}&subtotalInr=${subtotal}&shippingInr=0&skuIds=${encodeURIComponent(items.map((i) => i.skuId).join(","))}`,
         );
         const data = (await r.json()) as {
           ok: boolean;
@@ -485,7 +485,7 @@ function CheckoutPageInner() {
     }
   }
 
-  const shipping = subtotal >= OFFERS.freeShippingMinINR ? 0 : 85;
+  const shipping = 0; // Free shipping across India on all orders
   const cartScales = lines.map((l) => l.sku.scale || "1:64");
   const bothSideCourierFee = computeBothSideCourierFee(cartScales);
   const codFee = payment === "cod" ? bothSideCourierFee : 0;
@@ -1131,7 +1131,7 @@ function CheckoutPageInner() {
         ? `Continue to EMI · ${formatINR(total)}`
         : `Pay ${formatINR(total)} via UPI`;
 
-  const freeShipGap = Math.max(0, OFFERS.freeShippingMinINR - subtotal);
+  const freeShipGap = 0;
   // COD is offered unless we've confirmed this pincode can't do COD.
   const codDisabled = !!svcActive?.serviceable && !svcActive.codAvailable;
   const notServiceable = !!svcActive && !svcActive.serviceable;

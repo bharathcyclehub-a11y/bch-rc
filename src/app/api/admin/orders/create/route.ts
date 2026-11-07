@@ -149,7 +149,7 @@ export async function POST(req: Request) {
   // ── 2. Fees + custom discount ──────────────────────────────────
   // Manual orders are ALWAYS online (Payment Link). They also bypass the
   // prepaid-discount path because the admin sets the discount % explicitly.
-  const shipping = subtotal >= OFFERS.freeShippingMinINR ? 0 : 85;
+  const shipping = 0; // Free shipping across India
   const grossBeforeDiscount = subtotal + shipping;
   const discountInr = Math.round((grossBeforeDiscount * body.discountPct) / 100);
   const total = grossBeforeDiscount - discountInr;

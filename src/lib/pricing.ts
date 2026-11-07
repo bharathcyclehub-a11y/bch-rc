@@ -36,8 +36,8 @@
 
 import { OFFERS, bundleDiscountInr, bundleTierLabel } from "@/lib/config";
 
-/** Flat shipping charged below the free-shipping threshold. */
-export const SHIPPING_FLAT_INR = 85;
+/** Flat shipping charged below the free-shipping threshold (0 = Free shipping across India). */
+export const SHIPPING_FLAT_INR = 0;
 
 export type PaymentMode = "cod" | "prepaid";
 

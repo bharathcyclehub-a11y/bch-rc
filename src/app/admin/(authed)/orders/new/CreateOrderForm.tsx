@@ -64,9 +64,8 @@ export function CreateOrderForm({ products }: { products: SkuOption[] }) {
   );
 
   // ── Derived totals (must match the server's compute exactly) ─
-  const FREE_SHIPPING_AT = 1099;
   const subtotal = (selectedSku?.retailINR ?? 0) * qty;
-  const shipping = subtotal >= FREE_SHIPPING_AT ? 0 : 85;
+  const shipping = 0; // Free shipping across India
   const grossBeforeDiscount = subtotal + shipping;
   const discountInr = Math.round((grossBeforeDiscount * discountPct) / 100);
   const total = Math.max(0, grossBeforeDiscount - discountInr);

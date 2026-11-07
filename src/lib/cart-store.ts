@@ -223,6 +223,6 @@ export function getCartCount(items: CartItem[]): number {
   return items.reduce((n, i) => n + i.qty, 0);
 }
 
-export function getFreeShippingDelta(subtotal: number): number {
-  return Math.max(0, OFFERS.freeShippingMinINR - subtotal);
+export function getFreeShippingDelta(_subtotal: number): number {
+  return 0; // Free shipping across India on all orders
 }

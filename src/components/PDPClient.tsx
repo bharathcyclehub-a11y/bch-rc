@@ -534,33 +534,10 @@ export default function PDPClient({
 
             <EmiBadge priceInr={productPrice} variant="pdp" className="mt-3" />
 
-            {(() => {
-              const cartTotalForCheck = sku.retailINR;
-              const threshold = 1099;
-              const gap = Math.max(0, threshold - cartTotalForCheck);
-              const pctReached = Math.min(100, (cartTotalForCheck / threshold) * 100);
-              if (gap === 0) {
-                return (
-                  <div className="mt-3 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-success">
-                    <Check size={15} strokeWidth={3} className="shrink-0" />
-                    Free shipping unlocked
-                  </div>
-                );
-              }
-              return (
-                <div className="mt-3">
-                  <div className="text-xs sm:text-sm text-brand-ink">
-                    Add {formatINR(gap)} more → FREE shipping
-                  </div>
-                  <div className="h-1 bg-brand-line rounded-full mt-1.5 overflow-hidden">
-                    <div
-                      className="h-full bg-brand-red transition-[width] duration-300"
-                      style={{ width: `${pctReached}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })()}
+            <div className="mt-3 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-success">
+              <Check size={15} strokeWidth={3} className="shrink-0" />
+              Free shipping across India
+            </div>
           </div>
 
           {/* Purchase Controls OR Sold-Out / Coming-Soon / Discontinued Recovery Panel */}

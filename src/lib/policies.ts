@@ -53,14 +53,13 @@ Final delivery is by Shiprocket's courier partner (Delhivery, Blue Dart, Ekart, 
 
 ## Shipping charges
 
-- **Free shipping** on every order ₹1,099 and above.
-- Below ₹1,099: a flat ₹85 shipping fee applies.
+- **Free shipping** across India on all orders.
 
 ## Cash on Delivery (COD)
 
 - COD available pan-India.
-- A flat ₹49 COD handling fee applies on orders below ₹999. No COD fee on orders ₹999 and above.
-- Pay online (UPI / card / net banking) and ₹100 is taken off automatically — no code needed.
+- Cash on Delivery includes a scale-based courier surcharge (from ₹150 for 1:64 up to ₹650 for 1:10) covering actual both-side courier freight.
+- The courier surcharge is paid upfront as non-refundable delivery confirmation, and the exact product sale price is collected in cash upon delivery.
 
 ## Tracking your order
 

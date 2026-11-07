@@ -301,7 +301,7 @@ export async function POST(req: NextRequest) {
   }
 
   // ── 2. Compute fees + total server-side ────────────────────────
-  const shipping = subtotal >= OFFERS.freeShippingMinINR ? 0 : 85;
+  const shipping = 0; // Free shipping across India on all orders
   const cartScales = lineItems.map((li) => {
     const sku = PRODUCTS.find((p) => p.id === li.skuId);
     return sku?.scale || "1:64";

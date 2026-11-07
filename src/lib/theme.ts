@@ -54,7 +54,7 @@ export const THEME = {
 
   // Offers
   prepaidDiscountINR: 100,
-  freeShippingMinINR: 1099,
+  freeShippingMinINR: 0,
   // Both-side courier surcharge & non-refundable upfront shipping cover by product scale.
   // Delhivery live RTO billing charges:
   // 1:64/1:43: ₹150 · 1:20/1:18: ₹200 · 1:16: ₹350 · 1:12/1:14: ₹500 · 1:10: ₹650
@@ -68,8 +68,8 @@ export const THEME = {
     "1:12": 500,
     "1:10": 650,
   },
-  codFeeINR: 49,
-  codFeeAppliesBelowINR: 999,
+  codFeeINR: 0,
+  codFeeAppliesBelowINR: 0,
   // Partial-prepaid COD ("Pay X now, balance on delivery") — replaces the
   // old manual /cod phone-verification flow.
   codConfirmationPct: 10,

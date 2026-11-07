@@ -66,11 +66,8 @@ export default function CartDrawer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
-  const delta = getFreeShippingDelta(subtotal);
-  const progressPct = Math.min(
-    100,
-    (subtotal / OFFERS.freeShippingMinINR) * 100,
-  );
+  const delta = 0;
+  const progressPct = 100;
   const currentBundleBonus = bundleDiscountInr(count, subtotal);
   const nextTier = BUNDLE_TIERS.find((t) => t.minQty > count);
   const bundleGap = nextTier ? nextTier.minQty - count : 0;
