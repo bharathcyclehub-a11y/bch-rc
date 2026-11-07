@@ -1573,6 +1573,24 @@ export const helpArticles = pgTable(
   ],
 );
 
+export const callerDispositions = pgTable(
+  "caller_dispositions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    cartId: text("cart_id").notNull(),
+    kind: text("kind").notNull().default("order"),
+    outcome: text("outcome").notNull(),
+    phone: text("phone"),
+    customerName: text("customer_name"),
+    notes: text("notes"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("caller_dispositions_cart_id_idx").on(t.cartId),
+  ],
+);
+
 // ============================================================
 // Inferred types for app code
 // ============================================================
@@ -1620,3 +1638,5 @@ export type RestockSubscription = typeof restockSubscriptions.$inferSelect;
 export type NewRestockSubscription = typeof restockSubscriptions.$inferInsert;
 export type StoreCategoryRow = typeof storeCategories.$inferSelect;
 export type NewStoreCategoryRow = typeof storeCategories.$inferInsert;
+export type CallerDisposition = typeof callerDispositions.$inferSelect;
+export type NewCallerDisposition = typeof callerDispositions.$inferInsert;

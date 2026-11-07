@@ -18,7 +18,7 @@
 
 import { and, desc, eq, gte, inArray, lt } from "drizzle-orm";
 import { db } from "@/db";
-import { orders, checkoutLeads } from "@/db/schema";
+import { orders, checkoutLeads, callerDispositions } from "@/db/schema";
 import { formatINR } from "@/lib/utils";
 
 const RECOVERABLE = ["PENDING", "ABANDONED", "FAILED"] as const;
@@ -50,6 +50,8 @@ export type Cart = {
   source: string;
   customerId: string;
   placedAt: Date;
+  outcome?: string | null;
+  outcomeUpdatedAt?: Date | null;
 };
 
 export type RecoveryData = {
@@ -65,8 +67,9 @@ export function e164(phone: string): string {
   return digits.length === 10 ? `91${digits}` : digits;
 }
 
-export function ageLabel(d: Date, nowMs: number): string {
-  const mins = Math.floor((nowMs - d.getTime()) / 60000);
+export function ageLabel(d: Date | string | number, nowMs: number): string {
+  const time = d instanceof Date ? d.getTime() : new Date(d).getTime();
+  const mins = Math.max(0, Math.floor((nowMs - time) / 60000));
   if (mins < 60) return `${mins}m ago`;
   const hrs = Math.floor(mins / 60);
   if (hrs < 24) return `${hrs}h ago`;
@@ -229,6 +232,33 @@ export async function getRecoverableCarts(siteIds: string[]): Promise<RecoveryDa
     seenCustomer.add(key);
     return true;
   });
+
+  // Attach caller dispositions
+  const cartIds = recoverable.map((c) => c.id);
+  const dispositionMap = new Map<string, { outcome: string; updatedAt: Date }>();
+  if (cartIds.length > 0) {
+    try {
+      const dispRows = await db
+        .select({
+          cartId: callerDispositions.cartId,
+          outcome: callerDispositions.outcome,
+          updatedAt: callerDispositions.updatedAt,
+        })
+        .from(callerDispositions)
+        .where(inArray(callerDispositions.cartId, cartIds));
+      for (const d of dispRows) {
+        dispositionMap.set(d.cartId, { outcome: d.outcome, updatedAt: d.updatedAt });
+      }
+    } catch (err) {
+      console.warn("Failed to load caller dispositions:", err);
+    }
+  }
+
+  for (const c of recoverable) {
+    const d = dispositionMap.get(c.id);
+    c.outcome = d?.outcome ?? null;
+    c.outcomeUpdatedAt = d?.updatedAt ?? null;
+  }
 
   const fresh = recoverable.filter((c) => c.placedAt.getTime() >= freshCutoff);
   const cold = recoverable.filter((c) => c.placedAt.getTime() < freshCutoff);
