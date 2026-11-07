@@ -18,7 +18,7 @@ import {
   type Cart,
   type Item,
   type RecoveryData,
-} from "@/lib/recovery";
+} from "@/lib/recovery-types";
 import { formatINR } from "@/lib/utils";
 
 type FilterType = "ALL" | "PENDING" | "OK" | "CALLBACK" | "DECLINED";
