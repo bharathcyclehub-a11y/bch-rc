@@ -38,9 +38,9 @@ export type DiwaliSaleState = "pre" | "live" | "ended";
 
 export const DIWALI_SALE = {
   startIso: "2026-11-06T19:00:00+05:30",
-  endIso: "2026-11-16T19:00:00+05:30",
+  endIso: "2026-11-19T23:59:59+05:30",
   startMs: new Date("2026-11-06T19:00:00+05:30").getTime(),
-  endMs: new Date("2026-11-16T19:00:00+05:30").getTime(),
+  endMs: new Date("2026-11-19T23:59:59+05:30").getTime(),
   timeZone: "Asia/Kolkata",
   discountRangeLabel: "70% – 79% OFF",
   maxDiscountPct: 79,

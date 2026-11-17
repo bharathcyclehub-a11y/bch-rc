@@ -491,11 +491,6 @@ export async function syncTrackingNow(
 
 /** Ensure an order has a FORWARD tracking row (used by admin resync and support). */
 export async function ensureForwardTracking(orderId: string, now: Date = new Date()): Promise<ShipmentTrackingRow | null> {
-  const [existing] = await db
-    .select()
-    .from(shipmentTracking)
-    .where(and(eq(shipmentTracking.orderId, orderId), eq(shipmentTracking.kind, "FORWARD")));
-  if (existing) return existing;
   const [o] = await db
     .select({
       id: orders.id,
@@ -507,6 +502,23 @@ export async function ensureForwardTracking(orderId: string, now: Date = new Dat
     })
     .from(orders)
     .where(eq(orders.id, orderId));
+  const [existing] = await db
+    .select()
+    .from(shipmentTracking)
+    .where(and(eq(shipmentTracking.orderId, orderId), eq(shipmentTracking.kind, "FORWARD")));
+  if (existing) {
+    const orderAwb = (o?.awbCode ?? "").trim() || null;
+    const orderProvider = o ? asCourierProvider(o.courierProvider) : null;
+    if (orderAwb && existing.awbCode !== orderAwb) {
+      await repointTracking(existing.id, orderAwb, "order AWB synced on resync", now, orderProvider ?? undefined);
+      const [updated] = await db
+        .select()
+        .from(shipmentTracking)
+        .where(eq(shipmentTracking.id, existing.id));
+      return updated ?? existing;
+    }
+    return existing;
+  }
   const shipmentId = o?.shipmentId && o.shipmentId !== "undefined" ? o.shipmentId : null;
   if (!o || (!o.awbCode && !shipmentId)) return null;
   await db
