@@ -8,9 +8,9 @@ import {
   FileText,
   MessageCircle,
 } from "lucide-react";
-import { desc, eq } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { orders, customers, events, notificationsOutbox, coupons } from "@/db/schema";
+import { orders, customers, events, notificationsOutbox, coupons, orderPackingVideos } from "@/db/schema";
 import { requireAdmin } from "@/lib/admin-auth";
 import { formatINR, formatIST } from "@/lib/utils";
 import { OrderStatusBadge } from "@/components/admin/Badge";
@@ -76,6 +76,13 @@ export default async function AdminOrderDetail({
     .from(events)
     .where(eq(events.orderId, id))
     .orderBy(desc(events.createdAt));
+
+  const packingVideos = await db
+    .select()
+    .from(orderPackingVideos)
+    .where(eq(orderPackingVideos.orderId, id))
+    .orderBy(asc(orderPackingVideos.createdAt))
+    .catch(() => []);
 
   const notifs = await db
     .select({
@@ -401,6 +408,9 @@ export default async function AdminOrderDetail({
             trackingUrl={order.trackingUrl}
             nextTargets={nextTargets}
             canCancel={canCancel}
+            initialVideos={packingVideos}
+            customerPhone={customer?.phone ?? addr?.phone ?? null}
+            customerName={customer?.name ?? addr?.fullName ?? null}
           />
 
           {customer && (

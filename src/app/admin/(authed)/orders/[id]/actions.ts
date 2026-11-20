@@ -22,7 +22,7 @@
 import { revalidatePath } from "next/cache";
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { events, orders, refundCases } from "@/db/schema";
+import { events, orderPackingVideos, orders, refundCases } from "@/db/schema";
 import { requireAdmin } from "@/lib/admin-auth";
 import { can } from "@/lib/admin/permissions";
 import { approveRefund, onlineRefundable, requestRefund } from "@/lib/support/refunds";
@@ -294,6 +294,23 @@ export async function updateFulfillment(
       ok: false,
       error: `Order is already ${order.status} — can't move it back to ${target}.`,
     };
+  }
+
+  // Enforce at least 1 packing/QC video before marking an order SHIPPED
+  if (target === "SHIPPED") {
+    const existingVideos = await db
+      .select({ id: orderPackingVideos.id })
+      .from(orderPackingVideos)
+      .where(eq(orderPackingVideos.orderId, orderId))
+      .limit(1);
+
+    if (existingVideos.length === 0) {
+      return {
+        ok: false,
+        error:
+          "Upload at least 1 packing/QC video showing all items and accessories before marking this order shipped.",
+      };
+    }
   }
 
   const now = new Date();

@@ -13,6 +13,7 @@
 
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   check,
   index,
@@ -1640,3 +1641,31 @@ export type StoreCategoryRow = typeof storeCategories.$inferSelect;
 export type NewStoreCategoryRow = typeof storeCategories.$inferInsert;
 export type CallerDisposition = typeof callerDispositions.$inferSelect;
 export type NewCallerDisposition = typeof callerDispositions.$inferInsert;
+
+// ============================================================
+// ORDER PACKING VIDEOS (Google Drive QC & Packing Proof)
+// ============================================================
+
+export const orderPackingVideos = pgTable(
+  "order_packing_videos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orderId: text("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    driveFileId: text("drive_file_id").notNull(),
+    driveFolderId: text("drive_folder_id").notNull(),
+    fileName: text("file_name").notNull(),
+    mimeType: text("mime_type").notNull().default("video/mp4"),
+    sizeBytes: bigint("size_bytes", { mode: "number" }).notNull().default(0),
+    webViewLink: text("web_view_link").notNull(),
+    uploadedBy: text("uploaded_by"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [index("order_packing_videos_order_idx").on(t.orderId, t.createdAt)],
+);
+
+export type OrderPackingVideo = typeof orderPackingVideos.$inferSelect;
+export type NewOrderPackingVideo = typeof orderPackingVideos.$inferInsert;
