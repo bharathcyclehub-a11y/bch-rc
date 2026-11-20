@@ -68,8 +68,8 @@ const EDITIONS: OfficialEdition[] = [
     variantSlug: "black",
     shortName: "S10 HANDHELD",
     pillLabel: "S10 Handheld Gamepad · 520 Games",
-    gamesShort: "520 Classic Games",
-    hardwareShort: "2.4\" Color LCD + TV Out",
+    gamesShort: "520+ Games",
+    hardwareShort: "LCD + TV Out",
     memoryLabel: "Built-In Flash (520 Retro 8-Bit Hits)",
     controllerPill: "Handheld 2.4\" LCD Screen + AV TV-Out + BL-5C Battery",
     title: "S10 DIGITAL CONTROLLER GAMEPAD — 520 CLASSIC GAMES (HANDHELD + TV OUT)",
@@ -122,7 +122,7 @@ const EDITIONS: OfficialEdition[] = [
     shortName: "4K STICK LITE",
     pillLabel: "4K Game Stick Lite · 10,000+ Games",
     gamesShort: "10,000+ Games",
-    hardwareShort: "Dual Core · 9 Emus",
+    hardwareShort: "2× Pads · 4K",
     memoryLabel: "64GB MicroSD (10,000+ Games)",
     controllerPill: "2× Classic Dual-Shock Wireless Pads (9 Emulators)",
     title: "4K RETRO GAME STICK LITE — CLASSIC BLACK (10,000+ GAMES & 2× WIRELESS PADS)",
@@ -180,10 +180,10 @@ const EDITIONS: OfficialEdition[] = [
     slug: "game-stick-ultra-3d",
     skuCode: "PRC-GSU-3D-WHT",
     variantSlug: "white",
-    shortName: "4K STICK PRO 3D",
+    shortName: "4K STICK PRO",
     pillLabel: "4K Game Stick Pro 3D · 30,000+ Games",
     gamesShort: "30,000+ Games",
-    hardwareShort: "Quad Core + PSP/PS1",
+    hardwareShort: "PS5 Pads · 3D",
     memoryLabel: "128GB High-Speed (30,000+ 2D & 3D Games)",
     controllerPill: "2× Next-Gen PS5-Style Wireless Pads (18 Emulators · 3D)",
     title: "RETROSTICK 4K PRO — 3D ULTRA WIRELESS CONSOLE & EMULATORS (30,000+ GAMES)",
@@ -338,6 +338,8 @@ export default function RetroGamingShowcase() {
   const [addedToast, setAddedToast] = useState<boolean>(false);
   const [showStickyBar, setShowStickyBar] = useState<boolean>(false);
   const gamesRailRef = useRef<HTMLDivElement>(null);
+  const mainGalleryRef = useRef<HTMLDivElement>(null);
+  const thumbStripRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setShowStickyBar(window.scrollY > 560);
@@ -355,9 +357,45 @@ export default function RetroGamingShowcase() {
   const savingsINR = edition.mrpINR - edition.priceINR;
   const offPct = Math.round((savingsINR / edition.mrpINR) * 100);
 
+  const syncThumbStrip = (idx: number) => {
+    const strip = thumbStripRef.current;
+    if (!strip) return;
+    const btn = strip.children[idx] as HTMLElement | undefined;
+    if (!btn) return;
+    const targetLeft = btn.offsetLeft - strip.clientWidth / 2 + btn.clientWidth / 2;
+    strip.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+  };
+
+  const goToGallerySlide = (idx: number) => {
+    const len = edition.gallery.length;
+    const nextIdx = ((idx % len) + len) % len;
+    setActiveThumb(nextIdx);
+    const track = mainGalleryRef.current;
+    if (track && track.clientWidth > 0) {
+      track.scrollTo({ left: nextIdx * track.clientWidth, behavior: "smooth" });
+    }
+    syncThumbStrip(nextIdx);
+  };
+
+  const handleMainGalleryScroll = () => {
+    const track = mainGalleryRef.current;
+    if (!track || track.clientWidth === 0) return;
+    const idx = Math.round(track.scrollLeft / track.clientWidth);
+    if (idx >= 0 && idx < edition.gallery.length && idx !== activeThumb) {
+      setActiveThumb(idx);
+      syncThumbStrip(idx);
+    }
+  };
+
   const selectEdition = (idx: number) => {
     setEditionIdx(idx);
     setActiveThumb(0);
+    if (mainGalleryRef.current) {
+      mainGalleryRef.current.scrollTo({ left: 0, behavior: "instant" as ScrollBehavior });
+    }
+    if (thumbStripRef.current) {
+      thumbStripRef.current.scrollTo({ left: 0, behavior: "instant" as ScrollBehavior });
+    }
   };
 
   const handleAddToCart = () => {
@@ -404,30 +442,74 @@ export default function RetroGamingShowcase() {
             {/* Large White Main Product Container (flex-1 so Left & Right columns align on exact same bottom line) */}
             <div className="w-full flex-1 flex flex-col bg-white border-3 border-[#111111] p-3 sm:p-4 relative shadow-[6px_6px_0px_#111111]">
               {/* Top-left floating blocky badge */}
-              <div className="absolute top-5 left-5 z-10 inline-flex items-center gap-1.5 bg-[#111111] text-[#7CF994] border-2 border-white px-2.5 py-1 font-mono text-[11px] font-black tracking-wider shadow-[2px_2px_0px_#111111]">
+              <div className="absolute top-5 left-5 z-10 inline-flex items-center gap-1.5 bg-[#111111] text-[#7CF994] border-2 border-white px-2.5 py-1 font-mono text-[10px] sm:text-[11px] font-black tracking-wider shadow-[2px_2px_0px_#111111] pointer-events-none">
                 ■ LIVE WAREHOUSE PHOTO · 60FPS
               </div>
 
-              <div
-                className="relative w-full flex-1 min-h-[260px] sm:min-h-[300px] bg-white border-2 border-[#111111]"
-                style={{ overflow: "clip" }}
-              >
-                <Image
-                  src={currentMedia.src}
-                  alt={currentMedia.label}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 580px"
-                  className={`transition-all duration-300 ${
-                    currentMedia.isContain ? "object-contain p-2 sm:p-4" : "object-cover"
-                  }`}
-                  priority
-                />
+              {/* Side-Scrollable Horizontal Snap Carousel Track + Prev/Next Controls */}
+              <div className="relative w-full flex-1 min-h-[260px] sm:min-h-[300px] bg-white border-2 border-[#111111] flex">
+                {/* Left / Right Carousel Controls */}
+                <button
+                  type="button"
+                  onClick={() => goToGallerySlide(activeThumb - 1)}
+                  aria-label="Previous product photo"
+                  style={{ touchAction: "manipulation" }}
+                  className="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-9 sm:h-9 bg-white/95 hover:bg-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] active:translate-x-[1px] flex items-center justify-center text-[#111111] cursor-pointer rounded-none"
+                >
+                  <ChevronLeft size={16} strokeWidth={2.5} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => goToGallerySlide(activeThumb + 1)}
+                  aria-label="Next product photo"
+                  style={{ touchAction: "manipulation" }}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 sm:w-9 sm:h-9 bg-white/95 hover:bg-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] active:translate-x-[1px] flex items-center justify-center text-[#111111] cursor-pointer rounded-none"
+                >
+                  <ChevronRight size={16} strokeWidth={2.5} />
+                </button>
+
+                <div
+                  ref={mainGalleryRef}
+                  onScroll={handleMainGalleryScroll}
+                  tabIndex={0}
+                  role="region"
+                  aria-roledescription="carousel"
+                  aria-label={`${edition.shortName} live warehouse photos`}
+                  style={{
+                    overscrollBehaviorX: "contain",
+                    touchAction: "manipulation",
+                  }}
+                  className="no-scrollbar flex w-full flex-1 overflow-x-auto snap-x snap-mandatory"
+                >
+                  {edition.gallery.map((img, i) => (
+                    <div
+                      key={img.src + i}
+                      role="group"
+                      aria-roledescription="slide"
+                      aria-label={`${i + 1} of ${edition.gallery.length}`}
+                      className="relative w-full flex-[0_0_100%] snap-center min-h-[260px] sm:min-h-[300px]"
+                    >
+                      <Image
+                        src={img.src}
+                        alt={img.label}
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 580px"
+                        className={img.isContain ? "object-contain p-2 sm:p-4" : "object-cover"}
+                        priority={i === 0}
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
 
               {/* Bottom Caption + Counter Block */}
               <div className="mt-2.5 flex items-center justify-between gap-2 font-mono text-xs text-[#333333] shrink-0">
                 <span className="font-bold truncate">{currentMedia.label}</span>
-                <span className="inline-flex items-center gap-1.5 bg-[#F3F1EC] border-2 border-[#111111] px-2.5 py-0.5 text-[11px] font-black text-[#111111] shrink-0 shadow-[2px_2px_0px_#111111]">
+                <span
+                  role="status"
+                  aria-live="polite"
+                  className="inline-flex items-center gap-1.5 bg-[#F3F1EC] border-2 border-[#111111] px-2.5 py-0.5 text-[11px] font-black text-[#111111] shrink-0 shadow-[2px_2px_0px_#111111]"
+                >
                   <ZoomIcon size={12} />
                   {activeThumb + 1}/{edition.gallery.length}
                 </span>
@@ -435,16 +517,21 @@ export default function RetroGamingShowcase() {
             </div>
 
             {/* Horizontal Square Block Thumbnail Strip Below Main Gallery */}
-            <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1 shrink-0">
+            <div
+              ref={thumbStripRef}
+              style={{ overscrollBehaviorX: "contain", touchAction: "manipulation" }}
+              className="no-scrollbar flex gap-2.5 overflow-x-auto snap-x pb-1 shrink-0"
+            >
               {edition.gallery.map((img, i) => {
                 const isSelected = activeThumb === i;
                 return (
                   <button
                     key={img.src + i}
                     type="button"
-                    onClick={() => setActiveThumb(i)}
-                    aria-label={img.label}
-                    className={`relative w-18 h-18 sm:w-20 sm:h-20 bg-white shrink-0 transition-all cursor-pointer overflow-hidden border-2 ${
+                    onClick={() => goToGallerySlide(i)}
+                    aria-label={`View photo ${i + 1}: ${img.label}`}
+                    aria-current={isSelected ? "true" : undefined}
+                    className={`relative w-18 h-18 sm:w-20 sm:h-20 bg-white shrink-0 snap-start transition-all cursor-pointer overflow-hidden border-2 ${
                       isSelected
                         ? "border-[#111111] shadow-[3px_3px_0px_#5B8731] -translate-y-0.5"
                         : "border-[#111111]/40 opacity-75 hover:opacity-100 hover:border-[#111111]"
@@ -571,7 +658,7 @@ export default function RetroGamingShowcase() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 gap-2.5 sm:gap-3 pt-2">
+              <div className="grid grid-cols-3 gap-2 sm:gap-3 pt-2.5">
                 {EDITIONS.map((ed, idx) => {
                   const active = editionIdx === idx;
                   return (
@@ -579,22 +666,23 @@ export default function RetroGamingShowcase() {
                       key={ed.id}
                       type="button"
                       onClick={() => selectEdition(idx)}
-                      className={`relative text-left p-2.5 sm:p-3 transition-all cursor-pointer bg-white flex flex-col justify-between gap-2 rounded-none ${
+                      aria-pressed={active}
+                      className={`relative text-left px-2 pt-3.5 pb-2.5 sm:p-3.5 sm:pt-4 transition-all cursor-pointer bg-white flex flex-col justify-between gap-2 rounded-none ${
                         active
-                          ? "border-3 border-[#111111] shadow-[4px_4px_0px_#5B8731] -translate-y-0.5"
-                          : "border-2 border-[#111111]/50 hover:border-[#111111] shadow-[2px_2px_0px_#111111]"
+                          ? "border-3 border-[#111111] shadow-[3px_3px_0px_#5B8731] sm:shadow-[4px_4px_0px_#5B8731] -translate-y-0.5"
+                          : "border-2 border-[#111111]/55 hover:border-[#111111] shadow-[2px_2px_0px_#111111]"
                       }`}
                     >
-                      {/* Floating "★ MOST POPULAR" square badge on Pro 3D card */}
+                      {/* Floating "★ MOST POPULAR" square badge on Pro 3D card — spaced cleanly above thumbnail & check */}
                       {ed.popularPill && (
-                        <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#F5C518] text-[#111111] border-2 border-[#111111] px-2 py-0.5 font-mono text-[9px] font-black uppercase tracking-wider shadow-[2px_2px_0px_#111111]">
+                        <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 z-10 whitespace-nowrap bg-[#F5C518] text-[#111111] border-2 border-[#111111] px-1.5 sm:px-2 py-0.5 font-mono text-[8px] sm:text-[9px] font-black uppercase tracking-wider leading-none shadow-[2px_2px_0px_#111111]">
                           {ed.popularPill}
                         </span>
                       )}
 
-                      {/* Top row: Live Photo Thumbnail + Active Square Check */}
-                      <div className="flex items-start justify-between gap-1.5">
-                        <div className="relative w-10 h-10 sm:w-11 sm:h-11 overflow-hidden bg-[#F4F2EE] border-2 border-[#111111] shrink-0">
+                      {/* Top row: Live Photo Thumbnail + Square Radio/Check Indicator */}
+                      <div className="flex items-center justify-between gap-1.5">
+                        <div className="relative w-9 h-9 sm:w-11 sm:h-11 overflow-hidden bg-[#F4F2EE] border-2 border-[#111111] shrink-0">
                           <Image
                             src={ed.gallery[0].src}
                             alt={ed.shortName}
@@ -603,40 +691,44 @@ export default function RetroGamingShowcase() {
                             className="object-cover"
                           />
                         </div>
-                        {active && (
-                          <span className="w-5 h-5 bg-[#5B8731] text-white border-2 border-[#111111] flex items-center justify-center shrink-0">
-                            <Check size={12} strokeWidth={3} />
-                          </span>
-                        )}
+                        <span
+                          className={`w-4 h-4 sm:w-5 sm:h-5 border-2 border-[#111111] flex items-center justify-center shrink-0 transition-colors ${
+                            active
+                              ? "bg-[#5B8731] text-white shadow-[1px_1px_0px_#111111]"
+                              : "bg-[#F3F1EC] text-transparent"
+                          }`}
+                        >
+                          <Check size={11} strokeWidth={3.5} className="sm:w-3 sm:h-3" />
+                        </span>
                       </div>
 
-                      {/* Middle: Short Title + Games + Hardware */}
+                      {/* Middle: Uniform Single-Line Short Title + Games + Hardware */}
                       <div className="min-w-0 space-y-0.5 font-mono">
-                        <div className="text-xs sm:text-sm font-black text-[#111111] leading-tight uppercase">
+                        <div className="text-[10.5px] sm:text-sm font-black text-[#111111] leading-tight uppercase whitespace-nowrap truncate">
                           {ed.shortName}
                         </div>
-                        <div className="text-[11px] font-bold text-[#555555] leading-tight">
+                        <div className="text-[10px] sm:text-xs font-bold text-[#444444] leading-tight whitespace-nowrap truncate">
                           {ed.gamesShort}
                         </div>
                         <div
-                          className={`text-[10px] font-black leading-tight ${
-                            active ? "text-[#E11D2A]" : "text-[#777777]"
+                          className={`text-[9.5px] sm:text-[11px] font-black leading-tight whitespace-nowrap truncate ${
+                            active ? "text-[#E11D2A]" : "text-[#666666]"
                           }`}
                         >
                           {ed.hardwareShort}
                         </div>
                       </div>
 
-                      {/* Bottom: Price + Strikethrough MRP */}
-                      <div className="pt-1.5 border-t-2 border-dashed border-[#DDDDDD] flex flex-wrap items-baseline gap-1.5 font-mono">
+                      {/* Bottom: Single-Line Price + Strikethrough MRP */}
+                      <div className="pt-1.5 sm:pt-2 border-t-2 border-dashed border-[#DDDDDD] flex items-baseline justify-between gap-1 font-mono whitespace-nowrap">
                         <span
-                          className={`text-sm sm:text-base font-black tabular-nums ${
+                          className={`text-xs sm:text-base font-black tabular-nums ${
                             active ? "text-[#E11D2A]" : "text-[#111111]"
                           }`}
                         >
                           {formatINR(ed.priceINR)}
                         </span>
-                        <span className="text-[10px] font-bold text-[#888888] line-through tabular-nums">
+                        <span className="text-[9.5px] sm:text-xs font-bold text-[#888888] line-through tabular-nums">
                           {formatINR(ed.mrpINR)}
                         </span>
                       </div>
