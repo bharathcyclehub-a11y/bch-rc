@@ -9,7 +9,6 @@ import {
   Search as ZoomIcon,
   Check,
   Truck,
-  PackageCheck,
   Gamepad2,
   Tv,
   HardDrive,
@@ -23,6 +22,7 @@ import {
   ShieldCheck,
   Banknote,
 } from "lucide-react";
+import { PixelGamepadIcon } from "@/components/RetroGamingHomeStrip";
 import { useCart } from "@/lib/cart-store";
 import { formatINR } from "@/lib/utils";
 
@@ -66,15 +66,15 @@ const EDITIONS: OfficialEdition[] = [
     slug: "s10-gamepad-520",
     skuCode: "PRC-S10-520-BLK",
     variantSlug: "black",
-    shortName: "S10 Handheld",
+    shortName: "S10 HANDHELD",
     pillLabel: "S10 Handheld Gamepad · 520 Games",
     gamesShort: "520 Classic Games",
     hardwareShort: "2.4\" Color LCD + TV Out",
     memoryLabel: "Built-In Flash (520 Retro 8-Bit Hits)",
     controllerPill: "Handheld 2.4\" LCD Screen + AV TV-Out + BL-5C Battery",
-    title: "S10 Digital Controller Gamepad — 520 Classic Games (Handheld + TV Out)",
-    badge: "POCKET HANDHELD",
-    badgeColor: "bg-emerald-600 text-white",
+    title: "S10 DIGITAL CONTROLLER GAMEPAD — 520 CLASSIC GAMES (HANDHELD + TV OUT)",
+    badge: "LVL 1 · POCKET HANDHELD",
+    badgeColor: "bg-[#5B8731] text-white",
     priceINR: 1000,
     mrpINR: 2499,
     stockCount: 40,
@@ -84,7 +84,7 @@ const EDITIONS: OfficialEdition[] = [
     output: "Built-In 2.4\" Full-Color LCD Screen + Direct AV TV-Out",
     outputShort: "2.4\" Color LCD + AV TV-Out",
     sdCard: "On-Board Non-Volatile Flash Memory (520 Games Pre-Loaded)",
-    sdShort: "520 Built-In 8-Bit Hits (No SD Needed)",
+    sdShort: "520 Built-In 8-Bit Hits",
     controllers: "Ergonomic Dual-Grip Handheld Controller with Dual Front Speakers",
     controllersShort: "Handheld Dual-Grip + Speakers",
     gallery: [
@@ -119,14 +119,14 @@ const EDITIONS: OfficialEdition[] = [
     slug: "game-stick-lite-4k",
     skuCode: "PRC-GSL-4K-BLK",
     variantSlug: "black",
-    shortName: "4K Stick Lite",
+    shortName: "4K STICK LITE",
     pillLabel: "4K Game Stick Lite · 10,000+ Games",
     gamesShort: "10,000+ Games",
     hardwareShort: "Dual Core · 9 Emus",
     memoryLabel: "64GB MicroSD (10,000+ Games)",
     controllerPill: "2× Classic Dual-Shock Wireless Pads (9 Emulators)",
-    title: "4K Retro Game Stick Lite — Classic Black (10,000+ Games & 2× Wireless Pads)",
-    badge: "BESTSELLER",
+    title: "4K RETRO GAME STICK LITE — CLASSIC BLACK (10,000+ GAMES & 2× WIRELESS PADS)",
+    badge: "LVL 2 · BESTSELLER",
     badgeColor: "bg-[#E11D2A] text-white",
     priceINR: 2000,
     mrpINR: 4999,
@@ -180,16 +180,16 @@ const EDITIONS: OfficialEdition[] = [
     slug: "game-stick-ultra-3d",
     skuCode: "PRC-GSU-3D-WHT",
     variantSlug: "white",
-    shortName: "4K Stick Pro 3D",
+    shortName: "4K STICK PRO 3D",
     pillLabel: "4K Game Stick Pro 3D · 30,000+ Games",
     gamesShort: "30,000+ Games",
     hardwareShort: "Quad Core + PSP/PS1",
     memoryLabel: "128GB High-Speed (30,000+ 2D & 3D Games)",
     controllerPill: "2× Next-Gen PS5-Style Wireless Pads (18 Emulators · 3D)",
-    title: "Retrostick 4K Pro — 3D Ultra Wireless Console & Emulators (30,000+ Games)",
-    badge: "PRO 3D EDITION",
-    badgeColor: "bg-[#6D28D9] text-white",
-    popularPill: "MOST POPULAR",
+    title: "RETROSTICK 4K PRO — 3D ULTRA WIRELESS CONSOLE & EMULATORS (30,000+ GAMES)",
+    badge: "★ BOSS LEVEL · PRO 3D",
+    badgeColor: "bg-[#F5C518] text-[#111111]",
+    popularPill: "★ MOST POPULAR",
     priceINR: 2499,
     mrpINR: 5999,
     stockCount: 40,
@@ -303,7 +303,7 @@ const GAME_CARDS = [
     title: "Contra",
     sub: "2-Player simultaneous co-op",
     sys: "ARCADE",
-    sysBg: "bg-emerald-600",
+    sysBg: "bg-[#5B8731]",
     perf: "60 FPS",
     genre: "Run & Gun",
     rating: "9.9",
@@ -332,7 +332,6 @@ const GAME_CARDS = [
 ];
 
 export default function RetroGamingShowcase() {
-  // Default to Edition 2 (4K Stick Pro 3D ₹2,499 — Most Popular in Stitch design)
   const [editionIdx, setEditionIdx] = useState<number>(2);
   const [activeThumb, setActiveThumb] = useState<number>(0);
   const [qty, setQty] = useState<number>(1);
@@ -380,22 +379,37 @@ export default function RetroGamingShowcase() {
   };
 
   return (
-    <div className="w-full bg-[#FAF8F5] text-[#1B1C1A] pb-20">
-      {/* ── 1. ABOVE THE FOLD: STITCH BUY-BOX & INTERACTIVE 3-CARD EDITION SELECTOR ── */}
+    <div
+      className="w-full bg-[#F3F1EC] text-[#111111] pb-20"
+      style={{
+        backgroundImage:
+          "linear-gradient(to right, rgba(17,17,17,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(17,17,17,0.035) 1px, transparent 1px)",
+        backgroundSize: "24px 24px",
+      }}
+    >
+      {/* Top Minecraft / Voxel Grass Block Strip */}
+      <div
+        className="h-3 w-full border-b-2 border-[#111111]"
+        style={{
+          backgroundImage:
+            "repeating-linear-gradient(90deg, #5B8731 0px, #5B8731 24px, #72A83D 24px, #72A83D 48px, #4A6F28 48px, #4A6F28 72px)",
+        }}
+      />
+
+      {/* ── 1. ABOVE THE FOLD: SQUARE MINECRAFT / 8-BIT BLOCKY BUY-BOX & 3-CARD EDITION SELECTOR ── */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-6 pb-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          {/* Left Column (6 Cols): Main White Gallery Stage + Horizontal Thumbnail Strip + 3 Trust Tiles */}
+          {/* Left Column (6 Cols): Square Blocky Main Gallery Stage + Horizontal Thumbnail Strip + 3 Trust Blocks */}
           <div className="lg:col-span-6 space-y-4">
             {/* Large Square White Main Product Container */}
-            <div className="w-full bg-white rounded-3xl border border-[#E5E5E1] p-4 sm:p-6 relative shadow-[0_4px_20px_-2px_rgba(10,10,10,0.04)]">
-              {/* Top-left floating badge (Stitch style) */}
-              <div className="absolute top-6 left-6 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-xs border border-[#E5E5E1] px-3 py-1 text-[11px] font-extrabold tracking-wide text-[#111111] shadow-2xs">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                LIVE WAREHOUSE PHOTO · 60FPS
+            <div className="w-full bg-white border-3 border-[#111111] p-3 sm:p-5 relative shadow-[6px_6px_0px_#111111]">
+              {/* Top-left floating blocky badge */}
+              <div className="absolute top-5 left-5 z-10 inline-flex items-center gap-1.5 bg-[#111111] text-[#7CF994] border-2 border-white px-2.5 py-1 font-mono text-[11px] font-black tracking-wider shadow-[2px_2px_0px_#111111]">
+                ■ LIVE WAREHOUSE PHOTO · 60FPS
               </div>
 
               <div
-                className="relative w-full bg-white rounded-2xl"
+                className="relative w-full bg-white border-2 border-[#111111]"
                 style={{ aspectRatio: "1 / 1", overflow: "clip" }}
               >
                 <Image
@@ -404,24 +418,24 @@ export default function RetroGamingShowcase() {
                   fill
                   sizes="(max-width: 1024px) 100vw, 580px"
                   className={`transition-all duration-300 ${
-                    currentMedia.isContain ? "object-contain p-2 sm:p-4" : "object-cover rounded-2xl"
+                    currentMedia.isContain ? "object-contain p-2 sm:p-4" : "object-cover"
                   }`}
                   priority
                 />
               </div>
 
-              {/* Bottom Caption + Tap to inspect pill */}
-              <div className="mt-3 flex items-center justify-between gap-2 text-xs text-[#666666] px-1">
-                <span className="font-medium truncate">{currentMedia.label}</span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F2EE] px-3 py-1 text-[11px] font-bold text-[#111111] shrink-0">
-                  <ZoomIcon size={13} />
-                  {activeThumb + 1} / {edition.gallery.length}
+              {/* Bottom Caption + Counter Block */}
+              <div className="mt-3 flex items-center justify-between gap-2 font-mono text-xs text-[#333333]">
+                <span className="font-bold truncate">{currentMedia.label}</span>
+                <span className="inline-flex items-center gap-1.5 bg-[#F3F1EC] border-2 border-[#111111] px-2.5 py-0.5 text-[11px] font-black text-[#111111] shrink-0 shadow-[2px_2px_0px_#111111]">
+                  <ZoomIcon size={12} />
+                  {activeThumb + 1}/{edition.gallery.length}
                 </span>
               </div>
             </div>
 
-            {/* Stitch Horizontal Thumbnail Strip Below Main Gallery */}
-            <div className="no-scrollbar flex gap-3 overflow-x-auto pb-1">
+            {/* Horizontal Square Block Thumbnail Strip Below Main Gallery */}
+            <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1.5">
               {edition.gallery.map((img, i) => {
                 const isSelected = activeThumb === i;
                 return (
@@ -430,17 +444,17 @@ export default function RetroGamingShowcase() {
                     type="button"
                     onClick={() => setActiveThumb(i)}
                     aria-label={img.label}
-                    className={`relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white shrink-0 transition-all cursor-pointer overflow-hidden border-2 ${
+                    className={`relative w-20 h-20 sm:w-22 sm:h-22 bg-white shrink-0 transition-all cursor-pointer overflow-hidden border-2 ${
                       isSelected
-                        ? "border-[#E11D2A] ring-2 ring-[#E11D2A]/15 shadow-xs"
-                        : "border-[#E5E5E1] opacity-75 hover:opacity-100"
+                        ? "border-[#111111] shadow-[3px_3px_0px_#5B8731] -translate-y-0.5"
+                        : "border-[#111111]/40 opacity-75 hover:opacity-100 hover:border-[#111111]"
                     }`}
                   >
                     <Image
                       src={img.src}
                       alt={img.label}
                       fill
-                      sizes="96px"
+                      sizes="88px"
                       className={img.isContain ? "object-contain p-1" : "object-cover"}
                     />
                   </button>
@@ -448,116 +462,111 @@ export default function RetroGamingShowcase() {
               })}
             </div>
 
-            {/* Stitch 3 Trust Cards Under Gallery */}
+            {/* 3 Blocky Trust Cards Under Gallery */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div className="rounded-2xl bg-[#F4F2EE] border border-[#E5E5E1] p-3 flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <div className="bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] p-3 flex items-center gap-2.5">
+                <div className="w-8 h-8 bg-[#5B8731] text-white border-2 border-[#111111] flex items-center justify-center shrink-0">
                   <ShieldCheck size={16} />
                 </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-extrabold text-[#111111]">100% Pre-Tested</div>
-                  <div className="text-[11px] text-[#666666] leading-tight">
-                    Checked before dispatch
-                  </div>
+                <div className="min-w-0 font-mono">
+                  <div className="text-xs font-black text-[#111111] uppercase">100% QC Tested</div>
+                  <div className="text-[10px] font-bold text-[#555555]">Verified before ship</div>
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-[#F4F2EE] border border-[#E5E5E1] p-3 flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-red-100 text-[#E11D2A] flex items-center justify-center shrink-0">
+              <div className="bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] p-3 flex items-center gap-2.5">
+                <div className="w-8 h-8 bg-[#E11D2A] text-white border-2 border-[#111111] flex items-center justify-center shrink-0">
                   <Truck size={16} />
                 </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-extrabold text-[#111111]">24h Dispatch</div>
-                  <div className="text-[11px] text-[#666666] leading-tight">
-                    Ships from Bangalore Hub
-                  </div>
+                <div className="min-w-0 font-mono">
+                  <div className="text-xs font-black text-[#111111] uppercase">24h Dispatch</div>
+                  <div className="text-[10px] font-bold text-[#555555]">Bangalore Hub</div>
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-[#F4F2EE] border border-[#E5E5E1] p-3 flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+              <div className="bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] p-3 flex items-center gap-2.5">
+                <div className="w-8 h-8 bg-[#F5C518] text-[#111111] border-2 border-[#111111] flex items-center justify-center shrink-0">
                   <Banknote size={16} />
                 </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-extrabold text-[#111111]">Free COD</div>
-                  <div className="text-[11px] text-[#666666] leading-tight">
-                    Pay cash at doorstep
-                  </div>
+                <div className="min-w-0 font-mono">
+                  <div className="text-xs font-black text-[#111111] uppercase">Free COD</div>
+                  <div className="text-[10px] font-bold text-[#555555]">Pay at doorstep</div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Right Column (6 Cols): Exact Stitch Buy Box & 3-Column Visual Edition Selector */}
+          {/* Right Column (6 Cols): Square Blocky Minecraft / Stitch Buy Box */}
           <div className="lg:col-span-6 space-y-5">
-            {/* 1. Rating Pill + COD Available Pill + Title + Green Stock Bar */}
+            {/* 1. Rating Block + COD Block + Title + Green Stock Bar */}
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#E5E5E1] px-3 py-1 text-xs font-semibold text-[#111111] shadow-2xs">
-                  <span className="text-amber-500">★</span>
-                  <strong>4.9</strong>
-                  <span className="text-neutral-300">•</span>
-                  <span className="text-[#555555]">128+ verified Indian buyers</span>
+                <span
+                  className={`inline-flex items-center gap-1.5 border-2 border-[#111111] shadow-[2px_2px_0px_#111111] px-2.5 py-1 font-mono text-xs font-black uppercase ${edition.badgeColor}`}
+                >
+                  <PixelGamepadIcon className="w-3.5 h-3.5" />
+                  {edition.badge}
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold text-emerald-800">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-                  Free COD Available
+                <span className="inline-flex items-center gap-1.5 bg-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] px-2.5 py-1 font-mono text-xs font-bold text-[#111111]">
+                  <span className="text-amber-500">★★★★★</span>
+                  <strong>4.9</strong>
+                  <span className="text-[#666666]">(128+ buyers)</span>
                 </span>
               </div>
 
-              <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111111] leading-snug">
+              <h1 className="font-mono text-2xl sm:text-3xl font-black uppercase tracking-tight text-[#111111] leading-snug">
                 {edition.title}
               </h1>
 
-              {/* Full-width Stitch Green In-Stock Pill */}
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#DCFCE7] border border-emerald-300/80 px-3.5 py-1.5 text-xs font-extrabold text-emerald-900">
-                <Truck size={14} className="text-emerald-700 shrink-0" />
+              {/* Blocky Green In-Stock Bar */}
+              <div className="inline-flex items-center gap-2 bg-[#DCFCE7] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] px-3.5 py-1.5 font-mono text-xs font-black text-emerald-950 uppercase">
+                <Truck size={14} className="text-[#5B8731] shrink-0" />
                 <span>
-                  In-Stock: {edition.stockCount} units ready (Ships in 24h from Bangalore)
+                  [ IN-STOCK: {edition.stockCount} UNITS READY · SHIPS IN 24H FROM BANGALORE ]
                 </span>
               </div>
             </div>
 
-            {/* 2. Stitch Pure-White Price Card */}
-            <div className="rounded-2xl bg-white border border-[#E5E5E1] p-4 sm:p-5 space-y-3 shadow-[0_4px_20px_-2px_rgba(10,10,10,0.04)]">
+            {/* 2. Square Blocky Price Card */}
+            <div className="bg-white border-3 border-[#111111] p-4 sm:p-5 space-y-3 shadow-[5px_5px_0px_#111111]">
               <div className="flex flex-wrap items-baseline gap-3">
-                <span className="font-display text-3xl sm:text-4xl font-extrabold text-[#B8001A] tabular-nums">
+                <span className="font-mono text-3xl sm:text-4xl font-black text-[#E11D2A] tabular-nums">
                   {formatINR(edition.priceINR)}
                 </span>
-                <span className="text-base sm:text-lg text-[#777777] line-through tabular-nums">
+                <span className="font-mono text-base sm:text-lg font-bold text-[#777777] line-through tabular-nums">
                   MRP {formatINR(edition.mrpINR)}
                 </span>
-                <span className="rounded-full bg-[#7CF994] text-[#005320] text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 tabular-nums">
+                <span className="bg-[#5B8731] text-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] font-mono text-[11px] font-black uppercase px-2.5 py-0.5 tabular-nums">
                   SAVE {formatINR(savingsINR)} ({offPct}% OFF)
                 </span>
               </div>
 
-              <div className="pt-2.5 border-t border-[#F0EFEA] grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                <div className="flex items-center gap-1.5 font-bold text-emerald-800">
-                  <Zap size={14} className="text-emerald-600 fill-emerald-600 shrink-0" />
-                  <span>Free Express Cash On Delivery across India</span>
+              <div className="pt-2.5 border-t-2 border-dashed border-[#CCCCCC] grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-xs">
+                <div className="flex items-center gap-1.5 font-black text-[#5B8731]">
+                  <Zap size={14} className="fill-[#5B8731] shrink-0" />
+                  <span>FREE EXPRESS COD ACROSS INDIA</span>
                 </div>
-                <div className="text-[#555555] sm:text-right">
-                  Or <strong className="text-[#111111]">{formatINR(Math.round(edition.priceINR / 3))}/mo</strong> with 3-month EMI
+                <div className="text-[#555555] font-bold sm:text-right">
+                  OR <strong className="text-[#111111]">{formatINR(Math.round(edition.priceINR / 3))}/MO</strong> 3-MONTH EMI
                 </div>
               </div>
             </div>
 
-            {/* 3. Stitch "Select Edition & Storage" 3-Column Interactive Visual Cards */}
+            {/* 3. "SELECT EDITION & STORAGE" 3-Column Square Blocky Cards */}
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs sm:text-sm font-extrabold text-[#111111]">
-                  Select Edition &amp; Storage
+              <div className="flex items-center justify-between font-mono">
+                <span className="text-xs sm:text-sm font-black uppercase text-[#111111]">
+                  ■ SELECT EDITION &amp; GAME LIBRARY
                 </span>
                 <a
                   href="#compare-editions"
-                  className="text-xs font-bold text-[#B8001A] hover:underline"
+                  className="text-xs font-black text-[#E11D2A] hover:underline uppercase"
                 >
-                  Compare Specs →
+                  [ COMPARE SPECS ↓ ]
                 </a>
               </div>
 
-              <div className="grid grid-cols-3 gap-2.5 sm:gap-3 pt-1">
+              <div className="grid grid-cols-3 gap-2.5 sm:gap-3 pt-2">
                 {EDITIONS.map((ed, idx) => {
                   const active = editionIdx === idx;
                   return (
@@ -565,22 +574,22 @@ export default function RetroGamingShowcase() {
                       key={ed.id}
                       type="button"
                       onClick={() => selectEdition(idx)}
-                      className={`relative text-left rounded-2xl p-2.5 sm:p-3.5 transition-all cursor-pointer bg-white flex flex-col justify-between gap-2 ${
+                      className={`relative text-left p-2.5 sm:p-3 transition-all cursor-pointer bg-white flex flex-col justify-between gap-2 rounded-none ${
                         active
-                          ? "border-2 border-[#111111] shadow-md"
-                          : "border border-[#E5E5E1] hover:border-[#999999]"
+                          ? "border-3 border-[#111111] shadow-[4px_4px_0px_#5B8731] -translate-y-0.5"
+                          : "border-2 border-[#111111]/50 hover:border-[#111111] shadow-[2px_2px_0px_#111111]"
                       }`}
                     >
-                      {/* Floating "MOST POPULAR" pill on Pro 3D card (exact Stitch detail) */}
+                      {/* Floating "★ MOST POPULAR" square badge on Pro 3D card */}
                       {ed.popularPill && (
-                        <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#B8001A] text-white px-2.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider shadow-2xs">
+                        <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#F5C518] text-[#111111] border-2 border-[#111111] px-2 py-0.5 font-mono text-[9px] font-black uppercase tracking-wider shadow-[2px_2px_0px_#111111]">
                           {ed.popularPill}
                         </span>
                       )}
 
-                      {/* Top row: Live Photo Thumbnail + Active Black Check Circle */}
+                      {/* Top row: Live Photo Thumbnail + Active Square Check */}
                       <div className="flex items-start justify-between gap-1.5">
-                        <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden bg-[#F4F2EE] border border-[#E5E5E1] shrink-0">
+                        <div className="relative w-10 h-10 sm:w-11 sm:h-11 overflow-hidden bg-[#F4F2EE] border-2 border-[#111111] shrink-0">
                           <Image
                             src={ed.gallery[0].src}
                             alt={ed.shortName}
@@ -590,23 +599,23 @@ export default function RetroGamingShowcase() {
                           />
                         </div>
                         {active && (
-                          <span className="w-5 h-5 rounded-full bg-[#111111] text-white flex items-center justify-center shrink-0">
+                          <span className="w-5 h-5 bg-[#5B8731] text-white border-2 border-[#111111] flex items-center justify-center shrink-0">
                             <Check size={12} strokeWidth={3} />
                           </span>
                         )}
                       </div>
 
                       {/* Middle: Short Title + Games + Hardware */}
-                      <div className="min-w-0 space-y-0.5">
-                        <div className="font-display text-xs sm:text-sm font-extrabold text-[#111111] leading-tight">
+                      <div className="min-w-0 space-y-0.5 font-mono">
+                        <div className="text-xs sm:text-sm font-black text-[#111111] leading-tight uppercase">
                           {ed.shortName}
                         </div>
-                        <div className="text-[11px] font-medium text-[#555555] leading-tight">
+                        <div className="text-[11px] font-bold text-[#555555] leading-tight">
                           {ed.gamesShort}
                         </div>
                         <div
-                          className={`text-[10px] font-bold leading-tight ${
-                            active ? "text-[#B8001A]" : "text-[#777777]"
+                          className={`text-[10px] font-black leading-tight ${
+                            active ? "text-[#E11D2A]" : "text-[#777777]"
                           }`}
                         >
                           {ed.hardwareShort}
@@ -614,15 +623,15 @@ export default function RetroGamingShowcase() {
                       </div>
 
                       {/* Bottom: Price + Strikethrough MRP */}
-                      <div className="pt-1.5 border-t border-[#F0EFEA] flex flex-wrap items-baseline gap-1.5">
+                      <div className="pt-1.5 border-t-2 border-dashed border-[#DDDDDD] flex flex-wrap items-baseline gap-1.5 font-mono">
                         <span
-                          className={`font-display text-sm sm:text-base font-extrabold tabular-nums ${
-                            active ? "text-[#B8001A]" : "text-[#111111]"
+                          className={`text-sm sm:text-base font-black tabular-nums ${
+                            active ? "text-[#E11D2A]" : "text-[#111111]"
                           }`}
                         >
                           {formatINR(ed.priceINR)}
                         </span>
-                        <span className="text-[10px] text-[#888888] line-through tabular-nums">
+                        <span className="text-[10px] font-bold text-[#888888] line-through tabular-nums">
                           {formatINR(ed.mrpINR)}
                         </span>
                       </div>
@@ -632,116 +641,116 @@ export default function RetroGamingShowcase() {
               </div>
             </div>
 
-            {/* 4. Stitch 3 Recessed Spec Summary Tiles (#EFECE6) */}
-            <div className="grid grid-cols-3 gap-2.5">
-              <div className="rounded-2xl bg-[#EFECE6] border border-[#E5E5E1] p-3 space-y-1">
-                <div className="flex items-center gap-1.5 text-[#555555]">
-                  <Gamepad2 size={14} className="text-[#111111] shrink-0" />
-                  <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider">
+            {/* 4. 3 Square Blocky Spec Summary Tiles */}
+            <div className="grid grid-cols-3 gap-2.5 font-mono">
+              <div className="bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] p-2.5 sm:p-3 space-y-1">
+                <div className="flex items-center gap-1.5 text-[#5B8731]">
+                  <Gamepad2 size={14} className="shrink-0" />
+                  <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider">
                     Controllers
                   </span>
                 </div>
-                <div className="text-[11px] sm:text-xs font-extrabold text-[#111111] leading-snug">
+                <div className="text-[11px] sm:text-xs font-black text-[#111111] leading-snug">
                   {edition.controllersShort}
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-[#EFECE6] border border-[#E5E5E1] p-3 space-y-1">
-                <div className="flex items-center gap-1.5 text-[#555555]">
-                  <Tv size={14} className="text-[#111111] shrink-0" />
-                  <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider">
-                    Display Output
+              <div className="bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] p-2.5 sm:p-3 space-y-1">
+                <div className="flex items-center gap-1.5 text-[#E11D2A]">
+                  <Tv size={14} className="shrink-0" />
+                  <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider">
+                    TV Output
                   </span>
                 </div>
-                <div className="text-[11px] sm:text-xs font-extrabold text-[#111111] leading-snug">
+                <div className="text-[11px] sm:text-xs font-black text-[#111111] leading-snug">
                   {edition.outputShort}
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-[#EFECE6] border border-[#E5E5E1] p-3 space-y-1">
-                <div className="flex items-center gap-1.5 text-[#555555]">
-                  <HardDrive size={14} className="text-[#111111] shrink-0" />
-                  <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider">
-                    Preloaded Games
+              <div className="bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] p-2.5 sm:p-3 space-y-1">
+                <div className="flex items-center gap-1.5 text-[#111111]">
+                  <HardDrive size={14} className="shrink-0" />
+                  <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider">
+                    Game Card
                   </span>
                 </div>
-                <div className="text-[11px] sm:text-xs font-extrabold text-[#111111] leading-snug">
+                <div className="text-[11px] sm:text-xs font-black text-[#111111] leading-snug">
                   {edition.sdShort}
                 </div>
               </div>
             </div>
 
-            {/* 5. Stitch Conversion Action Block: Stepper + Yellow Add to Cart Row, then Full-Width Black COD Pill */}
-            <div className="space-y-3 pt-1">
+            {/* 5. Blocky Minecraft Conversion Action Block: Stepper + Yellow Add to Cart, then Full-Width Grass-Green / Black COD Button */}
+            <div className="space-y-3 pt-1 font-mono">
               <div className="flex items-center gap-3">
-                {/* Inline Quantity Stepper Pill */}
-                <div className="inline-flex items-center rounded-full bg-white border border-[#DCDCDC] px-2 py-1.5 shrink-0 shadow-2xs">
+                {/* Inline Square Quantity Stepper */}
+                <div className="inline-flex items-center bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] px-1.5 py-1 shrink-0">
                   <button
                     type="button"
                     onClick={() => setQty((q) => Math.max(1, q - 1))}
-                    className="w-8 h-8 inline-flex items-center justify-center text-[#111111] hover:bg-neutral-100 rounded-full cursor-pointer"
+                    className="w-8 h-8 inline-flex items-center justify-center text-[#111111] hover:bg-neutral-100 cursor-pointer"
                     aria-label="Decrease quantity"
                   >
                     <Minus size={14} />
                   </button>
-                  <span className="w-8 text-center text-sm font-extrabold tabular-nums">{qty}</span>
+                  <span className="w-8 text-center text-sm font-black tabular-nums">{qty}</span>
                   <button
                     type="button"
                     onClick={() => setQty((q) => Math.min(10, q + 1))}
-                    className="w-8 h-8 inline-flex items-center justify-center text-[#111111] hover:bg-neutral-100 rounded-full cursor-pointer"
+                    className="w-8 h-8 inline-flex items-center justify-center text-[#111111] hover:bg-neutral-100 cursor-pointer"
                     aria-label="Increase quantity"
                   >
                     <Plus size={14} />
                   </button>
                 </div>
 
-                {/* Vibrant Amber/Yellow Add to Cart Pill */}
+                {/* Blocky Yellow Add to Cart Button */}
                 <button
                   type="button"
                   onClick={handleAddToCart}
-                  className="flex-1 py-3.5 px-6 rounded-full bg-[#F5C518] hover:bg-[#E6B60B] text-[#111111] font-extrabold text-sm transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-xs"
+                  className="flex-1 py-3.5 px-6 bg-[#F5C518] hover:bg-[#E6B60B] text-[#111111] border-2 border-[#111111] shadow-[4px_4px_0px_#111111] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0px_#111111] font-black text-xs sm:text-sm uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 rounded-none"
                 >
                   {addedToast ? (
                     <>
-                      <Check size={16} strokeWidth={2.5} /> Added to Cart
+                      <Check size={16} strokeWidth={3} /> [ ADDED TO CART ]
                     </>
                   ) : (
                     <>
-                      <ShoppingCart size={16} strokeWidth={2.2} /> Add to Cart
+                      <ShoppingCart size={16} strokeWidth={2.5} /> [ + ADD TO CART ]
                     </>
                   )}
                 </button>
               </div>
 
-              {/* Full-Width Charcoal/Black Buy It Now Cash On Delivery Pill */}
+              {/* Full-Width Minecraft Grass-Green / Charcoal Buy It Now COD Button */}
               <button
                 type="button"
                 onClick={() => handleBuyNow(edition, qty)}
-                className="w-full py-4 px-6 rounded-full bg-[#222220] hover:bg-[#111111] text-white font-extrabold text-sm sm:text-base transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-md"
+                className="w-full py-4 px-6 bg-[#5B8731] hover:bg-[#4A6F28] text-white border-2 border-[#111111] shadow-[5px_5px_0px_#111111] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0px_#111111] font-black text-xs sm:text-base uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 rounded-none"
               >
-                <ShieldCheck size={18} className="text-emerald-400 shrink-0" />
+                <PixelGamepadIcon className="w-5 h-5" />
                 <span>
-                  Buy It Now — Pay {formatINR(edition.priceINR * qty)} Cash On Delivery
+                  [ ▶ BUY IT NOW — PAY {formatINR(edition.priceINR * qty)} CASH ON DELIVERY ]
                 </span>
               </button>
 
-              <p className="text-center text-[11px] text-[#555555]">
-                No upfront payment required. 100% pre-tested complete kit dispatched from Bangalore in 24h.
+              <p className="text-center text-[11px] font-bold text-[#444444]">
+                ■ Zero upfront payment required. 100% pre-tested kit dispatched from Bangalore in 24h.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── 2. STITCH HORIZONTAL SIDE-SCROLLING PRELOADED GAMES CAROUSEL ── */}
+      {/* ── 2. HORIZONTAL SIDE-SCROLLING PRELOADED GAMES CAROUSEL (BLOCKY SQUARE CARDS) ── */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex items-end justify-between gap-4 mb-5">
           <div>
-            <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#B8001A]">
-              🎮 ZERO DOWNLOADS REQUIRED
+            <div className="inline-block bg-[#111111] text-[#F5C518] px-2.5 py-0.5 font-mono text-[11px] font-black uppercase tracking-wider">
+              ■ ZERO DOWNLOADS REQUIRED · 60 FPS
             </div>
-            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#111111] mt-0.5">
-              Preloaded Hits Ready in 60 Seconds
+            <h2 className="font-mono text-2xl sm:text-3xl font-black uppercase text-[#111111] mt-1">
+              PRELOADED ARCADE HITS READY IN 60 SECONDS
             </h2>
           </div>
 
@@ -750,7 +759,7 @@ export default function RetroGamingShowcase() {
               type="button"
               onClick={() => scrollGamesRail(-1)}
               aria-label="Scroll games left"
-              className="w-10 h-10 rounded-full bg-white border border-[#DCDCDC] hover:border-[#111111] flex items-center justify-center text-[#111111] transition-colors cursor-pointer shadow-2xs"
+              className="w-10 h-10 bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center text-[#111111] cursor-pointer rounded-none"
             >
               <ChevronLeft size={18} />
             </button>
@@ -758,7 +767,7 @@ export default function RetroGamingShowcase() {
               type="button"
               onClick={() => scrollGamesRail(1)}
               aria-label="Scroll games right"
-              className="w-10 h-10 rounded-full bg-white border border-[#DCDCDC] hover:border-[#111111] flex items-center justify-center text-[#111111] transition-colors cursor-pointer shadow-2xs"
+              className="w-10 h-10 bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center text-[#111111] cursor-pointer rounded-none"
             >
               <ChevronRight size={18} />
             </button>
@@ -773,10 +782,10 @@ export default function RetroGamingShowcase() {
           {GAME_CARDS.map((g) => (
             <div
               key={g.title}
-              className="w-[260px] sm:w-[285px] shrink-0 snap-start bg-white rounded-2xl p-3 border border-[#E5E5E1] flex flex-col gap-3 shadow-[0_4px_20px_-2px_rgba(10,10,10,0.04)]"
+              className="w-[260px] sm:w-[285px] shrink-0 snap-start bg-white p-3 border-2 border-[#111111] shadow-[4px_4px_0px_#111111] flex flex-col gap-3 rounded-none"
             >
               <div
-                className="relative w-full rounded-xl bg-[#111111]"
+                className="relative w-full bg-[#111111] border-2 border-[#111111]"
                 style={{ aspectRatio: "16 / 10", overflow: "clip" }}
               >
                 <Image
@@ -786,44 +795,44 @@ export default function RetroGamingShowcase() {
                   sizes="285px"
                   className="object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/30" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/30" />
 
-                {/* Top Console Pill + 60 FPS Pill (Exact Stitch Card Overlay) */}
+                {/* Top Console Block + 60 FPS Block */}
                 <span
-                  className={`absolute top-2.5 left-2.5 rounded-md ${g.sysBg} text-white px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider`}
+                  className={`absolute top-2 left-2 ${g.sysBg} text-white border border-white px-2 py-0.5 font-mono text-[10px] font-black uppercase tracking-wider`}
                 >
                   {g.sys}
                 </span>
-                <span className="absolute top-2.5 right-2.5 rounded-md bg-black/80 text-white px-2 py-0.5 text-[10px] font-bold">
+                <span className="absolute top-2 right-2 bg-[#111111] text-[#7CF994] border border-white px-2 py-0.5 font-mono text-[10px] font-black">
                   {g.perf}
                 </span>
 
                 {/* Bottom Genre + Star Rating */}
-                <div className="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between text-[11px] font-bold text-white">
+                <div className="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between font-mono text-[11px] font-black text-white">
                   <span>{g.genre}</span>
-                  <span className="text-amber-400">★ {g.rating}</span>
+                  <span className="text-[#F5C518]">★ {g.rating}</span>
                 </div>
               </div>
 
-              <div className="px-1 pb-0.5">
-                <div className="font-display font-extrabold text-sm text-[#111111] truncate">
+              <div className="px-1 pb-0.5 font-mono">
+                <div className="font-black text-sm text-[#111111] uppercase truncate">
                   {g.title}
                 </div>
-                <div className="text-xs text-[#666666] truncate mt-0.5">{g.sub}</div>
+                <div className="text-xs font-bold text-[#666666] truncate mt-0.5">{g.sub}</div>
               </div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* ── 3. ALL 3 EDITIONS AT A GLANCE (FIXED VERTICAL CARD LAYOUT — NO OVERFLOW BUG) ── */}
+      {/* ── 3. ALL 3 EDITIONS AT A GLANCE (BLOCKY SQUARE MINECRAFT CARDS) ── */}
       <section id="compare-editions" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex items-center gap-4 mb-6">
-          <div className="h-px bg-[#DCDCDC] flex-1" />
-          <h2 className="font-display text-base sm:text-xl font-bold uppercase tracking-wider text-[#111111] text-center">
-            Compare All 3 In-Stock Editions (Live Warehouse Photos)
+          <div className="h-0.5 bg-[#111111] flex-1" />
+          <h2 className="font-mono text-base sm:text-xl font-black uppercase tracking-wider text-[#111111] text-center bg-[#F5C518] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] px-4 py-1.5">
+            ■ COMPARE ALL 3 IN-STOCK EDITIONS (LIVE PHOTOS)
           </h2>
-          <div className="h-px bg-[#DCDCDC] flex-1" />
+          <div className="h-0.5 bg-[#111111] flex-1" />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -833,27 +842,27 @@ export default function RetroGamingShowcase() {
               <div
                 key={ed.id}
                 onClick={() => selectEdition(idx)}
-                className={`bg-white rounded-2xl p-5 transition-all cursor-pointer border-2 flex flex-col justify-between gap-4 overflow-hidden ${
+                className={`bg-white p-5 transition-all cursor-pointer flex flex-col justify-between gap-4 overflow-hidden rounded-none ${
                   isSelected
-                    ? "border-[#111111] shadow-md"
-                    : "border-[#E5E5E1] hover:border-[#BDBDBD]"
+                    ? "border-3 border-[#111111] shadow-[6px_6px_0px_#5B8731]"
+                    : "border-2 border-[#111111] shadow-[4px_4px_0px_#111111] hover:shadow-[6px_6px_0px_#111111]"
                 }`}
               >
                 {/* Card Header: Badge + Stock */}
-                <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
                   <span
-                    className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full shrink-0 ${ed.badgeColor}`}
+                    className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 border-2 border-[#111111] shadow-[2px_2px_0px_#111111] shrink-0 ${ed.badgeColor}`}
                   >
                     {ed.badge}
                   </span>
-                  <span className="text-xs font-mono text-emerald-700 font-semibold">
-                    {ed.stockCount} in stock · Free COD
+                  <span className="text-xs font-black text-[#5B8731]">
+                    [{ed.stockCount} IN STOCK · FREE COD]
                   </span>
                 </div>
 
                 {/* Live Warehouse Photo */}
                 <div
-                  className="relative w-full bg-[#F8F8F8] rounded-xl"
+                  className="relative w-full bg-[#F8F8F8] border-2 border-[#111111]"
                   style={{ aspectRatio: "4 / 3", overflow: "clip" }}
                 >
                   <Image
@@ -861,25 +870,27 @@ export default function RetroGamingShowcase() {
                     alt={ed.title}
                     fill
                     sizes="(max-width: 1024px) 100vw, 380px"
-                    className="object-cover rounded-xl"
+                    className="object-cover"
                   />
                 </div>
 
-                {/* Full-Width Title & Subtitle (Stacked Vertically Above Footer) */}
-                <div className="space-y-1">
-                  <h3 className="font-display text-base sm:text-lg font-extrabold text-[#111111] leading-snug">
+                {/* Full-Width Title & Subtitle */}
+                <div className="space-y-1 font-mono">
+                  <h3 className="text-base sm:text-lg font-black uppercase text-[#111111] leading-snug">
                     {ed.pillLabel}
                   </h3>
-                  <p className="text-xs text-[#666666] leading-relaxed">{ed.controllerPill}</p>
+                  <p className="text-xs font-bold text-[#555555] leading-relaxed">
+                    {ed.controllerPill}
+                  </p>
                 </div>
 
-                {/* Clean Card Footer: Price on Left, Buy Button on Right */}
-                <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#F0F0F0]">
+                {/* Clean Card Footer: Price on Left, Blocky Buy Button on Right */}
+                <div className="flex items-center justify-between gap-3 pt-3 border-t-2 border-dashed border-[#CCCCCC] font-mono">
                   <div>
-                    <div className="font-display text-xl font-extrabold text-[#B8001A] tabular-nums leading-none">
+                    <div className="text-xl font-black text-[#E11D2A] tabular-nums leading-none">
                       {formatINR(ed.priceINR)}
                     </div>
-                    <div className="text-xs text-[#888888] line-through tabular-nums mt-0.5">
+                    <div className="text-xs font-bold text-[#888888] line-through tabular-nums mt-0.5">
                       MRP {formatINR(ed.mrpINR)}
                     </div>
                   </div>
@@ -889,9 +900,9 @@ export default function RetroGamingShowcase() {
                       e.stopPropagation();
                       handleBuyNow(ed, 1);
                     }}
-                    className="px-5 py-2.5 rounded-full bg-[#111111] hover:bg-[#333333] text-white text-xs font-bold cursor-pointer shrink-0 whitespace-nowrap"
+                    className="px-4 py-2.5 bg-[#5B8731] hover:bg-[#4A6F28] text-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] text-xs font-black uppercase cursor-pointer shrink-0 whitespace-nowrap rounded-none"
                   >
-                    Buy {formatINR(ed.priceINR)}
+                    [ BUY {formatINR(ed.priceINR)} → ]
                   </button>
                 </div>
               </div>
@@ -900,23 +911,25 @@ export default function RetroGamingShowcase() {
         </div>
       </section>
 
-      {/* ── 4. "INCLUDED IN THE BOX" MEDALLION GRID (ANBERNIC OFFICIAL STORE SECTION) ── */}
+      {/* ── 4. "INCLUDED IN THE BOX" SQUARE BLOCK GRID ── */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
-        <div className="bg-white rounded-2xl p-6 sm:p-10 border border-[#E5E5E1]">
-          <h2 className="font-display text-xl sm:text-2xl font-extrabold text-center text-[#111111] mb-8">
-            Included in the box
+        <div className="bg-white p-6 sm:p-10 border-3 border-[#111111] shadow-[6px_6px_0px_#111111]">
+          <h2 className="font-mono text-xl sm:text-2xl font-black uppercase text-center text-[#111111] mb-8">
+            ■ INCLUDED IN THE COMPLETE WAREHOUSE KIT
           </h2>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 font-mono">
             {BOX_ITEMS.map((item) => {
               const Icon = item.icon;
               return (
                 <div key={item.title} className="flex flex-col items-center text-center">
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#F4F2EE] flex items-center justify-center mb-3 text-[#111111]">
-                    <Icon size={30} strokeWidth={1.6} />
+                  <div className="w-18 h-18 sm:w-20 sm:h-20 bg-[#F3F1EC] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] flex items-center justify-center mb-3 text-[#111111]">
+                    <Icon size={28} strokeWidth={1.8} />
                   </div>
-                  <div className="font-bold text-xs sm:text-sm text-[#111111]">{item.title}</div>
-                  <div className="text-[11px] text-[#666666] mt-0.5">{item.sub}</div>
+                  <div className="font-black text-xs sm:text-sm text-[#111111] uppercase">
+                    {item.title}
+                  </div>
+                  <div className="text-[11px] font-bold text-[#666666] mt-0.5">{item.sub}</div>
                 </div>
               );
             })}
@@ -924,57 +937,57 @@ export default function RetroGamingShowcase() {
         </div>
       </section>
 
-      {/* ── 5. 2-COLUMN "ABOUT + SPECIFICATIONS TABLE" (ANBERNIC OFFICIAL PDP PATTERN) ── */}
+      {/* ── 5. 2-COLUMN "ABOUT + SPECIFICATIONS TABLE" ── */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start font-mono">
           {/* Left 5 Cols: Bold Editorial Overview */}
-          <div className="lg:col-span-5 space-y-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#666666]">
-              About the {edition.pillLabel}
+          <div className="lg:col-span-5 space-y-3 bg-white border-2 border-[#111111] shadow-[4px_4px_0px_#111111] p-6">
+            <span className="inline-block bg-[#5B8731] text-white border border-[#111111] px-2 py-0.5 text-xs font-black uppercase tracking-wider">
+              ■ HARDWARE SPECS
             </span>
-            <p className="font-display text-xl sm:text-2xl font-extrabold text-[#111111] leading-snug">
+            <p className="text-lg sm:text-xl font-black uppercase text-[#111111] leading-snug">
               Plug into any TV for instant{" "}
-              <span className="text-[#B8001A]">60fps retro arcade gaming</span> — pre-loaded
+              <span className="text-[#E11D2A]">60FPS retro arcade gaming</span> — pre-loaded
               and individually tested in our Bangalore warehouse.
             </p>
           </div>
 
-          {/* Right 7 Cols: Clean #EFECE6 Rounded Key-Value Spec Table */}
-          <div className="lg:col-span-7 bg-[#EFECE6] rounded-2xl p-6 sm:p-8 border border-[#E5E5E1]">
-            <dl className="divide-y divide-[#DDD9D0] text-xs sm:text-sm">
+          {/* Right 7 Cols: Blocky Key-Value Spec Table */}
+          <div className="lg:col-span-7 bg-white p-6 sm:p-8 border-3 border-[#111111] shadow-[5px_5px_0px_#111111]">
+            <dl className="divide-y-2 divide-dashed divide-[#CCCCCC] text-xs sm:text-sm">
               <div className="py-3 grid grid-cols-3 gap-4">
-                <dt className="font-bold text-[#111111]">Edition</dt>
-                <dd className="col-span-2 text-[#333333]">{edition.title}</dd>
+                <dt className="font-black uppercase text-[#111111]">Edition</dt>
+                <dd className="col-span-2 font-bold text-[#333333]">{edition.title}</dd>
               </div>
               <div className="py-3 grid grid-cols-3 gap-4">
-                <dt className="font-bold text-[#111111]">Built-In Games</dt>
-                <dd className="col-span-2 text-[#333333] font-semibold">{edition.gamesCount}</dd>
+                <dt className="font-black uppercase text-[#111111]">Built-In Games</dt>
+                <dd className="col-span-2 font-black text-[#E11D2A]">{edition.gamesCount}</dd>
               </div>
               <div className="py-3 grid grid-cols-3 gap-4">
-                <dt className="font-bold text-[#111111]">Emulators</dt>
-                <dd className="col-span-2 text-[#333333]">{edition.emulatorsCount}</dd>
+                <dt className="font-black uppercase text-[#111111]">Emulators</dt>
+                <dd className="col-span-2 font-bold text-[#333333]">{edition.emulatorsCount}</dd>
               </div>
               <div className="py-3 grid grid-cols-3 gap-4">
-                <dt className="font-bold text-[#111111]">Controllers</dt>
-                <dd className="col-span-2 text-[#333333]">{edition.controllers}</dd>
+                <dt className="font-black uppercase text-[#111111]">Controllers</dt>
+                <dd className="col-span-2 font-bold text-[#333333]">{edition.controllers}</dd>
               </div>
               <div className="py-3 grid grid-cols-3 gap-4">
-                <dt className="font-bold text-[#111111]">Video Output</dt>
-                <dd className="col-span-2 text-[#333333]">{edition.output}</dd>
+                <dt className="font-black uppercase text-[#111111]">Video Output</dt>
+                <dd className="col-span-2 font-bold text-[#333333]">{edition.output}</dd>
               </div>
               <div className="py-3 grid grid-cols-3 gap-4">
-                <dt className="font-bold text-[#111111]">Storage Card</dt>
-                <dd className="col-span-2 text-[#333333]">{edition.sdCard}</dd>
+                <dt className="font-black uppercase text-[#111111]">Storage Card</dt>
+                <dd className="col-span-2 font-bold text-[#333333]">{edition.sdCard}</dd>
               </div>
               <div className="py-3 grid grid-cols-3 gap-4">
-                <dt className="font-bold text-[#111111]">Shipping &amp; COD</dt>
-                <dd className="col-span-2 text-emerald-800 font-bold">
+                <dt className="font-black uppercase text-[#111111]">Shipping &amp; COD</dt>
+                <dd className="col-span-2 text-[#5B8731] font-black">
                   Free Shipping + Free Cash on Delivery (₹0 Extra Fee)
                 </dd>
               </div>
               <div className="py-3 grid grid-cols-3 gap-4">
-                <dt className="font-bold text-[#111111]">QC &amp; Return Policy</dt>
-                <dd className="col-span-2 text-[#333333]">
+                <dt className="font-black uppercase text-[#111111]">QC &amp; Return Policy</dt>
+                <dd className="col-span-2 font-bold text-[#333333]">
                   100% Pre-Tested &amp; Verified Before Dispatch (Complete Kit · Final Sale)
                 </dd>
               </div>
@@ -983,11 +996,11 @@ export default function RetroGamingShowcase() {
         </div>
       </section>
 
-      {/* ── 6. FLOATING STICKY MINI-BAR (APPEARS ON SCROLL PAST MAIN BUY BOX) ── */}
+      {/* ── 6. FLOATING STICKY MINI-BAR (SQUARE BLOCKY) ── */}
       {showStickyBar && (
-        <aside className="fixed bottom-4 right-4 left-4 sm:left-auto z-40 bg-white rounded-2xl border border-[#DCDCDC] shadow-xl p-3 sm:px-5 flex items-center justify-between gap-4 max-w-xl">
+        <aside className="fixed bottom-4 right-4 left-4 sm:left-auto z-40 bg-white border-3 border-[#111111] shadow-[6px_6px_0px_#111111] p-3 sm:px-5 flex items-center justify-between gap-4 max-w-xl font-mono rounded-none">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="relative w-12 h-12 rounded-lg bg-white border border-[#E5E5E5] shrink-0 overflow-hidden">
+            <div className="relative w-12 h-12 bg-white border-2 border-[#111111] shrink-0 overflow-hidden">
               <Image
                 src={edition.gallery[0].src}
                 alt={edition.pillLabel}
@@ -997,17 +1010,17 @@ export default function RetroGamingShowcase() {
               />
             </div>
             <div className="min-w-0">
-              <div className="font-bold text-xs sm:text-sm text-[#111111] truncate">
-                {edition.pillLabel}
+              <div className="font-black text-xs sm:text-sm text-[#111111] uppercase truncate">
+                {edition.shortName}
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="font-extrabold text-sm text-[#B8001A] tabular-nums">
+                <span className="font-black text-sm text-[#E11D2A] tabular-nums">
                   {formatINR(edition.priceINR)}
                 </span>
-                <span className="text-xs text-[#888888] line-through tabular-nums">
+                <span className="text-xs font-bold text-[#888888] line-through tabular-nums">
                   {formatINR(edition.mrpINR)}
                 </span>
-                <span className="text-[10px] font-semibold text-emerald-700">· Free COD</span>
+                <span className="text-[10px] font-black text-[#5B8731]">· FREE COD</span>
               </div>
             </div>
           </div>
@@ -1015,9 +1028,9 @@ export default function RetroGamingShowcase() {
           <button
             type="button"
             onClick={handleAddToCart}
-            className="px-5 py-2.5 rounded-full bg-[#F5C518] hover:bg-[#E6B60B] text-[#111111] font-bold text-xs sm:text-sm shrink-0 cursor-pointer"
+            className="px-4 py-2.5 bg-[#F5C518] hover:bg-[#E6B60B] text-[#111111] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] font-black text-xs uppercase shrink-0 cursor-pointer rounded-none"
           >
-            Add to Cart
+            [ + ADD TO CART ]
           </button>
         </aside>
       )}

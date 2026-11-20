@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ShoppingBag, Menu, X, ChevronLeft } from "lucide-react";
 import { WhatsAppIcon } from "@/components/BrandIcons";
+import { PixelGamepadIcon } from "@/components/RetroGamingHomeStrip";
 import { THEME, waLink } from "@/lib/theme";
 import { useCart, getCartCount } from "@/lib/cart-store";
 import { trackFunnel } from "@/lib/funnel-client";
@@ -109,8 +110,17 @@ export default function Header() {
             </Link>
           </div>
 
-          {/* Desktop nav: Shop | Bundles | Track Order | Support */}
-          <nav className="hidden lg:flex items-center gap-8">
+          {/* Desktop nav: Shop | Retro Gaming (Minecraft Square Badge) | Bundles | Track Order | Support */}
+          <nav className="hidden lg:flex items-center gap-7">
+            <Link
+              href="/retro-gaming"
+              aria-current={pathname === "/retro-gaming" ? "page" : undefined}
+              className="inline-flex items-center gap-1.5 bg-[#5B8731] hover:bg-[#4A6F28] text-white border-2 border-[#111111] px-3 py-1 font-mono text-xs font-black uppercase tracking-wider shadow-[3px_3px_0px_#111111] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0px_#111111] transition-all rounded-none"
+            >
+              <PixelGamepadIcon className="w-3.5 h-3.5" />
+              <span>RETRO GAMING</span>
+            </Link>
+
             {NAV_LINKS.map((link) => {
               const isActive = pathname === link.href;
               return (
@@ -187,6 +197,16 @@ export default function Header() {
       {mobileOpen && (
         <div className="lg:hidden bg-white border-t border-brand-line shadow-lg">
           <nav className="px-4 py-3 flex flex-col">
+            <div className="py-2.5 border-b border-brand-line">
+              <Link
+                href="/retro-gaming"
+                onClick={() => setMobileOpen(false)}
+                className="inline-flex items-center gap-2 bg-[#5B8731] text-white border-2 border-[#111111] px-3.5 py-2 font-mono text-xs font-black uppercase tracking-wider shadow-[3px_3px_0px_#111111] rounded-none"
+              >
+                <PixelGamepadIcon className="w-4 h-4" />
+                <span>[ ▶ RETRO GAMING ZONE ]</span>
+              </Link>
+            </div>
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.href}

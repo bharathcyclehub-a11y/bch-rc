@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import HubHero from "@/components/hub/HubHero";
 import HubTrustBar from "@/components/hub/HubTrustBar";
 import HubShop from "@/components/hub/HubShop";
+import RetroGamingHomeStrip from "@/components/RetroGamingHomeStrip";
 import BundlePicker from "@/components/BundlePicker";
 import HubClientUi from "@/components/hub/HubClientUi";
 import HubPerfBanner from "@/components/hub/HubPerfBanner";
@@ -108,6 +109,9 @@ export default async function Page() {
         {/* SHOP — category tabs → shoppable grid of every model, one shared
             cart (mix scales, checkout once). */}
         <HubShop initialStockMap={stockMap} initialOverrides={overridesMapObj} />
+
+        {/* RETRO GAMING — Minecraft / 8-bit square blocky showcase strip with live warehouse images */}
+        <RetroGamingHomeStrip />
 
         {/* BUNDLE — "Bundle & save" cards; % ladder off the shared cart. */}
         <BundlePicker />
