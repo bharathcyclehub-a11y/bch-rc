@@ -241,7 +241,7 @@ const EDITIONS: OfficialEdition[] = [
 
 const BOX_ITEMS = [
   { title: "4K Game Stick", sub: "HDMI TV Console", icon: Tv },
-  { title: "2× Wireless Pads", sub: "2.4G Dual Analog", icon: Gamepad2 },
+  { title: "2× Gamepads", sub: "2.4G Dual Analog", icon: Gamepad2 },
   { title: "MicroSD Card", sub: "10K / 30K Games", icon: HardDrive },
   { title: "2.4G Receiver", sub: "Zero-Lag Dongle", icon: Radio },
   { title: "HDMI Extender", sub: "Flexible TV Fit", icon: Cable },
@@ -418,7 +418,7 @@ export default function RetroGamingShowcase() {
 
   return (
     <div
-      className="w-full bg-[#F3F1EC] text-[#111111] pb-20"
+      className="w-full bg-[#F3F1EC] text-[#111111] pb-6 sm:pb-12"
       style={{
         backgroundImage:
           "linear-gradient(to right, rgba(17,17,17,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(17,17,17,0.035) 1px, transparent 1px)",
@@ -936,7 +936,7 @@ export default function RetroGamingShowcase() {
                   Edition
                 </dt>
                 <dd className="col-span-8 font-bold text-[#333333] leading-snug">
-                  {edition.pillLabel}
+                  {edition.shortName} · {edition.gamesShort}
                 </dd>
               </div>
               <div className="py-1.5 sm:py-2.5 grid grid-cols-12 gap-2 sm:gap-4 items-baseline">
@@ -952,7 +952,11 @@ export default function RetroGamingShowcase() {
                   Emulators
                 </dt>
                 <dd className="col-span-8 font-bold text-[#333333] leading-snug">
-                  {edition.emulatorsCount}
+                  {edition.id === "s10-gamepad-520"
+                    ? "8-Bit Arcade & FC Console Engine"
+                    : edition.id === "game-stick-lite-4k"
+                      ? "9 Emulators (PS1, Arcade, GBA, SNES, NES)"
+                      : "18 Emulators (PS1 3D, PSP, N64, Arcade, GBA)"}
                 </dd>
               </div>
               <div className="py-1.5 sm:py-2.5 grid grid-cols-12 gap-2 sm:gap-4 items-baseline">
@@ -960,7 +964,11 @@ export default function RetroGamingShowcase() {
                   Controllers
                 </dt>
                 <dd className="col-span-8 font-bold text-[#333333] leading-snug">
-                  {edition.controllersShort}
+                  {edition.id === "s10-gamepad-520"
+                    ? "Handheld Dual-Grip + Speakers"
+                    : edition.id === "game-stick-lite-4k"
+                      ? "2× 2.4GHz Wireless Dual-Shock Pads"
+                      : "2× 2.4GHz Wireless PS5-Style Pads"}
                 </dd>
               </div>
               <div className="py-1.5 sm:py-2.5 grid grid-cols-12 gap-2 sm:gap-4 items-baseline">
@@ -976,7 +984,11 @@ export default function RetroGamingShowcase() {
                   Storage
                 </dt>
                 <dd className="col-span-8 font-bold text-[#333333] leading-snug">
-                  {edition.sdShort}
+                  {edition.id === "s10-gamepad-520"
+                    ? "Built-In Flash (520 Pre-Loaded Hits)"
+                    : edition.id === "game-stick-lite-4k"
+                      ? "64GB High-Speed MicroSD Card"
+                      : "128GB High-Speed 3D MicroSD Card"}
                 </dd>
               </div>
               <div className="py-1.5 sm:py-2.5 grid grid-cols-12 gap-2 sm:gap-4 items-baseline">
@@ -984,7 +996,7 @@ export default function RetroGamingShowcase() {
                   Shipping
                 </dt>
                 <dd className="col-span-8 text-[#5B8731] font-black leading-snug">
-                  Free Express Shipping + Free COD (₹0 Fee)
+                  Free Express Shipping + Free COD
                 </dd>
               </div>
               <div className="py-1.5 sm:py-2.5 grid grid-cols-12 gap-2 sm:gap-4 items-baseline">
@@ -992,7 +1004,7 @@ export default function RetroGamingShowcase() {
                   QC Policy
                 </dt>
                 <dd className="col-span-8 font-bold text-[#333333] leading-snug">
-                  100% Pre-Tested &amp; Verified Before Dispatch
+                  100% QC Tested Before Dispatch
                 </dd>
               </div>
             </dl>
