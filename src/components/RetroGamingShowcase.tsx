@@ -435,8 +435,8 @@ export default function RetroGamingShowcase() {
       />
 
       {/* ── 1. ABOVE THE FOLD: SQUARE MINECRAFT / 8-BIT BLOCKY BUY-BOX & 3-CARD EDITION SELECTOR ── */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-6 pb-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 lg:items-stretch">
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-3.5 pb-4 sm:pt-6 sm:pb-7">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 lg:gap-10 lg:items-stretch">
           {/* Left Column (6 Cols): Square Blocky Main Gallery Stage + Horizontal Thumbnail Strip + 3 Trust Blocks */}
           <div className="lg:col-span-6 flex flex-col justify-between gap-3.5">
             {/* Large White Main Product Container (flex-1 so Left & Right columns align on exact same bottom line) */}
@@ -801,41 +801,42 @@ export default function RetroGamingShowcase() {
       </section>
 
       {/* ── 2. HORIZONTAL SIDE-SCROLLING PRELOADED GAMES CAROUSEL (BLOCKY SQUARE CARDS) ── */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex items-end justify-between gap-4 mb-5">
-          <div>
-            <div className="inline-block bg-[#111111] text-[#F5C518] px-2.5 py-0.5 font-mono text-[11px] font-black uppercase tracking-wider">
-              ■ ZERO DOWNLOADS REQUIRED · 60 FPS
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3.5 sm:py-6">
+        <div className="mb-3 sm:mb-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="inline-block bg-[#111111] text-[#F5C518] px-2 sm:px-2.5 py-0.5 font-mono text-[10px] sm:text-[11px] font-black uppercase tracking-wider whitespace-nowrap">
+              ■ ZERO DOWNLOADS · 60 FPS
             </div>
-            <h2 className="font-mono text-2xl sm:text-3xl font-black uppercase text-[#111111] mt-1">
-              PRELOADED ARCADE HITS READY IN 60 SECONDS
-            </h2>
+
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => scrollGamesRail(-1)}
+                aria-label="Scroll games left"
+                className="w-8 h-8 sm:w-9 sm:h-9 bg-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] sm:shadow-[3px_3px_0px_#111111] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center text-[#111111] cursor-pointer rounded-none"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollGamesRail(1)}
+                aria-label="Scroll games right"
+                className="w-8 h-8 sm:w-9 sm:h-9 bg-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] sm:shadow-[3px_3px_0px_#111111] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center text-[#111111] cursor-pointer rounded-none"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => scrollGamesRail(-1)}
-              aria-label="Scroll games left"
-              className="w-10 h-10 bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center text-[#111111] cursor-pointer rounded-none"
-            >
-              <ChevronLeft size={18} />
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollGamesRail(1)}
-              aria-label="Scroll games right"
-              className="w-10 h-10 bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] active:translate-x-[1px] active:translate-y-[1px] flex items-center justify-center text-[#111111] cursor-pointer rounded-none"
-            >
-              <ChevronRight size={18} />
-            </button>
-          </div>
+          <h2 className="font-mono text-base sm:text-2xl lg:text-3xl font-black uppercase text-[#111111] leading-tight mt-1.5">
+            PRELOADED ARCADE HITS READY IN 60 SECONDS
+          </h2>
         </div>
 
         {/* Single-Row Horizontal Side-Scroll Container */}
         <div
           ref={gamesRailRef}
-          className="no-scrollbar flex gap-4 overflow-x-auto snap-x snap-mandatory pb-3"
+          className="no-scrollbar flex gap-3 sm:gap-4 overflow-x-auto snap-x snap-mandatory pb-2"
         >
           {GAME_CARDS.map((g) => (
             <div
@@ -884,26 +885,26 @@ export default function RetroGamingShowcase() {
       </section>
 
       {/* ── 3. "INCLUDED IN THE BOX" SQUARE BLOCK GRID ── */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
-        <h2 className="font-mono text-xl sm:text-2xl font-black uppercase text-center text-[#111111] mb-6">
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3.5 sm:py-6">
+        <h2 className="font-mono text-base sm:text-2xl font-black uppercase text-center text-[#111111] mb-3.5 sm:mb-5">
           ■ INCLUDED IN THE COMPLETE WAREHOUSE KIT
         </h2>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 font-mono">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-4 font-mono">
           {BOX_ITEMS.map((item) => {
             const Icon = item.icon;
             return (
               <div
                 key={item.title}
-                className="bg-white p-4 border-2 border-[#111111] shadow-[4px_4px_0px_#111111] flex flex-col items-center justify-center text-center"
+                className="bg-white p-3 sm:p-4 border-2 border-[#111111] shadow-[3px_3px_0px_#111111] sm:shadow-[4px_4px_0px_#111111] flex flex-col items-center justify-center text-center"
               >
-                <div className="w-12 h-12 bg-[#F3F1EC] border-2 border-[#111111] flex items-center justify-center mb-3 text-[#111111]">
-                  <Icon size={24} strokeWidth={1.8} />
+                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-[#F3F1EC] border-2 border-[#111111] flex items-center justify-center mb-2 sm:mb-3 text-[#111111]">
+                  <Icon size={20} strokeWidth={1.8} className="sm:w-6 sm:h-6" />
                 </div>
                 <div className="font-black text-xs sm:text-sm text-[#111111] uppercase leading-tight">
                   {item.title}
                 </div>
-                <div className="text-[11px] font-bold text-[#666666] mt-1">{item.sub}</div>
+                <div className="text-[10px] sm:text-[11px] font-bold text-[#666666] mt-0.5 sm:mt-1">{item.sub}</div>
               </div>
             );
           })}
@@ -911,8 +912,8 @@ export default function RetroGamingShowcase() {
       </section>
 
       {/* ── 5. 2-COLUMN "ABOUT + SPECIFICATIONS TABLE" ── */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start font-mono">
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3.5 sm:py-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 items-start font-mono">
           {/* Left 5 Cols: Bold Editorial Overview */}
           <div className="lg:col-span-5 space-y-3 bg-white border-2 border-[#111111] shadow-[4px_4px_0px_#111111] p-6">
             <span className="inline-block bg-[#5B8731] text-white border border-[#111111] px-2 py-0.5 text-xs font-black uppercase tracking-wider">
