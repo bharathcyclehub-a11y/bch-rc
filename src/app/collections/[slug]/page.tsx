@@ -26,6 +26,8 @@ function withSsrTimeout<T>(promise: Promise<T>, fallback: T, ms = 2500): Promise
   ]);
 }
 
+export const revalidate = 60;
+
 export function generateStaticParams() {
   return PRIMARY_CATEGORIES.map((c) => ({ slug: c.slug }));
 }

@@ -67,7 +67,10 @@ export default function CollectionCatalogClient({
     useLiveStock(initialStockMap);
 
   const stockMap = liveStockMap ?? initialStockMap;
-  const overridesMap = liveOverridesMap ?? initialOverridesMap;
+  const overridesMap =
+    liveOverridesMap && Object.keys(liveOverridesMap).length > 0
+      ? liveOverridesMap
+      : initialOverridesMap;
 
   const [salesMap, setSalesMap] = useState<Record<string, number> | null>(null);
   const [reviewsMap, setReviewsMap] = useState<Record<string, ReviewSummary> | null>(

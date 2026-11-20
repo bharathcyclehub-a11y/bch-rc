@@ -4,7 +4,6 @@ import Header from "@/components/Header";
 import HubHero from "@/components/hub/HubHero";
 import HubTrustBar from "@/components/hub/HubTrustBar";
 import HubShop from "@/components/hub/HubShop";
-import { RangoliDivider, DiyaIcon, SparkleStar } from "@/components/FestiveIcons";
 import BundlePicker from "@/components/BundlePicker";
 import HubClientUi from "@/components/hub/HubClientUi";
 import HubPerfBanner from "@/components/hub/HubPerfBanner";
@@ -116,8 +115,8 @@ export default async function Page() {
         {/* best-sellers — one pick per range, each CTA opens that PDP */}
         <HubBestSellers />
 
-        {/* pocket-performance promo banner (hidden: only keep diwali sale countdown) */}
-        {/* <HubPerfBanner /> */}
+        {/* pocket-performance promo banner (full-bleed) */}
+        <HubPerfBanner />
 
         {/* drift video — clip + tagline */}
         <HubDriftVideo />
@@ -145,31 +144,20 @@ export default async function Page() {
         {/* build your own PRC — model + colour configurator teaser */}
         <HubBuildYourOwn />
 
-        {/* Festive Rangoli Decorative Divider */}
-        <div className="bg-brand-ink pt-6 sm:pt-8">
-          <RangoliDivider />
-        </div>
-
-        {/* Final Festive CTA band — last conversion push before the footer */}
-        <section className="bg-brand-ink px-4 pb-12 pt-3 text-center text-white sm:pb-16 sm:pt-4">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-500/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-300 mb-3">
-            <DiyaIcon size={16} />
-            <span>Diwali Celebration Gifting</span>
-            <SparkleStar size={11} className="festive-twinkle" />
-          </div>
-          <h2 className="font-display text-2xl font-extrabold uppercase tracking-wide sm:text-4xl">
-            Ready to <span className="bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-400 bg-clip-text text-transparent">gift this Diwali</span>?
+        {/* Final CTA band — last conversion push before the footer */}
+        <section className="bg-brand-ink px-4 py-12 text-center text-white sm:py-16">
+          <h2 className="font-display text-2xl font-extrabold uppercase tracking-wide sm:text-3xl">
+            Ready to <span className="text-brand-red">drift</span>?
           </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-white/75 sm:text-base">
-            Gift-ready packaging · Pan-India COD · 7-day replacement · Dispatched in 24 hrs from Bangalore.
+          <p className="mx-auto mt-2 max-w-md text-sm text-white/70 sm:text-base">
+            Pan-India COD · 7-day replacement · ships in 24 hrs from Bangalore.
           </p>
           <a
             href="#hub-shop"
-            className="group relative mt-6 inline-flex items-center gap-2 rounded-full bg-brand-red px-8 py-4 text-base font-bold text-white shadow-lg transition-all hover:bg-brand-red-hover sm:text-lg festive-glow-pulse"
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-brand-red px-8 py-4 text-base font-bold text-white shadow-lg animate-heartbeat sm:text-lg"
           >
-            <span aria-hidden="true" className="pointer-events-none absolute -top-1.5 -right-1.5 text-amber-300 opacity-0 group-hover:opacity-100 transition-opacity">✨</span>
-            <span>Shop Festive RC Gifts</span>
-            <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
+            Grab yours today
+            <span aria-hidden>→</span>
           </a>
         </section>
       </main>

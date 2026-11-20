@@ -49,6 +49,7 @@ const VPS_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   ...(isVps ? { output: "standalone" as const } : {}),
   experimental: {
     // Support-ticket evidence (photos / short videos) is posted through server

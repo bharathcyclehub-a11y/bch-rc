@@ -121,7 +121,7 @@ export function useLiveStock(
 
     listeners.add(syncFromCache);
 
-    fetchLiveStock(false).then((next) => {
+    fetchLiveStock(true).then((next) => {
       if (next) {
         setStockMap(next);
         setOverrideMap(cachedOverrides);

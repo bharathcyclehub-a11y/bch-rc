@@ -29,7 +29,6 @@ import {
 import { useLiveStock } from "@/lib/use-live-stock";
 import { trackAddToCart, trackInitiateCheckout } from "@/lib/analytics-client";
 import { trackFunnel } from "@/lib/funnel-client";
-import { triggerCrackerBurst } from "@/components/FestiveCrackerBurst";
 
 /** Swatch token (hex or `gradient:from,to[,...]`) → CSS background. */
 export function swatchBg(swatch: string): string {
@@ -41,19 +40,6 @@ export function swatchBg(swatch: string): string {
 
 const EDITORIAL_BADGES = new Set<NonNullable<Sku["badge"]>>(["NEW", "PRO"]);
 const SELLING_FAST_UNITS = 10;
-
-const DEFAULT_FESTIVE_BADGES: Record<string, "💥 Diwali Dhamaka" | "Diwali Pick" | "Gift Favourite" | "Festival Deal"> = {
-  "pocket-porsche": "💥 Diwali Dhamaka",
-  "pocket-bmw": "Diwali Pick",
-  "pocket-thar": "💥 Diwali Dhamaka",
-  "pocket-monster": "Gift Favourite",
-  "drift-inferno": "💥 Diwali Dhamaka",
-  "bmw-m4-dtm": "Gift Favourite",
-  "construction-3pack": "Diwali Pick",
-  "rc-excavator": "Festival Deal",
-  "mining-truck": "Gift Favourite",
-  "toyota-ae86-20": "Diwali Pick",
-};
 
 function topSellerId(salesMap: Record<string, number> | null): string | null {
   if (!salesMap) return null;
@@ -231,16 +217,13 @@ export function HubProductCard({
       ? sku.badge
       : null;
 
-  const activeFestiveBadge =
-    festiveBadge === null ? null : (festiveBadge ?? DEFAULT_FESTIVE_BADGES[sku.id] ?? null);
-
   return (
     <>
       <div
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         className={cn(
-          "group flex flex-col overflow-hidden rounded-2xl border border-brand-line bg-white shadow-sm transition-all duration-200 hover:border-amber-400/60 hover:shadow-[0_4px_16px_rgba(245,158,11,0.12)]",
+          "group flex flex-col overflow-hidden rounded-2xl border border-brand-line bg-white shadow-sm transition-shadow hover:shadow-md",
           className,
         )}
       >
@@ -261,7 +244,7 @@ export function HubProductCard({
             />
           </Link>
 
-          {/* Left rail: kind chip + editorial badge + festive badge */}
+          {/* Left rail: kind chip + editorial badge */}
           <span className="pointer-events-none absolute left-2 top-2 z-10 flex flex-col items-start gap-1 sm:left-3 sm:top-3">
             <span className="rounded-full bg-brand-ink/85 px-2 py-0.5 font-mono text-[8px] font-bold uppercase tracking-wider text-white backdrop-blur-sm sm:text-[9px]">
               {kindChip(sku)}
@@ -274,21 +257,6 @@ export function HubProductCard({
                 )}
               >
                 {cornerBadge}
-              </span>
-            )}
-            {activeFestiveBadge && !productSoldOut && !discontinued && (
-              <span
-                className={cn(
-                  "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[8.5px] sm:text-[9.5px] font-extrabold uppercase tracking-wider text-white shadow-sm",
-                  activeFestiveBadge.includes("Dhamaka")
-                    ? "bg-gradient-to-r from-red-600 via-amber-500 to-orange-500 shadow-[0_2px_8px_rgba(239,68,68,0.4)]"
-                    : "bg-gradient-to-r from-amber-500 to-orange-500",
-                )}
-              >
-                {!activeFestiveBadge.includes("💥") && (
-                  <span aria-hidden className="text-[9px] leading-none">✨</span>
-                )}
-                {activeFestiveBadge}
               </span>
             )}
           </span>
@@ -566,7 +534,6 @@ export function HubProductCard({
                   <>
                     <Link
                       href={pdpHref}
-                      onClick={(e) => triggerCrackerBurst(e.clientX, e.clientY)}
                       className="inline-flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-brand-red px-3 text-[13px] font-bold text-white shadow-sm transition-all hover:bg-brand-red-hover sm:px-4 sm:text-sm"
                     >
                       See Car in Action
@@ -633,7 +600,6 @@ export function HubProductCard({
                   <>
                     <Link
                       href={pdpHref}
-                      onClick={(e) => triggerCrackerBurst(e.clientX, e.clientY)}
                       aria-label={`See ${title} in action`}
                       className="inline-flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-brand-red px-3 text-[13px] font-bold text-white shadow-sm transition-all hover:bg-brand-red-hover hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red focus-visible:ring-offset-2 active:scale-[0.98] sm:px-4 sm:text-sm"
                     >
@@ -642,10 +608,7 @@ export function HubProductCard({
                     <button
                       type="button"
                       disabled={!selectedAvail.purchasable}
-                      onClick={(e) => {
-                        triggerCrackerBurst(e.clientX, e.clientY);
-                        add(false);
-                      }}
+                      onClick={() => add(false)}
                       className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-brand-ink/15 bg-white px-3 text-[13px] font-semibold text-brand-ink transition-all hover:border-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ink focus-visible:ring-offset-2 active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100 sm:px-4 sm:text-sm"
                     >
                       <ShoppingBag size={14} aria-hidden />

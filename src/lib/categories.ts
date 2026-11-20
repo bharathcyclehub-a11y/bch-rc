@@ -924,7 +924,7 @@ function buildProductSeoFields(
  * SKU is not an RC product (e.g., `samtop-camera` test item).
  */
 export function getProductClassification(sku: Sku): ProductClassification | null {
-  if (sku.id === "samtop-camera") return null;
+  if (sku.id === "samtop-camera" || sku.category === "gaming") return null;
 
   const explicit = EXPLICIT_PRODUCT_CLASSIFICATIONS[sku.id];
   if (explicit) {

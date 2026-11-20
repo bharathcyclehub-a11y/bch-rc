@@ -5,7 +5,6 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ShoppingBag, Menu, X, ChevronLeft, ChevronDown } from "lucide-react";
-import DiwaliLightStrip from "@/components/DiwaliLightStrip";
 import { WhatsAppIcon } from "@/components/BrandIcons";
 import { THEME, waLink } from "@/lib/theme";
 import { useCart, getCartCount } from "@/lib/cart-store";
@@ -38,10 +37,17 @@ const SHOP_CATEGORIES = [
     badge: "4WD",
     href: "/collections/hobby-grade",
   },
+  {
+    label: "4K Retro Gaming",
+    sub: "10,000+ & 30,000+ TV Game Sticks",
+    badge: "NEW",
+    href: "/retro-gaming",
+  },
 ];
 
-// Top nav links: exactly Shop | Bundles | Track Order | Support
+// Top nav links
 const NAV_LINKS = [
+  { label: "Retro Gaming", href: "/retro-gaming" },
   { label: "Bundles", href: "/#bundles" },
   { label: "Track Order", href: "/track" },
   { label: "Support", href: "/support" },
@@ -346,11 +352,6 @@ export default function Header() {
           </nav>
         </div>
       )}
-
-      {/* Hanging Diwali Home Fairy Lights Strip ("Ladi" lights) */}
-      <div className="absolute top-full left-0 right-0 pointer-events-none -mt-[2px] z-30">
-        <DiwaliLightStrip />
-      </div>
     </header>
   );
 }

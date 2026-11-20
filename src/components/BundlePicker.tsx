@@ -39,14 +39,14 @@ const OPTIONS: BundleOption[] = [
     label: "Mix any 2",
     savePct: TIER_BY_QTY[2].pct,
     badge: "MOST POPULAR",
-    sub: "Diwali Twin Gift (Gift + Keep)",
+    sub: "Gift + keep",
     cars: [CAR_PORSCHE, CAR_16],
   },
   {
     qty: 3,
     label: "Mix any 3",
     savePct: TIER_BY_QTY[3].pct,
-    sub: "Family Race Night Bundle",
+    sub: "Race night",
     cars: [CAR_BMW, CAR_PORSCHE, CAR_16],
   },
   {
@@ -54,7 +54,7 @@ const OPTIONS: BundleOption[] = [
     label: "Mix any 4+",
     savePct: TIER_BY_QTY[4].pct,
     badge: "BEST VALUE",
-    sub: "Grand Festive Garage",
+    sub: "Full garage",
     cars: [CAR_BMW, CAR_PORSCHE, CAR_MONSTER, CAR_16],
   },
 ];
@@ -137,19 +137,17 @@ export default function BundlePicker() {
   };
 
   return (
-    <section id="bundles" className="py-6 sm:py-12 bg-gradient-to-b from-brand-cream via-amber-50/20 to-brand-cream border-y border-amber-400/20">
+    <section id="bundles" className="py-5 sm:py-10 bg-brand-cream">
       <div className="max-w-5xl mx-auto px-4">
         <div className="text-center">
-          <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-50 px-2.5 py-0.5 font-mono text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-amber-800">
-            <span aria-hidden>🪔</span>
-            <span>Diwali Gifting &amp; Family Bundles</span>
-            <span aria-hidden>✨</span>
+          <span className="font-mono text-[10px] sm:text-xs uppercase tracking-widest text-brand-red">
+            Bundle &amp; save
           </span>
-          <h2 className="font-display text-xl sm:text-3xl font-bold text-brand-ink mt-2 text-balance">
-            Family Race Nights. <span className="text-brand-red">Festive Savings.</span>
+          <h2 className="font-display text-xl sm:text-3xl font-bold text-brand-ink mt-1 text-balance">
+            More cars. <span className="text-brand-red">Bigger savings.</span>
           </h2>
-          <p className="text-brand-ink-soft text-xs sm:text-sm mt-1 max-w-xl mx-auto">
-            Gift one, keep one — mix any 2, 3 or 4+ RC cars across scales with up to 15% automatic cart discount.
+          <p className="text-brand-ink-soft text-xs sm:text-sm mt-1">
+            Mix any in-stock models across scales — discount auto-applies in your cart.
           </p>
         </div>
 
@@ -170,17 +168,17 @@ export default function BundlePicker() {
                   className={cn(
                     "snap-center shrink-0 w-[82%] sm:w-auto relative text-center bg-white rounded-2xl p-4 sm:p-7 border-2 transition-all cursor-pointer",
                     isSelected
-                      ? "border-amber-500 shadow-xl ring-2 ring-amber-400/30 scale-[1.02]"
-                      : "border-brand-line hover:border-amber-400/60 hover:shadow-md",
+                      ? "border-brand-red shadow-2xl scale-[1.02]"
+                      : "border-brand-line hover:border-brand-ink/40 hover:shadow-md",
                   )}
                   aria-pressed={isSelected}
                 >
                   {opt.badge && (
                     <span
                       className={cn(
-                        "absolute -top-3 left-1/2 -translate-x-1/2 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full whitespace-nowrap shadow-sm",
+                        "absolute -top-3 left-1/2 -translate-x-1/2 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full whitespace-nowrap",
                         opt.badge === "MOST POPULAR"
-                          ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white"
+                          ? "bg-brand-red text-white"
                           : "bg-brand-ink text-white",
                       )}
                     >
