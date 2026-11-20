@@ -517,14 +517,6 @@ export default function RetroGamingShowcase() {
               <h1 className="font-mono text-2xl sm:text-3xl font-black uppercase tracking-tight text-[#111111] leading-snug">
                 {edition.title}
               </h1>
-
-              {/* Blocky Green In-Stock Bar */}
-              <div className="inline-flex items-center gap-2 bg-[#DCFCE7] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] px-3.5 py-1.5 font-mono text-xs font-black text-emerald-950 uppercase">
-                <Truck size={14} className="text-[#5B8731] shrink-0" />
-                <span>
-                  [ IN-STOCK: {edition.stockCount} UNITS READY · SHIPS IN 24H FROM BANGALORE ]
-                </span>
-              </div>
             </div>
 
             {/* 2. Square Blocky Price Card */}
