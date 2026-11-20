@@ -398,19 +398,19 @@ export default function RetroGamingShowcase() {
 
       {/* ── 1. ABOVE THE FOLD: SQUARE MINECRAFT / 8-BIT BLOCKY BUY-BOX & 3-CARD EDITION SELECTOR ── */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-6 pb-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 lg:items-stretch">
           {/* Left Column (6 Cols): Square Blocky Main Gallery Stage + Horizontal Thumbnail Strip + 3 Trust Blocks */}
-          <div className="lg:col-span-6 space-y-4">
-            {/* Large Square White Main Product Container */}
-            <div className="w-full bg-white border-3 border-[#111111] p-3 sm:p-5 relative shadow-[6px_6px_0px_#111111]">
+          <div className="lg:col-span-6 flex flex-col justify-between gap-3.5">
+            {/* Large White Main Product Container (flex-1 so Left & Right columns align on exact same bottom line) */}
+            <div className="w-full flex-1 flex flex-col bg-white border-3 border-[#111111] p-3 sm:p-4 relative shadow-[6px_6px_0px_#111111]">
               {/* Top-left floating blocky badge */}
               <div className="absolute top-5 left-5 z-10 inline-flex items-center gap-1.5 bg-[#111111] text-[#7CF994] border-2 border-white px-2.5 py-1 font-mono text-[11px] font-black tracking-wider shadow-[2px_2px_0px_#111111]">
                 ■ LIVE WAREHOUSE PHOTO · 60FPS
               </div>
 
               <div
-                className="relative w-full bg-white border-2 border-[#111111]"
-                style={{ aspectRatio: "1 / 1", overflow: "clip" }}
+                className="relative w-full flex-1 min-h-[260px] sm:min-h-[300px] bg-white border-2 border-[#111111]"
+                style={{ overflow: "clip" }}
               >
                 <Image
                   src={currentMedia.src}
@@ -425,7 +425,7 @@ export default function RetroGamingShowcase() {
               </div>
 
               {/* Bottom Caption + Counter Block */}
-              <div className="mt-3 flex items-center justify-between gap-2 font-mono text-xs text-[#333333]">
+              <div className="mt-2.5 flex items-center justify-between gap-2 font-mono text-xs text-[#333333] shrink-0">
                 <span className="font-bold truncate">{currentMedia.label}</span>
                 <span className="inline-flex items-center gap-1.5 bg-[#F3F1EC] border-2 border-[#111111] px-2.5 py-0.5 text-[11px] font-black text-[#111111] shrink-0 shadow-[2px_2px_0px_#111111]">
                   <ZoomIcon size={12} />
@@ -435,7 +435,7 @@ export default function RetroGamingShowcase() {
             </div>
 
             {/* Horizontal Square Block Thumbnail Strip Below Main Gallery */}
-            <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1.5">
+            <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1 shrink-0">
               {edition.gallery.map((img, i) => {
                 const isSelected = activeThumb === i;
                 return (
@@ -444,7 +444,7 @@ export default function RetroGamingShowcase() {
                     type="button"
                     onClick={() => setActiveThumb(i)}
                     aria-label={img.label}
-                    className={`relative w-20 h-20 sm:w-22 sm:h-22 bg-white shrink-0 transition-all cursor-pointer overflow-hidden border-2 ${
+                    className={`relative w-18 h-18 sm:w-20 sm:h-20 bg-white shrink-0 transition-all cursor-pointer overflow-hidden border-2 ${
                       isSelected
                         ? "border-[#111111] shadow-[3px_3px_0px_#5B8731] -translate-y-0.5"
                         : "border-[#111111]/40 opacity-75 hover:opacity-100 hover:border-[#111111]"
@@ -454,7 +454,7 @@ export default function RetroGamingShowcase() {
                       src={img.src}
                       alt={img.label}
                       fill
-                      sizes="88px"
+                      sizes="80px"
                       className={img.isContain ? "object-contain p-1" : "object-cover"}
                     />
                   </button>
@@ -463,8 +463,8 @@ export default function RetroGamingShowcase() {
             </div>
 
             {/* 3 Blocky Trust Cards Under Gallery */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div className="bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] p-3 flex items-center gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 shrink-0">
+              <div className="bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] p-2.5 sm:p-3 flex items-center gap-2.5">
                 <div className="w-8 h-8 bg-[#5B8731] text-white border-2 border-[#111111] flex items-center justify-center shrink-0">
                   <ShieldCheck size={16} />
                 </div>
@@ -474,7 +474,7 @@ export default function RetroGamingShowcase() {
                 </div>
               </div>
 
-              <div className="bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] p-3 flex items-center gap-2.5">
+              <div className="bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] p-2.5 sm:p-3 flex items-center gap-2.5">
                 <div className="w-8 h-8 bg-[#E11D2A] text-white border-2 border-[#111111] flex items-center justify-center shrink-0">
                   <Truck size={16} />
                 </div>
@@ -484,7 +484,7 @@ export default function RetroGamingShowcase() {
                 </div>
               </div>
 
-              <div className="bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] p-3 flex items-center gap-2.5">
+              <div className="bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] p-2.5 sm:p-3 flex items-center gap-2.5">
                 <div className="w-8 h-8 bg-[#F5C518] text-[#111111] border-2 border-[#111111] flex items-center justify-center shrink-0">
                   <Banknote size={16} />
                 </div>
@@ -497,7 +497,7 @@ export default function RetroGamingShowcase() {
           </div>
 
           {/* Right Column (6 Cols): Square Blocky Minecraft / Stitch Buy Box */}
-          <div className="lg:col-span-6 space-y-5">
+          <div className="lg:col-span-6 flex flex-col justify-between gap-5">
             {/* 1. Rating Block + COD Block + Title + Green Stock Bar */}
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
