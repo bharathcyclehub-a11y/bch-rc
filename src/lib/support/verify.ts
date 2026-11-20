@@ -44,13 +44,13 @@ export async function startOrderVerification(input: {
   const now = input.now ?? new Date();
   const orderId = normaliseOrderId(input.orderId);
   const contact = input.contact.trim();
-  if (!ORDER_ID_RE.test(orderId) || contact.length < 4) {
-    return { ok: false, code: "INVALID", message: "Enter your order ID and the phone number or email used at checkout." };
+  if (!ORDER_ID_RE.test(orderId) || !contact.includes("@")) {
+    return { ok: false, code: "INVALID", message: "Enter your order ID and the email address used at checkout." };
   }
   const notMatched = {
     ok: false as const,
     code: "NOT_MATCHED" as const,
-    message: "We couldn't match that order ID with that phone number or email. Check both and try again.",
+    message: "We couldn't match that order ID with that email address. Check both and try again.",
   };
 
   const [row] = await db
@@ -62,9 +62,7 @@ export async function startOrderVerification(input: {
 
   const addr = (row.addr ?? {}) as { email?: string | null; phone?: string | null };
   const orderEmail = addr.email?.trim().toLowerCase() || null;
-  const matches = contact.includes("@")
-    ? !!orderEmail && contact.toLowerCase() === orderEmail
-    : digits10(contact).length === 10 && (digits10(contact) === digits10(addr.phone) || digits10(contact) === digits10(row.phone));
+  const matches = !!orderEmail && contact.toLowerCase() === orderEmail;
   if (!matches) return notMatched;
   if (!orderEmail) {
     return {

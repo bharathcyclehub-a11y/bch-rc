@@ -44,7 +44,7 @@ const StartInput = z.object({
     .max(20)
     .transform(normaliseOrderId)
     .refine((v) => ORDER_ID_RE.test(v)),
-  contact: z.string().trim().min(4).max(120),
+  contact: z.string().trim().email().max(120),
 });
 
 const ConfirmInput = z.object({
@@ -91,7 +91,7 @@ export async function verifyOrderAction(prev: VerifyState, fd: FormData): Promis
     if (!parsed.success) {
       return {
         ...base,
-        error: "Enter your order ID (it looks like PRC-XXXXXXXX) and the phone number or email used at checkout.",
+        error: "Enter your order ID (it looks like PRC-XXXXXXXX) and the email address used at checkout.",
         errorCode: "INVALID",
       };
     }

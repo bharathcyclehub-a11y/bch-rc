@@ -110,15 +110,16 @@ export default function VerifyFlow({ initialOrderId, next }: { initialOrderId: s
             </div>
             <div>
               <label htmlFor="verify-contact" className="block text-sm font-semibold text-brand-ink">
-                Phone number or email used at checkout
+                Email address used at checkout
               </label>
               <input
                 id="verify-contact"
                 name="contact"
-                type="text"
+                type="email"
+                inputMode="email"
                 defaultValue={state.contact}
                 key={`c-${state.contact}`}
-                placeholder="98765 43210 or you@example.com"
+                placeholder="you@example.com"
                 autoComplete="email"
                 spellCheck={false}
                 maxLength={120}

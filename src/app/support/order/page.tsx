@@ -51,7 +51,7 @@ export default async function SupportOrderLookupPage({ searchParams }: { searchP
         <Eyebrow>{head.eyebrow}</Eyebrow>
         <h1 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-brand-ink text-balance">{head.title}</h1>
         <p className="mt-3 text-base text-brand-ink-soft leading-relaxed">
-          Verify your contact details to see full order details, raise a return or replacement and follow your
+          Verify your email address to see full order details, raise a return or replacement and follow your
           requests.
         </p>
 
