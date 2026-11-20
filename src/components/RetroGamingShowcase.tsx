@@ -240,12 +240,12 @@ const EDITIONS: OfficialEdition[] = [
 ];
 
 const BOX_ITEMS = [
-  { title: "4K HDMI Game Stick", sub: "Plug & Play TV Console", icon: Tv },
-  { title: "2× Wireless Controllers", sub: "2.4GHz Dual Analog Pads", icon: Gamepad2 },
-  { title: "Pre-Loaded MicroSD", sub: "10,000+ / 30,000+ Games", icon: HardDrive },
-  { title: "2.4GHz USB Receiver", sub: "Zero-Lag Nano Dongle", icon: Radio },
-  { title: "HDMI Extension Cable", sub: "Flexible TV Port Fit", icon: Cable },
-  { title: "USB Power Cable & Box", sub: "100% QC Tested Kit", icon: Usb },
+  { title: "4K Game Stick", sub: "HDMI TV Console", icon: Tv },
+  { title: "2× Wireless Pads", sub: "2.4G Dual Analog", icon: Gamepad2 },
+  { title: "MicroSD Card", sub: "10K / 30K Games", icon: HardDrive },
+  { title: "2.4G Receiver", sub: "Zero-Lag Dongle", icon: Radio },
+  { title: "HDMI Extender", sub: "Flexible TV Fit", icon: Cable },
+  { title: "USB Power & Box", sub: "100% QC Tested", icon: Usb },
 ];
 
 const GAME_CARDS = [
@@ -884,85 +884,115 @@ export default function RetroGamingShowcase() {
         </div>
       </section>
 
-      {/* ── 3. "INCLUDED IN THE BOX" SQUARE BLOCK GRID ── */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3.5 sm:py-6">
-        <h2 className="font-mono text-base sm:text-2xl font-black uppercase text-center text-[#111111] mb-3.5 sm:mb-5">
+      {/* ── 3. "INCLUDED IN THE BOX" SQUARE BLOCK GRID (COMPACT 3x2 MOBILE / 6x1 DESKTOP) ── */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-2.5 sm:py-5">
+        <h2 className="font-mono text-sm sm:text-2xl font-black uppercase text-center text-[#111111] mb-2.5 sm:mb-4">
           ■ INCLUDED IN THE COMPLETE WAREHOUSE KIT
         </h2>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-4 font-mono">
+        <div className="grid grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3.5 font-mono">
           {BOX_ITEMS.map((item) => {
             const Icon = item.icon;
             return (
               <div
                 key={item.title}
-                className="bg-white p-3 sm:p-4 border-2 border-[#111111] shadow-[3px_3px_0px_#111111] sm:shadow-[4px_4px_0px_#111111] flex flex-col items-center justify-center text-center"
+                className="bg-white p-2 sm:p-3.5 border-2 border-[#111111] shadow-[2px_2px_0px_#111111] sm:shadow-[4px_4px_0px_#111111] flex flex-col items-center justify-center text-center"
               >
-                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-[#F3F1EC] border-2 border-[#111111] flex items-center justify-center mb-2 sm:mb-3 text-[#111111]">
-                  <Icon size={20} strokeWidth={1.8} className="sm:w-6 sm:h-6" />
+                <div className="w-7 h-7 sm:w-10 sm:h-10 bg-[#F3F1EC] border-2 border-[#111111] flex items-center justify-center mb-1.5 sm:mb-2.5 text-[#111111]">
+                  <Icon size={15} strokeWidth={1.9} className="sm:w-5 sm:h-5" />
                 </div>
-                <div className="font-black text-xs sm:text-sm text-[#111111] uppercase leading-tight">
+                <div className="font-black text-[10px] sm:text-xs text-[#111111] uppercase leading-tight whitespace-nowrap truncate w-full">
                   {item.title}
                 </div>
-                <div className="text-[10px] sm:text-[11px] font-bold text-[#666666] mt-0.5 sm:mt-1">{item.sub}</div>
+                <div className="text-[9px] sm:text-[11px] font-bold text-[#666666] mt-0.5 leading-tight whitespace-nowrap truncate w-full">
+                  {item.sub}
+                </div>
               </div>
             );
           })}
         </div>
       </section>
 
-      {/* ── 5. 2-COLUMN "ABOUT + SPECIFICATIONS TABLE" ── */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3.5 sm:py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 items-start font-mono">
-          {/* Left 5 Cols: Bold Editorial Overview */}
-          <div className="lg:col-span-5 space-y-3 bg-white border-2 border-[#111111] shadow-[4px_4px_0px_#111111] p-6">
-            <span className="inline-block bg-[#5B8731] text-white border border-[#111111] px-2 py-0.5 text-xs font-black uppercase tracking-wider">
+      {/* ── 5. 2-COLUMN "ABOUT + SPECIFICATIONS TABLE" (COMPACT MOBILE & DESKTOP) ── */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-2.5 sm:py-5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-6 items-start font-mono">
+          {/* Left 5 Cols: Compact Editorial Overview */}
+          <div className="lg:col-span-5 space-y-1.5 sm:space-y-2.5 bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] sm:shadow-[4px_4px_0px_#111111] p-3 sm:p-5">
+            <span className="inline-block bg-[#5B8731] text-white border border-[#111111] px-2 py-0.5 text-[10px] sm:text-xs font-black uppercase tracking-wider">
               ■ HARDWARE SPECS
             </span>
-            <p className="text-lg sm:text-xl font-black uppercase text-[#111111] leading-snug">
+            <p className="text-xs sm:text-base font-black uppercase text-[#111111] leading-snug">
               Plug into any TV for instant{" "}
               <span className="text-[#E11D2A]">60FPS retro arcade gaming</span> — pre-loaded
-              and individually tested in our Bangalore warehouse.
+              &amp; QC tested in our Bangalore warehouse.
             </p>
           </div>
 
-          {/* Right 7 Cols: Blocky Key-Value Spec Table */}
-          <div className="lg:col-span-7 bg-white p-6 sm:p-8 border-3 border-[#111111] shadow-[5px_5px_0px_#111111]">
-            <dl className="divide-y-2 divide-dashed divide-[#CCCCCC] text-xs sm:text-sm">
-              <div className="py-3 grid grid-cols-3 gap-4">
-                <dt className="font-black uppercase text-[#111111]">Edition</dt>
-                <dd className="col-span-2 font-bold text-[#333333]">{edition.title}</dd>
-              </div>
-              <div className="py-3 grid grid-cols-3 gap-4">
-                <dt className="font-black uppercase text-[#111111]">Built-In Games</dt>
-                <dd className="col-span-2 font-black text-[#E11D2A]">{edition.gamesCount}</dd>
-              </div>
-              <div className="py-3 grid grid-cols-3 gap-4">
-                <dt className="font-black uppercase text-[#111111]">Emulators</dt>
-                <dd className="col-span-2 font-bold text-[#333333]">{edition.emulatorsCount}</dd>
-              </div>
-              <div className="py-3 grid grid-cols-3 gap-4">
-                <dt className="font-black uppercase text-[#111111]">Controllers</dt>
-                <dd className="col-span-2 font-bold text-[#333333]">{edition.controllers}</dd>
-              </div>
-              <div className="py-3 grid grid-cols-3 gap-4">
-                <dt className="font-black uppercase text-[#111111]">Video Output</dt>
-                <dd className="col-span-2 font-bold text-[#333333]">{edition.output}</dd>
-              </div>
-              <div className="py-3 grid grid-cols-3 gap-4">
-                <dt className="font-black uppercase text-[#111111]">Storage Card</dt>
-                <dd className="col-span-2 font-bold text-[#333333]">{edition.sdCard}</dd>
-              </div>
-              <div className="py-3 grid grid-cols-3 gap-4">
-                <dt className="font-black uppercase text-[#111111]">Shipping &amp; COD</dt>
-                <dd className="col-span-2 text-[#5B8731] font-black">
-                  Free Shipping + Free Cash on Delivery (₹0 Extra Fee)
+          {/* Right 7 Cols: Compact Blocky Key-Value Spec Table */}
+          <div className="lg:col-span-7 bg-white p-3 sm:p-6 border-3 border-[#111111] shadow-[4px_4px_0px_#111111] sm:shadow-[5px_5px_0px_#111111]">
+            <dl className="divide-y-2 divide-dashed divide-[#CCCCCC] text-[11px] sm:text-sm">
+              <div className="py-1.5 sm:py-2.5 grid grid-cols-12 gap-2 sm:gap-4 items-baseline">
+                <dt className="col-span-4 font-black uppercase text-[#111111] text-[10px] sm:text-xs">
+                  Edition
+                </dt>
+                <dd className="col-span-8 font-bold text-[#333333] leading-snug">
+                  {edition.pillLabel}
                 </dd>
               </div>
-              <div className="py-3 grid grid-cols-3 gap-4">
-                <dt className="font-black uppercase text-[#111111]">QC &amp; Return Policy</dt>
-                <dd className="col-span-2 font-bold text-[#333333]">
-                  100% Pre-Tested &amp; Verified Before Dispatch (Complete Kit · Final Sale)
+              <div className="py-1.5 sm:py-2.5 grid grid-cols-12 gap-2 sm:gap-4 items-baseline">
+                <dt className="col-span-4 font-black uppercase text-[#111111] text-[10px] sm:text-xs">
+                  Games
+                </dt>
+                <dd className="col-span-8 font-black text-[#E11D2A] leading-snug">
+                  {edition.gamesCount}
+                </dd>
+              </div>
+              <div className="py-1.5 sm:py-2.5 grid grid-cols-12 gap-2 sm:gap-4 items-baseline">
+                <dt className="col-span-4 font-black uppercase text-[#111111] text-[10px] sm:text-xs">
+                  Emulators
+                </dt>
+                <dd className="col-span-8 font-bold text-[#333333] leading-snug">
+                  {edition.emulatorsCount}
+                </dd>
+              </div>
+              <div className="py-1.5 sm:py-2.5 grid grid-cols-12 gap-2 sm:gap-4 items-baseline">
+                <dt className="col-span-4 font-black uppercase text-[#111111] text-[10px] sm:text-xs">
+                  Controllers
+                </dt>
+                <dd className="col-span-8 font-bold text-[#333333] leading-snug">
+                  {edition.controllersShort}
+                </dd>
+              </div>
+              <div className="py-1.5 sm:py-2.5 grid grid-cols-12 gap-2 sm:gap-4 items-baseline">
+                <dt className="col-span-4 font-black uppercase text-[#111111] text-[10px] sm:text-xs">
+                  TV Output
+                </dt>
+                <dd className="col-span-8 font-bold text-[#333333] leading-snug">
+                  {edition.outputShort}
+                </dd>
+              </div>
+              <div className="py-1.5 sm:py-2.5 grid grid-cols-12 gap-2 sm:gap-4 items-baseline">
+                <dt className="col-span-4 font-black uppercase text-[#111111] text-[10px] sm:text-xs">
+                  Storage
+                </dt>
+                <dd className="col-span-8 font-bold text-[#333333] leading-snug">
+                  {edition.sdShort}
+                </dd>
+              </div>
+              <div className="py-1.5 sm:py-2.5 grid grid-cols-12 gap-2 sm:gap-4 items-baseline">
+                <dt className="col-span-4 font-black uppercase text-[#111111] text-[10px] sm:text-xs">
+                  Shipping
+                </dt>
+                <dd className="col-span-8 text-[#5B8731] font-black leading-snug">
+                  Free Express Shipping + Free COD (₹0 Fee)
+                </dd>
+              </div>
+              <div className="py-1.5 sm:py-2.5 grid grid-cols-12 gap-2 sm:gap-4 items-baseline">
+                <dt className="col-span-4 font-black uppercase text-[#111111] text-[10px] sm:text-xs">
+                  QC Policy
+                </dt>
+                <dd className="col-span-8 font-bold text-[#333333] leading-snug">
+                  100% Pre-Tested &amp; Verified Before Dispatch
                 </dd>
               </div>
             </dl>
