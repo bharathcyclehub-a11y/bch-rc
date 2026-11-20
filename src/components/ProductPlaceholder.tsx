@@ -35,6 +35,7 @@ const SCALE_GRADIENTS: Record<Sku["scale"], string> = {
   "1:14": "from-zinc-100 via-neutral-50 to-stone-100",
   "1:12": "from-zinc-100 via-neutral-50 to-stone-100",
   "1:10": "from-zinc-100 via-neutral-50 to-stone-100",
+  "4K": "from-zinc-100 via-neutral-50 to-stone-100",
 };
 
 const SCALE_ACCENT: Record<Sku["scale"], string> = {
@@ -47,6 +48,7 @@ const SCALE_ACCENT: Record<Sku["scale"], string> = {
   "1:14": "text-brand-red",
   "1:12": "text-brand-red",
   "1:10": "text-brand-red",
+  "4K": "text-brand-red",
 };
 
 export function ProductPlaceholder({
