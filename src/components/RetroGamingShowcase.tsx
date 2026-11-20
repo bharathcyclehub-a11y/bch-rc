@@ -971,9 +971,9 @@ export default function RetroGamingShowcase() {
 
       {/* ── 6. FLOATING STICKY MINI-BAR (SQUARE BLOCKY) ── */}
       {showStickyBar && (
-        <aside className="fixed bottom-4 right-4 left-4 sm:left-auto z-40 bg-white border-3 border-[#111111] shadow-[6px_6px_0px_#111111] p-3 sm:px-5 flex items-center justify-between gap-4 max-w-xl font-mono rounded-none">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="relative w-12 h-12 bg-white border-2 border-[#111111] shrink-0 overflow-hidden">
+        <aside className="fixed bottom-3 sm:bottom-4 right-3 sm:right-4 left-3 sm:left-auto z-40 bg-white border-3 border-[#111111] shadow-[5px_5px_0px_#111111] sm:shadow-[6px_6px_0px_#111111] p-2.5 sm:p-3 sm:px-5 flex items-center justify-between gap-2.5 sm:gap-4 max-w-xl font-mono rounded-none">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="relative w-10 h-10 sm:w-12 sm:h-12 bg-white border-2 border-[#111111] shrink-0 overflow-hidden">
               <Image
                 src={edition.gallery[0].src}
                 alt={edition.pillLabel}
@@ -983,17 +983,19 @@ export default function RetroGamingShowcase() {
               />
             </div>
             <div className="min-w-0">
-              <div className="font-black text-xs sm:text-sm text-[#111111] uppercase truncate">
+              <div className="font-black text-xs sm:text-sm text-[#111111] uppercase whitespace-nowrap truncate">
                 {edition.shortName}
               </div>
-              <div className="flex items-baseline gap-2">
-                <span className="font-black text-sm text-[#E11D2A] tabular-nums">
+              <div className="flex items-baseline gap-1.5 sm:gap-2 whitespace-nowrap">
+                <span className="font-black text-xs sm:text-sm text-[#E11D2A] tabular-nums">
                   {formatINR(edition.priceINR)}
                 </span>
-                <span className="text-xs font-bold text-[#888888] line-through tabular-nums">
+                <span className="text-[11px] sm:text-xs font-bold text-[#888888] line-through tabular-nums">
                   {formatINR(edition.mrpINR)}
                 </span>
-                <span className="text-[10px] font-black text-[#5B8731]">· FREE COD</span>
+                <span className="hidden sm:inline text-[10px] font-black text-[#5B8731]">
+                  · FREE COD
+                </span>
               </div>
             </div>
           </div>
@@ -1001,7 +1003,7 @@ export default function RetroGamingShowcase() {
           <button
             type="button"
             onClick={handleAddToCart}
-            className="px-4 py-2.5 bg-[#F5C518] hover:bg-[#E6B60B] text-[#111111] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] font-black text-xs uppercase shrink-0 cursor-pointer rounded-none"
+            className="px-3 sm:px-4 py-2 sm:py-2.5 bg-[#F5C518] hover:bg-[#E6B60B] text-[#111111] border-2 border-[#111111] shadow-[2px_2px_0px_#111111] sm:shadow-[3px_3px_0px_#111111] font-black text-[11px] sm:text-xs uppercase whitespace-nowrap shrink-0 cursor-pointer rounded-none"
           >
             [ + ADD TO CART ]
           </button>
