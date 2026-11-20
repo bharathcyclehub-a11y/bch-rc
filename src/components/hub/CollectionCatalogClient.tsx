@@ -67,10 +67,7 @@ export default function CollectionCatalogClient({
     useLiveStock(initialStockMap);
 
   const stockMap = liveStockMap ?? initialStockMap;
-  const overridesMap =
-    liveOverridesMap && Object.keys(liveOverridesMap).length > 0
-      ? liveOverridesMap
-      : initialOverridesMap;
+  const overridesMap = liveOverridesMap ?? initialOverridesMap;
 
   const [salesMap, setSalesMap] = useState<Record<string, number> | null>(null);
   const [reviewsMap, setReviewsMap] = useState<Record<string, ReviewSummary> | null>(
@@ -210,7 +207,7 @@ export default function CollectionCatalogClient({
   }
 
   const filteredSkus = useMemo(() => {
-    const baseOrdered = sortSkusByAvailability(skus, stockMap, overridesMap ?? undefined);
+    const baseOrdered = sortSkusByAvailability(skus, stockMap, overridesMap);
 
     const list = baseOrdered.filter((s) => {
       const ov = overridesMap?.[s.id];
@@ -832,7 +829,7 @@ export default function CollectionCatalogClient({
                 key={sku.id}
                 sku={sku}
                 stockMap={stockMap}
-                overridesMap={overridesMap ?? undefined}
+                overridesMap={overridesMap}
                 salesMap={salesMap}
                 reviewsMap={reviewsMap}
               />
