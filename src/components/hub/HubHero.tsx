@@ -10,35 +10,27 @@ import Link from "next/link";
  * its top (the page pulls this up behind the header). A top scrim keeps the
  * white header legible even over the lighter banners.
  *
- * MOBILE: 2 portrait posters — full-bleed, small CTA pill on the image.
- * DESKTOP: 3 landscape 16:9 banners — full-bleed, CTA pill inside.
- * Both auto-roll. Assets in /public/landing.
+ * Slide #1 (First Slide on Mobile & Desktop):
+ *   AI-generated full-bleed Hero Banner for WHOOSH RETRO YEAR 1:16 4WD Classic E30 Drift RC
+ *   ("/landing/hero-retro-e30.webp" & "/landing/mobile-retro-e30.webp")
+ *   with "Booking Starting Soon · Pre-Book Now · 20% Off Pre-Booking — ₹3,040 | Selling Price ₹3,800 | MRP ₹7,000".
+ * The 2nd hero banner (hero-2.webp / mobile-2.webp) has been removed.
  */
 
 type Slide = { src: string; alt: string; href: string; cta: string };
 
-/**
- * Every CTA must land on a page that isn't this one. These four used to point
- * at "/" — the homepage they're already on — so the largest, most animated
- * button on the site scrolled the visitor to the top and nothing else.
- *
- * Destinations mirror the CTA copy: a "Shop <collection>" pill goes to that
- * collection's grid, never to a single PDP. Category keys come from
- * `HUB_CATEGORIES` in lib/hub-categories.ts; changing a key there without
- * changing it here silently 404s the hero.
- */
 const MOBILE_SLIDES: Slide[] = [
+  {
+    src: "/landing/mobile-retro-e30.webp",
+    alt: "Whoosh Retro Year 1:16 4WD Classic E30 Drift RC — Booking Starting Soon, Pre-Book Now at 20% Off (₹3,040, Selling Price ₹3,800, MRP ₹7,000)",
+    href: "/product/retro-year-e30-drift",
+    cta: "Pre-Book Now — 20% Off (₹3,040)",
+  },
   {
     src: "/landing/mobile-1.webp",
     alt: "PRC 1:16 scale RC car lineup — precision, passion, performance",
     href: "/hub/shop/big16",
     cta: "Shop 1:16 Cars",
-  },
-  {
-    src: "/landing/mobile-2.webp",
-    alt: "PRC RC cars built for speed, made for adventure — racing, drifting and off-road",
-    href: "/hub/shop/mini64",
-    cta: "Shop Mini RC",
   },
   // 1:20 "Built for Legends" collection (Itachi · Sasuke · Naruto) → 1:20 category
   {
@@ -58,19 +50,18 @@ const MOBILE_SLIDES: Slide[] = [
 
 const DESKTOP_SLIDES: Slide[] = [
   {
+    src: "/landing/hero-retro-e30.webp",
+    alt: "Whoosh Retro Year 1:16 Real 4WD Classic E30 Drift RC — Booking Starting Soon, Pre-Book Now at Flat 20% Off (₹3,040, Selling Price ₹3,800, MRP ₹7,000)",
+    href: "/product/retro-year-e30-drift",
+    cta: "Pre-Book Now — 20% Off (₹3,040)",
+  },
+  {
     src: "/landing/hero-1.webp",
     alt: "PRC pocket mini RC car lineup — big thrills, smaller size",
     href: "/hub/shop/mini64",
     cta: "Shop the Lineup",
   },
-  {
-    src: "/landing/hero-2.webp",
-    alt: "PRC pocket mini cars — designed for precision",
-    href: "/hub/shop/big16",
-    cta: "Shop Drift Cars",
-  },
-  // 3rd slide — Construction 3-Pack banner (BUY ALL 3 · ₹4,999) → construction.
-  // Uses the 16:9 hero-composed art (ribbon pushed clear of the header, no crop).
+  // Construction 3-Pack banner (BUY ALL 3 · ₹4,999) → construction.
   {
     src: "/landing/hero-construction.webp",
     alt: "PRC construction 3-pack — mining truck, excavator and forklift, buy all 3 for ₹4,999",
@@ -79,7 +70,7 @@ const DESKTOP_SLIDES: Slide[] = [
   },
 ];
 
-const AUTOROLL_MS = 3500;
+const AUTOROLL_MS = 4500;
 
 /**
  * Seamless INFINITE forward loop. The rail renders `count` real slides plus one
@@ -104,8 +95,6 @@ function useAutoRoll(ref: { current: HTMLDivElement | null }, count: number) {
     evPause.forEach((e) => rail.addEventListener(e, pause, { passive: true }));
     evResume.forEach((e) => rail.addEventListener(e, resume, { passive: true }));
 
-    // Once motion settles on the clone (index === count), jump back to the real
-    // first slide instantly (behavior auto) so the forward loop is invisible.
     let settle: ReturnType<typeof setTimeout>;
     const onScroll = () => {
       clearTimeout(settle);
@@ -124,9 +113,8 @@ function useAutoRoll(ref: { current: HTMLDivElement | null }, count: number) {
     const id = setInterval(() => {
       if (paused) return;
       const w = rail.clientWidth;
-      if (!w) return; // hidden carousel
+      if (!w) return;
       const cur = Math.round(rail.scrollLeft / w);
-      // Always forward; cur+1 may be the clone (index count) — onScroll resets it.
       rail.scrollTo({ left: (cur + 1) * w, behavior: "smooth" });
     }, AUTOROLL_MS);
 
@@ -164,8 +152,6 @@ function Banner({
   }).props;
   return (
     <>
-      {/* Only preload the visible carousel. CSS hiding alone does not stop
-          next/image's unconditional priority preloads on the other viewport. */}
       {priority && (
         <link
           rel="preload"
@@ -177,41 +163,37 @@ function Banner({
           fetchPriority="high"
         />
       )}
-    <div className="relative h-[calc(100svh-2rem)] w-full shrink-0 snap-center">
-      {/* next/link, not <a>: a raw anchor tears down the whole React tree and
-          re-downloads the page for what should be a client transition. */}
-      <Link href={s.href} aria-label={s.cta} tabIndex={-1} className="block h-full w-full overflow-hidden">
-        <Image
-          src={s.src}
-          alt={s.alt}
-          width={w}
-          height={h}
-          sizes="100vw"
-          loading="lazy"
-          fetchPriority={priority ? "high" : undefined}
-          className="h-full w-full object-cover"
-        />
-      </Link>
-      {/* Centered via a flex wrapper so the button's own transform is free for
-          the heartbeat animation (translate-x centering would clash with it). */}
-      <div
-        className={`absolute inset-x-0 flex justify-center ${small ? "bottom-6" : "bottom-8"}`}
-      >
-        <Link
-          href={s.href}
-          className={`group inline-flex items-center rounded-full bg-brand-red font-bold text-white animate-heartbeat focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 ${
-            small
-              ? "gap-1.5 px-6 py-2.5 text-sm shadow-lg"
-              : "gap-2 px-10 py-4 text-lg shadow-xl"
-          }`}
-        >
-          {s.cta}
-          <span aria-hidden className="transition-transform group-hover:translate-x-1">
-            →
-          </span>
+      <div className="relative h-[calc(100svh-2rem)] w-full shrink-0 snap-center">
+        <Link href={s.href} aria-label={s.cta} tabIndex={-1} className="block h-full w-full overflow-hidden">
+          <Image
+            src={s.src}
+            alt={s.alt}
+            width={w}
+            height={h}
+            sizes="100vw"
+            loading="lazy"
+            fetchPriority={priority ? "high" : undefined}
+            className="h-full w-full object-cover"
+          />
         </Link>
+        <div
+          className={`absolute inset-x-0 flex justify-center ${small ? "bottom-6" : "bottom-8"}`}
+        >
+          <Link
+            href={s.href}
+            className={`group inline-flex items-center rounded-full bg-brand-red font-bold text-white animate-heartbeat focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 ${
+              small
+                ? "gap-1.5 px-6 py-2.5 text-sm shadow-lg"
+                : "gap-2 px-10 py-4 text-lg shadow-xl"
+            }`}
+          >
+            {s.cta}
+            <span aria-hidden className="transition-transform group-hover:translate-x-1">
+              →
+            </span>
+          </Link>
+        </div>
       </div>
-    </div>
     </>
   );
 }

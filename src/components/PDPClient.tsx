@@ -119,7 +119,6 @@ export default function PDPClient({
 
   const { stockMap, overridesMap } = useLiveStock(initialStockMap);
   const override = overridesMap?.[sku.id];
-  const stockLoaded = stockMap !== null;
 
   const productAvail = useMemo(
     () => resolveProductAvailability(sku, stockMap, override),
@@ -130,6 +129,8 @@ export default function PDPClient({
     () => resolveVariantAvailability(sku, selectedColorSlug, stockMap, override),
     [sku, selectedColorSlug, stockMap, override],
   );
+
+  const stockLoaded = stockMap !== null || selectedAvail.stockKnown;
 
   // Auto-select first available colour once live stock loads if the initial colour is sold out
   const didAutoSelectRef = useRef(false);
@@ -395,6 +396,11 @@ export default function PDPClient({
                         {" "}
                         · {selectedAvail.label}
                       </span>
+                    ) : stockLoaded && selectedAvail.status === "PREORDER" ? (
+                      <span className="text-amber-700 font-bold">
+                        {" "}
+                        · Pre-Booking Open (20% Off)
+                      </span>
                     ) : stockLoaded && selectedAvail.purchasable ? (
                       <span className="text-emerald-700 font-semibold">
                         {" "}
@@ -490,17 +496,35 @@ export default function PDPClient({
 
           {/* Price & Shipping Offer Block — clean sale pricing */}
           <div className="mt-4 rounded-2xl border border-brand-line bg-gradient-to-b from-white to-brand-cream/50 p-4 sm:p-5 shadow-sm">
+            {selectedAvail.status === "PREORDER" && (
+              <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-950 flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5">
+                  <Sparkles size={14} className="text-brand-red shrink-0" />
+                  BOOKING STARTING SOON · PRE-BOOKING LIVE NOW (FLAT 20% OFF)
+                </span>
+                <span className="rounded-full bg-brand-red px-2.5 py-0.5 text-[11px] font-extrabold text-white">
+                  Selling Price ₹3,800 → ₹3,040
+                </span>
+              </div>
+            )}
             <div className="flex items-baseline gap-2 sm:gap-3 flex-wrap">
               <span className="text-4xl sm:text-5xl font-extrabold tracking-tight text-brand-ink">
                 {formatINR(sku.retailINR)}
               </span>
+              {selectedAvail.status === "PREORDER" && (
+                <span className="text-sm sm:text-base font-bold text-brand-red line-through">
+                  Selling Price ₹3,800
+                </span>
+              )}
               {sku.mrpINR > sku.retailINR ? (
                 <>
                   <span className="text-base sm:text-lg text-brand-ink-soft line-through">
-                    {formatINR(sku.mrpINR)}
+                    MRP {formatINR(sku.mrpINR)}
                   </span>
                   <span className="text-xs sm:text-sm font-bold bg-success text-white px-2.5 py-1 rounded-full shadow-sm">
-                    Save {formatINR(sku.mrpINR - sku.retailINR)} · {calcDiscountPct(sku.mrpINR, sku.retailINR)}% off
+                    {selectedAvail.status === "PREORDER"
+                      ? `20% Pre-Book Off · Save ${formatINR(sku.mrpINR - sku.retailINR)}`
+                      : `Save ${formatINR(sku.mrpINR - sku.retailINR)} · ${calcDiscountPct(sku.mrpINR, sku.retailINR)}% off`}
                   </span>
                 </>
               ) : null}
@@ -582,7 +606,7 @@ export default function PDPClient({
                     className="flex-1 bg-white border-2 border-brand-ink text-brand-ink hover:bg-brand-ink hover:text-white px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl font-semibold text-sm transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <ShoppingBag size={16} />
-                    Add to Cart
+                    {selectedAvail.status === "PREORDER" ? "Pre-Book (Add to Cart)" : "Add to Cart"}
                   </button>
                 </div>
 
@@ -599,7 +623,9 @@ export default function PDPClient({
                   onClick={buyNow}
                   className="mt-3 w-full bg-brand-red hover:bg-brand-red-hover text-white py-3.5 sm:py-4 rounded-xl font-bold text-base transition-colors animate-heartbeat cursor-pointer"
                 >
-                  Buy Now · {formatINR(sku.retailINR * qty)}
+                  {selectedAvail.status === "PREORDER"
+                    ? `Pre-Book Now (20% Off) · ${formatINR(sku.retailINR * qty)}`
+                    : `Buy Now · ${formatINR(sku.retailINR * qty)}`}
                 </button>
               </>
             ) : (

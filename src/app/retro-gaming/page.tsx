@@ -5,14 +5,14 @@ import RetroGamingShowcase from "@/components/RetroGamingShowcase";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "4K Retro Game Stick TV Console (10,000+ & 30,000+ Games) | Free COD India",
+  title: "Retro Game Stick TV Console (10,000+ & 30,000+ Games) | Free COD India",
   description:
-    "Plug & Play 4K HDMI Retro Game Stick TV Consoles with 2× 2.4GHz Wireless Controllers. Choose Classic Black (10,000+ Games, ₹2,000) or Pro White Ultra 3D (30,000+ Games, 18 Emulators, ₹2,499). Pre-tested in Bangalore with Free Cash on Delivery.",
+    "Plug & Play HDMI Retro Game Stick TV Consoles with 2× 2.4GHz Wireless Controllers. Choose S10 Handheld (520 Games, ₹1,000), Game Stick Lite (10,000+ Games, ₹2,000) or RetroStick Pro 3D (30,000+ Games, 18 Emulators, ₹2,499). Pre-tested in Bangalore with Free Cash on Delivery.",
 };
 
 export default function RetroGamingPage() {
   return (
-    <main className="min-h-dvh bg-[#F5F5F5] text-[#111111]">
+    <main className="min-h-dvh bg-white text-[#151515]">
       <AnnouncementBar />
       <Header />
       <RetroGamingShowcase />

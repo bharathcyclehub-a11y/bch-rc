@@ -108,6 +108,7 @@ export const COD_CONFIRMATION_16_MAX_INR = 200;
  * - 1:10 (7000g): Delhivery RTO bill ₹636.36 -> ₹650 both-side cover
  */
 export const SCALE_BOTH_SIDE_COURIER_FEE: Record<string, number> = {
+  "HD": 0,
   "4K": 0,
   "1:64": 150,
   "1:43": 150,
@@ -121,7 +122,7 @@ export const SCALE_BOTH_SIDE_COURIER_FEE: Record<string, number> = {
 
 export function computeBothSideCourierFee(scales: (string | undefined | null)[]): number {
   if (!scales || scales.length === 0) return 150;
-  const nonZeroScales = scales.filter((s) => s !== "4K");
+  const nonZeroScales = scales.filter((s) => s !== "4K" && s !== "HD");
   if (nonZeroScales.length === 0) return 0;
   let maxFee = 0;
   for (const s of nonZeroScales) {
