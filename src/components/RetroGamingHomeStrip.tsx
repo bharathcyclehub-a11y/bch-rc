@@ -1,10 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 
 /**
- * Pixelated 8-bit / Minecraft-style SVG Gamepad icon.
+ * Pixelated 8-bit / Minecraft-style SVG Gamepad icon (for buttons & header).
  */
 export function PixelGamepadIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
@@ -31,6 +30,64 @@ export function PixelGamepadIcon({ className = "w-4 h-4" }: { className?: string
   );
 }
 
+/**
+ * Detailed 24x24 Animated 8-Bit Pixel Arcade Wireless Controller Icon Badge.
+ */
+function AnimatedPixelControllerBadge() {
+  return (
+    <div className="relative w-14 h-14 sm:w-16 sm:h-16 bg-[#111111] border-2 border-[#111111] shadow-[3px_3px_0px_#5B8731] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+      {/* Top-right pulsing live green wireless indicator dot */}
+      <span className="absolute top-1.5 right-1.5 h-2 w-2 bg-[#7CF994] animate-pulse" />
+
+      <svg
+        viewBox="0 0 24 24"
+        className="w-10 h-10 sm:w-11 sm:h-11"
+        style={{ shapeRendering: "crispEdges" }}
+        aria-hidden="true"
+      >
+        {/* Wireless signal waves at top */}
+        <rect x="10" y="2" width="4" height="1" fill="#7CF994" />
+        <rect x="8" y="3" width="2" height="1" fill="#7CF994" />
+        <rect x="14" y="3" width="2" height="1" fill="#7CF994" />
+        <rect x="11" y="4" width="2" height="1" fill="#7CF994" />
+
+        {/* Shoulder Triggers L / R */}
+        <rect x="4" y="6" width="4" height="1" fill="#9CA3AF" />
+        <rect x="16" y="6" width="4" height="1" fill="#9CA3AF" />
+
+        {/* Main Controller Shell (Crisp White + Light Gray shading) */}
+        <rect x="3" y="7" width="18" height="2" fill="#FFFFFF" />
+        <rect x="2" y="9" width="20" height="7" fill="#FFFFFF" />
+        <rect x="2" y="16" width="5" height="3" fill="#E5E7EB" />
+        <rect x="17" y="16" width="5" height="3" fill="#E5E7EB" />
+        <rect x="2" y="19" width="4" height="2" fill="#D1D5DB" />
+        <rect x="18" y="19" width="4" height="2" fill="#D1D5DB" />
+
+        {/* Center Touchpad / Select-Start bar */}
+        <rect x="9" y="8" width="6" height="3" fill="#1F2937" />
+        <rect x="10" y="12" width="1" height="1" fill="#6B7280" />
+        <rect x="13" y="12" width="1" height="1" fill="#6B7280" />
+
+        {/* Left D-Pad */}
+        <rect x="5" y="10" width="2" height="4" fill="#111111" />
+        <rect x="4" y="11" width="4" height="2" fill="#111111" />
+
+        {/* Dual Analog Thumbsticks */}
+        <rect x="7" y="14" width="3" height="3" fill="#111111" />
+        <rect x="8" y="15" width="1" height="1" fill="#4B5563" />
+        <rect x="14" y="14" width="3" height="3" fill="#111111" />
+        <rect x="15" y="15" width="1" height="1" fill="#4B5563" />
+
+        {/* Right Arcade Action Buttons (Y / X / B / A) */}
+        <rect x="17" y="9" width="2" height="2" fill="#F5C518" />
+        <rect x="15" y="11" width="2" height="2" fill="#3B82F6" />
+        <rect x="19" y="11" width="2" height="2" fill="#E11D2A" />
+        <rect x="17" y="13" width="2" height="2" fill="#22C55E" />
+      </svg>
+    </div>
+  );
+}
+
 export default function RetroGamingHomeStrip() {
   return (
     <section
@@ -50,7 +107,7 @@ export default function RetroGamingHomeStrip() {
           }}
         />
 
-        {/* Slim Single-Row Strip: Live Controller Image + Exact Headline + 2-Word CTA */}
+        {/* Slim Single-Row Strip: Pixel Controller Icon + Exact Headline + 2-Word CTA */}
         <div
           className="px-4 sm:px-6 py-3.5 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-4"
           style={{
@@ -59,31 +116,10 @@ export default function RetroGamingHomeStrip() {
             backgroundSize: "24px 24px",
           }}
         >
-          {/* Left: Live Controller Photos + Exact Headline */}
+          {/* Left: Animated Pixel Controller Icon Badge + Exact Headline */}
           <div className="flex flex-wrap sm:flex-nowrap items-center justify-center sm:justify-start gap-3.5 sm:gap-4 text-center sm:text-left">
-            {/* Live Controller Image Tile */}
-            <div className="flex items-center gap-2 shrink-0">
-              <div className="relative w-14 h-14 sm:w-16 sm:h-16 bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] overflow-hidden shrink-0">
-                <Image
-                  src="/products/retro-gaming/live/ultra-2500/3-IMG_1854.jpg"
-                  alt="Live 2.4G Wireless Controllers"
-                  fill
-                  sizes="64px"
-                  className="object-cover"
-                />
-              </div>
-              <div className="relative w-14 h-14 sm:w-16 sm:h-16 bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] overflow-hidden shrink-0">
-                <Image
-                  src="/products/retro-gaming/live/lite-2000/3-IMG_1841.jpg"
-                  alt="Live Dual-Shock Wireless Controllers"
-                  fill
-                  sizes="64px"
-                  className="object-cover"
-                />
-              </div>
-            </div>
+            <AnimatedPixelControllerBadge />
 
-            {/* Exact Headline from User Screenshot */}
             <h2 className="font-mono text-lg sm:text-2xl lg:text-3xl font-black uppercase tracking-tight text-[#111111] leading-tight">
               PLUG &amp; PLAY{" "}
               <span className="inline-block bg-[#E11D2A] text-white px-2 py-0.5 border-2 border-[#111111] shadow-[3px_3px_0px_#111111]">
