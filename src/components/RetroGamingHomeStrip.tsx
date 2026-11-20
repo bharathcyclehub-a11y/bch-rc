@@ -35,43 +35,42 @@ export default function RetroGamingHomeStrip() {
   return (
     <section
       aria-label="Retro Gaming Zone"
-      className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-4 sm:py-6"
+      className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-3 sm:py-5"
     >
       <Link
         href="/retro-gaming"
         className="group relative block rounded-2xl bg-[#F7F5F0] border border-[#E5E5E0] hover:border-[#151515]/30 shadow-xs hover:shadow-md transition-all overflow-hidden"
       >
-        <div className="px-4 sm:px-7 py-4 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
-          {/* Left: Studio Podium Thumbnail + Clean Editorial Headline */}
-          <div className="flex flex-wrap sm:flex-nowrap items-center justify-center sm:justify-start gap-3.5 sm:gap-4 text-center sm:text-left">
-            <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-white border border-[#E5E5E0] shrink-0 shadow-2xs">
+        <div className="p-3.5 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-5">
+          {/* Left: Studio Podium Image + Left-Aligned Text (Never wraps image above text) */}
+          <div className="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1 text-left">
+            <div className="relative w-[72px] h-[72px] sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-white border border-[#E5E5E0] shrink-0 shadow-2xs">
               <Image
                 src="/products/retro-gaming/studio/pro-podium.webp"
                 alt="RetroStick Pro 3D Wireless TV Console"
                 fill
-                sizes="64px"
+                sizes="80px"
                 className="object-cover group-hover:scale-105 transition-transform duration-300"
                 loading="lazy"
               />
             </div>
 
-            <div className="space-y-0.5">
-              <div className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5C5C5C]">
-                <span className="h-2 w-2 rounded-full bg-[#E89B3C]" />
-                <span>RETRO GAMING IS BACK</span>
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <div className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C5C5C]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#E89B3C] shrink-0" />
+                <span className="truncate">RETRO GAMING · STARTING AT ₹1,000</span>
               </div>
-              <h2 className="text-base sm:text-xl lg:text-2xl font-bold tracking-tight text-[#151515] leading-snug">
-                Bring Back{" "}
-                <span className="underline decoration-[#E89B3C] decoration-2 underline-offset-4">
-                  The Classics
-                </span>{" "}
-                — Plug &amp; Play 30,000+ Retro Games on Any TV
+              <h2 className="text-sm sm:text-xl lg:text-2xl font-bold tracking-tight text-[#151515] leading-snug">
+                Plug &amp; Play 30,000+ Retro Games on Any TV
               </h2>
+              <p className="text-xs sm:text-sm text-[#5C5C5C] truncate">
+                2× Wireless Controllers · Zero Downloads · Free Express COD
+              </p>
             </div>
           </div>
 
-          {/* Right: Clean Solid Pill CTA */}
-          <span className="inline-flex items-center gap-2 rounded-full bg-[#151515] group-hover:bg-[#2A2A2A] text-white px-5 py-2.5 text-xs sm:text-sm font-semibold tracking-wide shrink-0 transition-colors">
+          {/* Right: Clean Solid Pill CTA (full-width on mobile, pill on desktop) */}
+          <span className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#151515] group-hover:bg-[#2A2A2A] text-white px-5 py-2.5 text-xs sm:text-sm font-semibold tracking-wide shrink-0 transition-colors">
             <span>Shop Retro Consoles →</span>
           </span>
         </div>
