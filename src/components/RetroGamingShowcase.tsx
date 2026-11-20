@@ -774,27 +774,28 @@ export default function RetroGamingShowcase() {
 
       {/* ── 3. "INCLUDED IN THE BOX" SQUARE BLOCK GRID ── */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
-        <div className="bg-white p-6 sm:p-10 border-3 border-[#111111] shadow-[6px_6px_0px_#111111]">
-          <h2 className="font-mono text-xl sm:text-2xl font-black uppercase text-center text-[#111111] mb-8">
-            ■ INCLUDED IN THE COMPLETE WAREHOUSE KIT
-          </h2>
+        <h2 className="font-mono text-xl sm:text-2xl font-black uppercase text-center text-[#111111] mb-6">
+          ■ INCLUDED IN THE COMPLETE WAREHOUSE KIT
+        </h2>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 font-mono">
-            {BOX_ITEMS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div key={item.title} className="flex flex-col items-center text-center">
-                  <div className="w-18 h-18 sm:w-20 sm:h-20 bg-[#F3F1EC] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] flex items-center justify-center mb-3 text-[#111111]">
-                    <Icon size={28} strokeWidth={1.8} />
-                  </div>
-                  <div className="font-black text-xs sm:text-sm text-[#111111] uppercase">
-                    {item.title}
-                  </div>
-                  <div className="text-[11px] font-bold text-[#666666] mt-0.5">{item.sub}</div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 font-mono">
+          {BOX_ITEMS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.title}
+                className="bg-white p-4 border-2 border-[#111111] shadow-[4px_4px_0px_#111111] flex flex-col items-center justify-center text-center"
+              >
+                <div className="w-12 h-12 bg-[#F3F1EC] border-2 border-[#111111] flex items-center justify-center mb-3 text-[#111111]">
+                  <Icon size={24} strokeWidth={1.8} />
                 </div>
-              );
-            })}
-          </div>
+                <div className="font-black text-xs sm:text-sm text-[#111111] uppercase leading-tight">
+                  {item.title}
+                </div>
+                <div className="text-[11px] font-bold text-[#666666] mt-1">{item.sub}</div>
+              </div>
+            );
+          })}
         </div>
       </section>
 
