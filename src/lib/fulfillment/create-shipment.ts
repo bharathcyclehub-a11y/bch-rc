@@ -28,9 +28,9 @@
  * throw NotShippableError; a deliberate wait throws ShipmentHeldError.
  */
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { orders, events } from "@/db/schema";
+import { orders, events, shipmentTracking } from "@/db/schema";
 import {
   asCourierProvider,
   COURIER_PROVIDER_LABEL,
@@ -47,6 +47,8 @@ import type { BookingInput, BookingResult } from "@/lib/couriers/types";
 import { notifyOrderEvent } from "@/lib/notifications/notify";
 import { alertOps } from "@/lib/alert";
 import { logError } from "@/lib/logger";
+import { PRODUCTS } from "@/lib/products";
+import { getOverrideMap, applyOverride } from "@/lib/product-overrides";
 
 type OrderItem = {
   skuId: string;
@@ -56,6 +58,7 @@ type OrderItem = {
   unitPriceInr: number;
   qty: number;
   lineTotalInr: number;
+  preorder?: boolean;
 };
 
 type ShippingAddress = {
@@ -257,6 +260,24 @@ export async function createShipmentForOrder(orderId: string, now: Date = new Da
   const settings = await loadCourierSettings();
   let state = readRoutingState(order.courierRouting);
 
+  // Do NOT auto-book a live Delhivery / Shiprocket courier waybill while an
+  // ordered SKU is still in pre-booking mode (batch arriving in ~3 days),
+  // unless staff explicitly selected a courier override or already packed it.
+  const overrideMap = await getOverrideMap();
+  const hasActivePreorderItem = items.some((i) => {
+    const base = PRODUCTS.find((p) => p.id === i.skuId);
+    const effective = base ? applyOverride(base, overrideMap.get(i.skuId)) : undefined;
+    return Boolean(effective?.preorder ?? i.preorder);
+  });
+  if (hasActivePreorderItem && !state.override && order.status !== "PACKED") {
+    return hold(
+      order,
+      state,
+      "Pre-booking order — holding courier AWB booking until batch arrives and staff dispatches",
+      now,
+    );
+  }
+
   const input: BookingInput = {
     orderId: order.id,
     orderPlacedAt: order.placedAt,
@@ -421,6 +442,44 @@ async function saveBooking(
       updatedAt: now,
     })
     .where(eq(orders.id, order.id));
+
+  // Keep the FORWARD tracking row in sync immediately when a booking is saved
+  // (e.g. after switching Shiprocket -> Delhivery or assigning an AWB).
+  const cleanCourierName = (b.courierName ?? "").trim() || null;
+  const cleanShipmentId = b.shipmentId && b.shipmentId !== "undefined" ? b.shipmentId : null;
+  const updatedTracking = await db
+    .update(shipmentTracking)
+    .set({
+      courierProvider: b.provider,
+      shiprocketShipmentId: cleanShipmentId,
+      awbCode: awb,
+      courierName: cleanCourierName,
+      status: awb ? "AWB_ASSIGNED" : "AWAITING_AWB",
+      lastSyncError: null,
+      consecutiveFailures: 0,
+      active: true,
+      nextSyncAt: now,
+      updatedAt: now,
+    })
+    .where(and(eq(shipmentTracking.orderId, order.id), eq(shipmentTracking.kind, "FORWARD")))
+    .returning({ id: shipmentTracking.id });
+  if (updatedTracking.length === 0 && (awb || cleanShipmentId)) {
+    await db
+      .insert(shipmentTracking)
+      .values({
+        siteId: order.siteId,
+        orderId: order.id,
+        kind: "FORWARD",
+        courierProvider: b.provider,
+        shiprocketShipmentId: cleanShipmentId,
+        awbCode: awb,
+        courierName: cleanCourierName,
+        status: awb ? "AWB_ASSIGNED" : "AWAITING_AWB",
+        active: true,
+        nextSyncAt: now,
+      })
+      .onConflictDoNothing();
+  }
 
   await db.insert(events).values({
     siteId: order.siteId,

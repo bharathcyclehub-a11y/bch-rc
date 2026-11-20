@@ -373,6 +373,12 @@ export default function CartDrawer({
                                         Only {vAvail.availableQty} left
                                       </span>
                                     )}
+                                  {!isSoldOut &&
+                                    vAvail.status === "PREORDER" && (
+                                      <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold uppercase tracking-wide">
+                                        Pre-Booking · 20% Off
+                                      </span>
+                                    )}
                                 </div>
                               </div>
                               <div className="font-bold text-brand-ink text-sm tabular-nums whitespace-nowrap">

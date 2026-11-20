@@ -1348,6 +1348,11 @@ function CheckoutPageInner() {
                               Only {vAvail.availableQty} left
                             </span>
                           )}
+                          {!isSoldOut && vAvail.status === "PREORDER" && (
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold uppercase tracking-wide shrink-0">
+                              Pre-Booking (20% Off) · Dispatches in ~3 Days
+                            </span>
+                          )}
                         </div>
                         <div className="text-xs text-brand-ink-soft mt-0.5">
                           {l.sku.scale} · {formatINR(l.unitPriceINR)} each

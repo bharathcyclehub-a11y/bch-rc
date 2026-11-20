@@ -205,6 +205,22 @@ export function resolveVariantAvailability(
 
   // Explicit admin-enabled preorder takes precedence over comingSoon
   if (isPreorder) {
+    if (stockMap && typeof stockMap[key] === "number" && stockMap[key] <= 0) {
+      return {
+        skuId: sku.id,
+        variantSlug: normVariant,
+        variantName,
+        key,
+        status: "OUT_OF_STOCK",
+        stockKnown: true,
+        availableQty: 0,
+        maxOrderQty: 0,
+        purchasable: false,
+        lowStockThreshold: threshold,
+        badgeText: "PRE-BOOK SOLD OUT",
+        label: "PRE-BOOK SOLD OUT",
+      };
+    }
     const rawPreorderCap =
       stockMap && typeof stockMap[key] === "number" && stockMap[key] > 0
         ? stockMap[key]
@@ -217,7 +233,7 @@ export function resolveVariantAvailability(
       key,
       status: "PREORDER",
       stockKnown: true,
-      availableQty: maxOrderQty,
+      availableQty: rawPreorderCap,
       maxOrderQty,
       purchasable: true,
       lowStockThreshold: threshold,

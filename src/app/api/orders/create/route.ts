@@ -89,6 +89,7 @@ type OrderItemSnapshot = {
   unitPriceInr: number;
   qty: number;
   lineTotalInr: number;
+  preorder?: boolean;
 };
 
 class StockConflictError extends Error {
@@ -285,7 +286,8 @@ export async function POST(req: NextRequest) {
       variantImage = variant.image ?? null;
     }
 
-    const displayName = variantName ? `${sku.name} · ${variantName}` : sku.name;
+    const baseDisplayName = variantName ? `${sku.name} · ${variantName}` : sku.name;
+    const displayName = sku.preorder ? `${baseDisplayName} [PRE-BOOKING]` : baseDisplayName;
     const displayImage = variantImage ?? sku.heroImage ?? null;
     const lineTotal = sku.retailINR * item.qty;
     subtotal += lineTotal;
@@ -297,6 +299,7 @@ export async function POST(req: NextRequest) {
       unitPriceInr: sku.retailINR,
       qty: item.qty,
       lineTotalInr: lineTotal,
+      ...(sku.preorder ? { preorder: true } : {}),
     });
   }
 
