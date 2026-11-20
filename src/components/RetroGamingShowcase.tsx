@@ -462,84 +462,103 @@ export default function RetroGamingShowcase() {
               })}
             </div>
 
-            {/* 3 Blocky Trust Cards Under Gallery */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 shrink-0">
-              <div className="bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] p-2.5 sm:p-3 flex items-center gap-2.5">
-                <div className="w-8 h-8 bg-[#5B8731] text-white border-2 border-[#111111] flex items-center justify-center shrink-0">
-                  <ShieldCheck size={16} />
+            {/* 3 Blocky Trust Cards Under Gallery — Single Line on Mobile & Desktop */}
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5 shrink-0">
+              <div className="bg-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] sm:shadow-[3px_3px_0px_#111111] p-1.5 sm:p-3 flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2.5">
+                <div className="w-6 h-6 sm:w-8 sm:h-8 bg-[#5B8731] text-white border-2 border-[#111111] flex items-center justify-center shrink-0">
+                  <ShieldCheck size={14} className="sm:w-4 sm:h-4" />
                 </div>
                 <div className="min-w-0 font-mono">
-                  <div className="text-xs font-black text-[#111111] uppercase">100% QC Tested</div>
-                  <div className="text-[10px] font-bold text-[#555555]">Verified before ship</div>
+                  <div className="text-[10px] sm:text-xs font-black text-[#111111] uppercase whitespace-nowrap leading-tight">
+                    <span className="sm:hidden">100% QC</span>
+                    <span className="hidden sm:inline">100% QC Tested</span>
+                  </div>
+                  <div className="hidden sm:block text-[10px] font-bold text-[#555555]">
+                    Verified before ship
+                  </div>
                 </div>
               </div>
 
-              <div className="bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] p-2.5 sm:p-3 flex items-center gap-2.5">
-                <div className="w-8 h-8 bg-[#E11D2A] text-white border-2 border-[#111111] flex items-center justify-center shrink-0">
-                  <Truck size={16} />
+              <div className="bg-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] sm:shadow-[3px_3px_0px_#111111] p-1.5 sm:p-3 flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2.5">
+                <div className="w-6 h-6 sm:w-8 sm:h-8 bg-[#E11D2A] text-white border-2 border-[#111111] flex items-center justify-center shrink-0">
+                  <Truck size={14} className="sm:w-4 sm:h-4" />
                 </div>
                 <div className="min-w-0 font-mono">
-                  <div className="text-xs font-black text-[#111111] uppercase">24h Dispatch</div>
-                  <div className="text-[10px] font-bold text-[#555555]">Bangalore Hub</div>
+                  <div className="text-[10px] sm:text-xs font-black text-[#111111] uppercase whitespace-nowrap leading-tight">
+                    <span className="sm:hidden">24H Ship</span>
+                    <span className="hidden sm:inline">24h Dispatch</span>
+                  </div>
+                  <div className="hidden sm:block text-[10px] font-bold text-[#555555]">
+                    Bangalore Hub
+                  </div>
                 </div>
               </div>
 
-              <div className="bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] p-2.5 sm:p-3 flex items-center gap-2.5">
-                <div className="w-8 h-8 bg-[#F5C518] text-[#111111] border-2 border-[#111111] flex items-center justify-center shrink-0">
-                  <Banknote size={16} />
+              <div className="bg-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] sm:shadow-[3px_3px_0px_#111111] p-1.5 sm:p-3 flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2.5">
+                <div className="w-6 h-6 sm:w-8 sm:h-8 bg-[#F5C518] text-[#111111] border-2 border-[#111111] flex items-center justify-center shrink-0">
+                  <Banknote size={14} className="sm:w-4 sm:h-4" />
                 </div>
                 <div className="min-w-0 font-mono">
-                  <div className="text-xs font-black text-[#111111] uppercase">Free COD</div>
-                  <div className="text-[10px] font-bold text-[#555555]">Pay at doorstep</div>
+                  <div className="text-[10px] sm:text-xs font-black text-[#111111] uppercase whitespace-nowrap leading-tight">
+                    Free COD
+                  </div>
+                  <div className="hidden sm:block text-[10px] font-bold text-[#555555]">
+                    Pay at doorstep
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Right Column (6 Cols): Square Blocky Minecraft / Stitch Buy Box */}
-          <div className="lg:col-span-6 flex flex-col justify-between gap-5">
-            {/* 1. Rating Block + COD Block + Title + Green Stock Bar */}
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-2">
+          <div className="lg:col-span-6 flex flex-col justify-between gap-4 sm:gap-5">
+            {/* 1. Rating Block + Edition Pill (Single Line on Mobile & Desktop) + Title */}
+            <div className="space-y-2.5 sm:space-y-3">
+              <div className="flex items-center gap-1.5 sm:gap-2 whitespace-nowrap overflow-x-auto no-scrollbar">
                 <span
-                  className={`inline-flex items-center gap-1.5 border-2 border-[#111111] shadow-[2px_2px_0px_#111111] px-2.5 py-1 font-mono text-xs font-black uppercase ${edition.badgeColor}`}
+                  className={`inline-flex items-center gap-1 sm:gap-1.5 border-2 border-[#111111] shadow-[2px_2px_0px_#111111] px-2 sm:px-2.5 py-0.5 sm:py-1 font-mono text-[10px] sm:text-xs font-black uppercase shrink-0 ${edition.badgeColor}`}
                 >
-                  <PixelGamepadIcon className="w-3.5 h-3.5" />
+                  <PixelGamepadIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                   {edition.badge}
                 </span>
-                <span className="inline-flex items-center gap-1.5 bg-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] px-2.5 py-1 font-mono text-xs font-bold text-[#111111]">
+                <span className="inline-flex items-center gap-1 sm:gap-1.5 bg-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] px-2 sm:px-2.5 py-0.5 sm:py-1 font-mono text-[10px] sm:text-xs font-bold text-[#111111] shrink-0">
                   <span className="text-amber-500">★★★★★</span>
                   <strong>4.9</strong>
                   <span className="text-[#666666]">(128+ buyers)</span>
                 </span>
               </div>
 
-              <h1 className="font-mono text-2xl sm:text-3xl font-black uppercase tracking-tight text-[#111111] leading-snug">
+              <h1 className="font-mono text-lg sm:text-3xl font-black uppercase tracking-tight text-[#111111] leading-tight sm:leading-snug">
                 {edition.title}
               </h1>
             </div>
 
-            {/* 2. Square Blocky Price Card */}
-            <div className="bg-white border-3 border-[#111111] p-4 sm:p-5 space-y-3 shadow-[5px_5px_0px_#111111]">
-              <div className="flex flex-wrap items-baseline gap-3">
-                <span className="font-mono text-3xl sm:text-4xl font-black text-[#E11D2A] tabular-nums">
-                  {formatINR(edition.priceINR)}
-                </span>
-                <span className="font-mono text-base sm:text-lg font-bold text-[#777777] line-through tabular-nums">
-                  MRP {formatINR(edition.mrpINR)}
-                </span>
-                <span className="bg-[#5B8731] text-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] font-mono text-[11px] font-black uppercase px-2.5 py-0.5 tabular-nums">
+            {/* 2. Square Blocky Price Card (Compact 2-Line Layout on Mobile) */}
+            <div className="bg-white border-3 border-[#111111] p-3 sm:p-5 space-y-2 sm:space-y-3 shadow-[4px_4px_0px_#111111] sm:shadow-[5px_5px_0px_#111111]">
+              <div className="flex items-center justify-between sm:justify-start gap-2 sm:gap-3 whitespace-nowrap">
+                <div className="flex items-baseline gap-2 sm:gap-3">
+                  <span className="font-mono text-xl sm:text-4xl font-black text-[#E11D2A] tabular-nums">
+                    {formatINR(edition.priceINR)}
+                  </span>
+                  <span className="font-mono text-xs sm:text-lg font-bold text-[#777777] line-through tabular-nums">
+                    MRP {formatINR(edition.mrpINR)}
+                  </span>
+                </div>
+                <span className="bg-[#5B8731] text-white border-2 border-[#111111] shadow-[2px_2px_0px_#111111] font-mono text-[10px] sm:text-[11px] font-black uppercase px-1.5 sm:px-2.5 py-0.5 tabular-nums shrink-0">
                   SAVE {formatINR(savingsINR)} ({offPct}% OFF)
                 </span>
               </div>
 
-              <div className="pt-2.5 border-t-2 border-dashed border-[#CCCCCC] grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-xs">
-                <div className="flex items-center gap-1.5 font-black text-[#5B8731]">
-                  <Zap size={14} className="fill-[#5B8731] shrink-0" />
-                  <span>FREE EXPRESS COD ACROSS INDIA</span>
+              <div className="pt-2 sm:pt-2.5 border-t-2 border-dashed border-[#CCCCCC] flex items-center justify-between gap-2 font-mono text-[10px] sm:text-xs whitespace-nowrap">
+                <div className="flex items-center gap-1 sm:gap-1.5 font-black text-[#5B8731]">
+                  <Zap size={13} className="fill-[#5B8731] shrink-0 sm:w-3.5 sm:h-3.5" />
+                  <span className="sm:hidden">FREE EXPRESS COD</span>
+                  <span className="hidden sm:inline">FREE EXPRESS COD ACROSS INDIA</span>
                 </div>
-                <div className="text-[#555555] font-bold sm:text-right">
-                  OR <strong className="text-[#111111]">{formatINR(Math.round(edition.priceINR / 3))}/MO</strong> 3-MONTH EMI
+                <div className="text-[#555555] font-bold text-right">
+                  OR <strong className="text-[#111111]">{formatINR(Math.round(edition.priceINR / 3))}/MO</strong>{" "}
+                  <span className="sm:hidden">EMI</span>
+                  <span className="hidden sm:inline">3-MONTH EMI</span>
                 </div>
               </div>
             </div>
