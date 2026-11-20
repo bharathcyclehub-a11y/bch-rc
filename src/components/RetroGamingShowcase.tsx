@@ -89,12 +89,12 @@ const EDITIONS: OfficialEdition[] = [
     controllersShort: "Handheld Dual-Grip + Speakers",
     gallery: [
       {
-        src: "/products/retro-gaming/live/gamepad-1000/2-IMG_1832.jpg",
-        label: "Live Warehouse Photo · S10 Gamepad Powered On with Retail Box",
-      },
-      {
         src: "/products/retro-gaming/live/gamepad-1000/3-IMG_1833.jpg",
         label: "Live Warehouse Photo · 2.4\" Color LCD Screen & Arcade Controls",
+      },
+      {
+        src: "/products/retro-gaming/live/gamepad-1000/2-IMG_1832.jpg",
+        label: "Live Warehouse Photo · S10 Gamepad Powered On with Retail Box",
       },
       {
         src: "/products/retro-gaming/live/gamepad-1000/1-IMG_1831.jpg",
@@ -142,24 +142,24 @@ const EDITIONS: OfficialEdition[] = [
     controllersShort: "2× 2.4GHz Zero-Lag Wireless Gamepads",
     gallery: [
       {
-        src: "/products/retro-gaming/live/lite-2000/1-IMG_1838.jpg",
-        label: "Live Warehouse Photo · 4K Game Stick Lite Retail Box",
-      },
-      {
         src: "/products/retro-gaming/live/lite-2000/3-IMG_1841.jpg",
         label: "Live Warehouse Photo · 2× 2.4GHz Wireless Dual-Shock Controllers",
       },
       {
-        src: "/products/retro-gaming/live/lite-2000/2-IMG_1839.jpg",
-        label: "Live Warehouse Photo · Unboxed Tray & Complete Controller Kit",
+        src: "/products/retro-gaming/live/lite-2000/4-IMG_1842.jpg",
+        label: "Live Warehouse Photo · Dual Analog Thumbsticks & Colored Action Buttons",
       },
       {
         src: "/products/retro-gaming/live/lite-2000/8-IMG_1846.jpg",
         label: "Live Warehouse Photo · 4K Ultra HD Game Stick Lite HDMI Dongle",
       },
       {
-        src: "/products/retro-gaming/live/lite-2000/4-IMG_1842.jpg",
-        label: "Live Warehouse Photo · Dual Analog Thumbsticks & Colored Action Buttons",
+        src: "/products/retro-gaming/live/lite-2000/2-IMG_1839.jpg",
+        label: "Live Warehouse Photo · Unboxed Tray & Complete Controller Kit",
+      },
+      {
+        src: "/products/retro-gaming/live/lite-2000/1-IMG_1838.jpg",
+        label: "Live Warehouse Photo · 4K Game Stick Lite Retail Box",
       },
       {
         src: "/products/retro-gaming/live/lite-2000/9-IMG_1848.jpg",
@@ -204,24 +204,24 @@ const EDITIONS: OfficialEdition[] = [
     controllersShort: "2× 2.4GHz Zero-Lag PS5-Style Gamepads",
     gallery: [
       {
-        src: "/products/retro-gaming/live/ultra-2500/1-IMG_1852.jpg",
-        label: "Live Warehouse Photo · 2.4G Wireless 3D 4K Retail Box",
-      },
-      {
         src: "/products/retro-gaming/live/ultra-2500/3-IMG_1854.jpg",
         label: "Live Warehouse Photo · 2× Arctic White PS5-Style 2.4G Wireless Controllers",
       },
       {
-        src: "/products/retro-gaming/live/ultra-2500/2-IMG_1853.jpg",
-        label: "Live Warehouse Photo · Open Box Protective Tray & Dual Controllers",
+        src: "/products/retro-gaming/live/ultra-2500/4-IMG_1855.jpg",
+        label: "Live Warehouse Photo · Ergonomic Dual-Tone Controller Close-Up",
       },
       {
         src: "/products/retro-gaming/live/ultra-2500/8-IMG_1860.jpg",
         label: "Live Warehouse Photo · White 4K Ultra HD Game Stick Pro HDMI Console",
       },
       {
-        src: "/products/retro-gaming/live/ultra-2500/4-IMG_1855.jpg",
-        label: "Live Warehouse Photo · Ergonomic Dual-Tone Controller Close-Up",
+        src: "/products/retro-gaming/live/ultra-2500/2-IMG_1853.jpg",
+        label: "Live Warehouse Photo · Open Box Protective Tray & Dual Controllers",
+      },
+      {
+        src: "/products/retro-gaming/live/ultra-2500/1-IMG_1852.jpg",
+        label: "Live Warehouse Photo · 2.4G Wireless 3D 4K Retail Box",
       },
       {
         src: "/products/retro-gaming/live/ultra-2500/7-IMG_1859.jpg",
