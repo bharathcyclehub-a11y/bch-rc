@@ -37,17 +37,10 @@ const SHOP_CATEGORIES = [
     badge: "4WD",
     href: "/collections/hobby-grade",
   },
-  {
-    label: "4K Retro Gaming",
-    sub: "10,000+ & 30,000+ TV Game Sticks",
-    badge: "NEW",
-    href: "/retro-gaming",
-  },
 ];
 
 // Top nav links
 const NAV_LINKS = [
-  { label: "Retro Gaming", href: "/retro-gaming" },
   { label: "Bundles", href: "/#bundles" },
   { label: "Track Order", href: "/track" },
   { label: "Support", href: "/support" },
