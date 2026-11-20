@@ -394,29 +394,6 @@ export default function RetroGamingShowcase() {
               </div>
             </div>
 
-            {/* Minimal Centered Pagination Bar (<  1 / 8  >) inspired by RetroGoods */}
-            <div className="flex items-center justify-center gap-5 py-0.5 text-xs text-[#5C5C5C]">
-              <button
-                type="button"
-                onClick={() => goToGallerySlide(activeThumb - 1)}
-                aria-label="Previous image"
-                className="p-1.5 rounded-full hover:bg-[#F7F5F0] text-[#151515] transition-colors cursor-pointer"
-              >
-                <ChevronLeft size={16} />
-              </button>
-              <span className="font-medium tabular-nums tracking-widest">
-                {activeThumb + 1} / {edition.gallery.length}
-              </span>
-              <button
-                type="button"
-                onClick={() => goToGallerySlide(activeThumb + 1)}
-                aria-label="Next image"
-                className="p-1.5 rounded-full hover:bg-[#F7F5F0] text-[#151515] transition-colors cursor-pointer"
-              >
-                <ChevronRight size={16} />
-              </button>
-            </div>
-
             {/* Clean Rounded Thumbnail Strip */}
             <div
               ref={thumbStripRef}
