@@ -635,46 +635,7 @@ export default function RetroGamingShowcase() {
               </div>
             </div>
 
-            {/* 4. 3 Square Blocky Spec Summary Tiles */}
-            <div className="grid grid-cols-3 gap-2.5 font-mono">
-              <div className="bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] p-2.5 sm:p-3 space-y-1">
-                <div className="flex items-center gap-1.5 text-[#5B8731]">
-                  <Gamepad2 size={14} className="shrink-0" />
-                  <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider">
-                    Controllers
-                  </span>
-                </div>
-                <div className="text-[11px] sm:text-xs font-black text-[#111111] leading-snug">
-                  {edition.controllersShort}
-                </div>
-              </div>
-
-              <div className="bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] p-2.5 sm:p-3 space-y-1">
-                <div className="flex items-center gap-1.5 text-[#E11D2A]">
-                  <Tv size={14} className="shrink-0" />
-                  <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider">
-                    TV Output
-                  </span>
-                </div>
-                <div className="text-[11px] sm:text-xs font-black text-[#111111] leading-snug">
-                  {edition.outputShort}
-                </div>
-              </div>
-
-              <div className="bg-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] p-2.5 sm:p-3 space-y-1">
-                <div className="flex items-center gap-1.5 text-[#111111]">
-                  <HardDrive size={14} className="shrink-0" />
-                  <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider">
-                    Game Card
-                  </span>
-                </div>
-                <div className="text-[11px] sm:text-xs font-black text-[#111111] leading-snug">
-                  {edition.sdShort}
-                </div>
-              </div>
-            </div>
-
-            {/* 5. Blocky Minecraft Conversion Action Block: Stepper + Yellow Add to Cart, then Full-Width Grass-Green / Black COD Button */}
+            {/* 4. Blocky Minecraft Conversion Action Block: Stepper + Yellow Add to Cart, then Full-Width Grass-Green / Black COD Button */}
             <div className="space-y-3 pt-1 font-mono">
               <div className="flex items-center gap-3">
                 {/* Inline Square Quantity Stepper */}
