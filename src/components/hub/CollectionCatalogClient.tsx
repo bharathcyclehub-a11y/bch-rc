@@ -210,7 +210,7 @@ export default function CollectionCatalogClient({
   }
 
   const filteredSkus = useMemo(() => {
-    const baseOrdered = sortSkusByAvailability(skus, stockMap, overridesMap);
+    const baseOrdered = sortSkusByAvailability(skus, stockMap, overridesMap ?? undefined);
 
     const list = baseOrdered.filter((s) => {
       const ov = overridesMap?.[s.id];
@@ -832,7 +832,7 @@ export default function CollectionCatalogClient({
                 key={sku.id}
                 sku={sku}
                 stockMap={stockMap}
-                overridesMap={overridesMap}
+                overridesMap={overridesMap ?? undefined}
                 salesMap={salesMap}
                 reviewsMap={reviewsMap}
               />
