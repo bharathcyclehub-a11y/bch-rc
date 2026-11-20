@@ -558,12 +558,6 @@ export default function RetroGamingShowcase() {
                 <span className="text-xs sm:text-sm font-black uppercase text-[#111111]">
                   ■ SELECT EDITION &amp; GAME LIBRARY
                 </span>
-                <a
-                  href="#compare-editions"
-                  className="text-xs font-black text-[#E11D2A] hover:underline uppercase"
-                >
-                  [ COMPARE SPECS ↓ ]
-                </a>
               </div>
 
               <div className="grid grid-cols-3 gap-2.5 sm:gap-3 pt-2">
@@ -825,93 +819,7 @@ export default function RetroGamingShowcase() {
         </div>
       </section>
 
-      {/* ── 3. ALL 3 EDITIONS AT A GLANCE (BLOCKY SQUARE MINECRAFT CARDS) ── */}
-      <section id="compare-editions" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex items-center gap-4 mb-6">
-          <div className="h-0.5 bg-[#111111] flex-1" />
-          <h2 className="font-mono text-base sm:text-xl font-black uppercase tracking-wider text-[#111111] text-center bg-[#F5C518] border-2 border-[#111111] shadow-[3px_3px_0px_#111111] px-4 py-1.5">
-            ■ COMPARE ALL 3 IN-STOCK EDITIONS (LIVE PHOTOS)
-          </h2>
-          <div className="h-0.5 bg-[#111111] flex-1" />
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {EDITIONS.map((ed, idx) => {
-            const isSelected = editionIdx === idx;
-            return (
-              <div
-                key={ed.id}
-                onClick={() => selectEdition(idx)}
-                className={`bg-white p-5 transition-all cursor-pointer flex flex-col justify-between gap-4 overflow-hidden rounded-none ${
-                  isSelected
-                    ? "border-3 border-[#111111] shadow-[6px_6px_0px_#5B8731]"
-                    : "border-2 border-[#111111] shadow-[4px_4px_0px_#111111] hover:shadow-[6px_6px_0px_#111111]"
-                }`}
-              >
-                {/* Card Header: Badge + Stock */}
-                <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
-                  <span
-                    className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 border-2 border-[#111111] shadow-[2px_2px_0px_#111111] shrink-0 ${ed.badgeColor}`}
-                  >
-                    {ed.badge}
-                  </span>
-                  <span className="text-xs font-black text-[#5B8731]">
-                    [{ed.stockCount} IN STOCK · FREE COD]
-                  </span>
-                </div>
-
-                {/* Live Warehouse Photo */}
-                <div
-                  className="relative w-full bg-[#F8F8F8] border-2 border-[#111111]"
-                  style={{ aspectRatio: "4 / 3", overflow: "clip" }}
-                >
-                  <Image
-                    src={ed.gallery[0].src}
-                    alt={ed.title}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 380px"
-                    className="object-cover"
-                  />
-                </div>
-
-                {/* Full-Width Title & Subtitle */}
-                <div className="space-y-1 font-mono">
-                  <h3 className="text-base sm:text-lg font-black uppercase text-[#111111] leading-snug">
-                    {ed.pillLabel}
-                  </h3>
-                  <p className="text-xs font-bold text-[#555555] leading-relaxed">
-                    {ed.controllerPill}
-                  </p>
-                </div>
-
-                {/* Clean Card Footer: Price on Left, Blocky Buy Button on Right */}
-                <div className="flex items-center justify-between gap-3 pt-3 border-t-2 border-dashed border-[#CCCCCC] font-mono">
-                  <div>
-                    <div className="text-xl font-black text-[#E11D2A] tabular-nums leading-none">
-                      {formatINR(ed.priceINR)}
-                    </div>
-                    <div className="text-xs font-bold text-[#888888] line-through tabular-nums mt-0.5">
-                      MRP {formatINR(ed.mrpINR)}
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleBuyNow(ed, 1);
-                    }}
-                    className="px-4 py-2.5 bg-[#5B8731] hover:bg-[#4A6F28] text-white border-2 border-[#111111] shadow-[3px_3px_0px_#111111] text-xs font-black uppercase cursor-pointer shrink-0 whitespace-nowrap rounded-none"
-                  >
-                    [ BUY {formatINR(ed.priceINR)} → ]
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* ── 4. "INCLUDED IN THE BOX" SQUARE BLOCK GRID ── */}
+      {/* ── 3. "INCLUDED IN THE BOX" SQUARE BLOCK GRID ── */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
         <div className="bg-white p-6 sm:p-10 border-3 border-[#111111] shadow-[6px_6px_0px_#111111]">
           <h2 className="font-mono text-xl sm:text-2xl font-black uppercase text-center text-[#111111] mb-8">
