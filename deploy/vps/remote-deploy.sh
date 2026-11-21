@@ -106,6 +106,7 @@ END="# <<< bch-rc managed crons <<<"
 current_tab="$(crontab -l 2>/dev/null | sed "/^$BEGIN\$/,/^$END\$/d" || true)"
 if [ "${INSTALL_CRONS:-true}" = "true" ]; then
   CRON="$APP_DIR/current/cron.sh"
+  sed -i 's/\r$//' "$CRON" 2>/dev/null || true
   chmod +x "$CRON"
   printf '%s\n' "$current_tab" "$BEGIN" \
     "*/5 * * * * APP_DIR=$APP_DIR APP_PORT=$APP_PORT $CRON /api/cron/reconcile" \

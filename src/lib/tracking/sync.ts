@@ -91,8 +91,8 @@ export async function bootstrapTrackingRows(now: Date): Promise<number> {
         FROM shipment_tracking t JOIN orders o ON o.id = t.order_id
        WHERE t.kind = 'FORWARD'
          AND COALESCE(o.awb_code, '') <> ''
-         AND t.awb_code IS DISTINCT FROM o.awb_code
-         AND NOT EXISTS (SELECT 1 FROM shipment_tracking x WHERE x.awb_code = o.awb_code)
+         AND (t.awb_code IS DISTINCT FROM o.awb_code OR t.courier_provider IS DISTINCT FROM o.courier_provider)
+         AND NOT EXISTS (SELECT 1 FROM shipment_tracking x WHERE x.awb_code = o.awb_code AND x.id <> t.id)
     `)) as unknown as Array<{ id: string; awb: string; provider: string }>;
     for (const m of moved) {
       await repointTracking(m.id, m.awb, "order AWB changed", now, asCourierProvider(m.provider));
