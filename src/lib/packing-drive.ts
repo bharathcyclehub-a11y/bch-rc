@@ -171,6 +171,7 @@ export async function initResumableVideoUpload(params: {
   mimeType: string;
   sizeBytes?: number;
   origin?: string | null;
+  packedBy?: string | null;
 }): Promise<{
   uploadUrl: string;
   folderId: string;
@@ -189,7 +190,11 @@ export async function initResumableVideoUpload(params: {
     .replace(/\.[a-zA-Z0-9]{2,5}$/, "")
     .replace(/[^a-zA-Z0-9_-]/g, "_")
     .slice(0, 40);
-  const driveFileName = `${params.orderId}_${stamp}_${cleanBase || "packing"}${ext}`;
+  const safePacker = (params.packedBy || "")
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]/g, "_")
+    .slice(0, 30);
+  const driveFileName = `${params.orderId}_${safePacker ? `${safePacker}_` : ""}${stamp}_${cleanBase || "packing"}${ext}`;
 
   const headers: Record<string, string> = {
     Authorization: `Bearer ${token}`,

@@ -82,7 +82,15 @@ export async function POST(
       const fileName = String(body.fileName || "packing-video.mp4").slice(0, 140);
       const mimeType = String(body.mimeType || "video/mp4").slice(0, 80);
       const sizeBytes = Number(body.sizeBytes || 0);
+      const packedBy = String(body.packedBy || "").trim().slice(0, 60);
       const origin = req.headers.get("origin");
+
+      if (!packedBy) {
+        return NextResponse.json(
+          { error: "Please select who packed this order before uploading." },
+          { status: 400 },
+        );
+      }
 
       const session = await initResumableVideoUpload({
         orderId,
@@ -90,6 +98,7 @@ export async function POST(
         mimeType,
         sizeBytes,
         origin,
+        packedBy,
       });
 
       return NextResponse.json({
@@ -101,6 +110,7 @@ export async function POST(
     if (action === "complete") {
       const driveFileId = String(body.driveFileId || "").trim();
       const driveFolderId = String(body.driveFolderId || "").trim();
+      const packedBy = String(body.packedBy || "").trim().slice(0, 60);
       if (!driveFileId || !driveFolderId) {
         return NextResponse.json(
           { error: "Missing driveFileId or driveFolderId." },
@@ -109,6 +119,7 @@ export async function POST(
       }
 
       const verified = await finalizeDriveVideoUpload(driveFileId);
+      const uploaderName = packedBy || auth.actor;
 
       const [inserted] = await db
         .insert(orderPackingVideos)
@@ -120,7 +131,7 @@ export async function POST(
           mimeType: verified.mimeType,
           sizeBytes: verified.sizeBytes,
           webViewLink: verified.webViewLink,
-          uploadedBy: auth.actor,
+          uploadedBy: uploaderName,
         })
         .returning();
 
@@ -130,7 +141,9 @@ export async function POST(
         type: "ORDER_PACKING_VIDEO_UPLOADED",
         source: "admin",
         payload: {
-          uploadedBy: auth.actor,
+          packedBy: uploaderName,
+          uploadedBy: uploaderName,
+          adminActor: auth.actor,
           driveFileId: verified.driveFileId,
           fileName: verified.fileName,
           sizeBytes: verified.sizeBytes,
@@ -167,6 +180,7 @@ export async function PUT(
     const url = new URL(req.url);
     const uploadUrl = url.searchParams.get("uploadUrl") || "";
     const folderId = url.searchParams.get("folderId") || "";
+    const packedBy = (url.searchParams.get("packedBy") || "").trim().slice(0, 60);
     const mimeType = req.headers.get("content-type") || "video/mp4";
 
     if (!uploadUrl.startsWith("https://www.googleapis.com/upload/drive/")) {
@@ -192,6 +206,7 @@ export async function PUT(
 
     const driveData = await driveRes.json();
     const verified = await finalizeDriveVideoUpload(driveData.id);
+    const uploaderName = packedBy || auth.actor;
 
     const [inserted] = await db
       .insert(orderPackingVideos)
@@ -203,7 +218,7 @@ export async function PUT(
         mimeType: verified.mimeType,
         sizeBytes: verified.sizeBytes,
         webViewLink: verified.webViewLink,
-        uploadedBy: auth.actor,
+        uploadedBy: uploaderName,
       })
       .returning();
 
@@ -213,7 +228,9 @@ export async function PUT(
       type: "ORDER_PACKING_VIDEO_UPLOADED",
       source: "admin",
       payload: {
-        uploadedBy: auth.actor,
+        packedBy: uploaderName,
+        uploadedBy: uploaderName,
+        adminActor: auth.actor,
         driveFileId: verified.driveFileId,
         fileName: verified.fileName,
         sizeBytes: verified.sizeBytes,

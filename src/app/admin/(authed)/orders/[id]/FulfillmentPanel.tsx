@@ -18,6 +18,7 @@ import {
   Trash2,
   Truck,
   Upload,
+  UserCheck,
   Video,
 } from "lucide-react";
 import {
@@ -27,6 +28,17 @@ import {
   type ActionResult,
   type FulfillmentTarget,
 } from "./actions";
+
+const PACKER_NAMES = ["Alok", "Sandeep", "Dhanlaxmi", "Varsha", "Other"] as const;
+
+function formatPackerDisplay(uploadedBy: string | null | undefined): string | null {
+  if (!uploadedBy) return null;
+  const trimmed = uploadedBy.trim();
+  if (!trimmed || trimmed === "admin@gmail.com" || trimmed === "pack-desk" || trimmed.includes("@")) {
+    return null;
+  }
+  return trimmed;
+}
 
 export type PackingVideoItem = {
   id: string;
@@ -132,8 +144,37 @@ export default function FulfillmentPanel({
   const [videoMsg, setVideoMsg] = useState<Msg>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
+  const initialPackerFromOrder = (() => {
+    for (const v of initialVideos) {
+      const display = formatPackerDisplay(v.uploadedBy);
+      if (display) return display;
+    }
+    return "";
+  })();
+  const isInitialPreset = PACKER_NAMES.slice(0, 4).includes(
+    initialPackerFromOrder as (typeof PACKER_NAMES)[number],
+  );
+  const [selectedPacker, setSelectedPacker] = useState<string>(
+    initialPackerFromOrder
+      ? isInitialPreset
+        ? initialPackerFromOrder
+        : "Other"
+      : "",
+  );
+  const [customPackerName, setCustomPackerName] = useState<string>(
+    initialPackerFromOrder && !isInitialPreset ? initialPackerFromOrder : "",
+  );
+  const [packerError, setPackerError] = useState<boolean>(false);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
+  const packerSelectRef = useRef<HTMLSelectElement>(null);
+  const customPackerInputRef = useRef<HTMLInputElement>(null);
+
+  const resolvedPackerName =
+    selectedPacker === "Other"
+      ? customPackerName.trim()
+      : selectedPacker.trim();
 
   const [statusPending, startStatus] = useTransition();
   const [statusMsg, setStatusMsg] = useState<Msg>(null);
@@ -166,7 +207,40 @@ export default function FulfillmentPanel({
     );
   }
 
-  async function uploadSingleFile(file: File, index: number, total: number) {
+  function triggerVideoPicker(mode: "camera" | "file") {
+    setVideoMsg(null);
+    if (!selectedPacker) {
+      setPackerError(true);
+      setVideoMsg({
+        kind: "err",
+        text: "Please select who packed this order (Alok, Sandeep, Dhanlaxmi, Varsha, or Other) before uploading.",
+      });
+      packerSelectRef.current?.focus();
+      return;
+    }
+    if (selectedPacker === "Other" && !customPackerName.trim()) {
+      setPackerError(true);
+      setVideoMsg({
+        kind: "err",
+        text: "Please enter the packer name for 'Other' before uploading.",
+      });
+      customPackerInputRef.current?.focus();
+      return;
+    }
+    setPackerError(false);
+    if (mode === "camera") {
+      cameraInputRef.current?.click();
+    } else {
+      fileInputRef.current?.click();
+    }
+  }
+
+  async function uploadSingleFile(
+    file: File,
+    index: number,
+    total: number,
+    packedBy: string,
+  ) {
     setUploadProgress(0);
     setUploadStatusText(
       `Preparing video ${index + 1} of ${total} (${file.name})…`,
@@ -183,6 +257,7 @@ export default function FulfillmentPanel({
           fileName: file.name,
           mimeType: file.type || "video/mp4",
           sizeBytes: file.size,
+          packedBy,
         }),
       },
     );
@@ -249,6 +324,7 @@ export default function FulfillmentPanel({
             action: "complete",
             driveFileId: directResult.driveFileId,
             driveFolderId: targetFolderId,
+            packedBy,
           }),
         },
       );
@@ -265,7 +341,7 @@ export default function FulfillmentPanel({
     setUploadStatusText(
       `Uploading video ${index + 1} of ${total} via server…`,
     );
-    const proxyUrl = `/api/admin/orders/${encodeURIComponent(orderId)}/packing-videos?uploadUrl=${encodeURIComponent(uploadUrl)}&folderId=${encodeURIComponent(targetFolderId)}`;
+    const proxyUrl = `/api/admin/orders/${encodeURIComponent(orderId)}/packing-videos?uploadUrl=${encodeURIComponent(uploadUrl)}&folderId=${encodeURIComponent(targetFolderId)}&packedBy=${encodeURIComponent(packedBy)}`;
     const proxyRes = await fetch(proxyUrl, {
       method: "PUT",
       headers: { "Content-Type": file.type || "video/mp4" },
@@ -283,19 +359,36 @@ export default function FulfillmentPanel({
     if (!fileList || fileList.length === 0) return;
     const files = Array.from(fileList);
 
+    if (!resolvedPackerName) {
+      setPackerError(true);
+      setVideoMsg({
+        kind: "err",
+        text: "Please select who packed this order before uploading.",
+      });
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      if (cameraInputRef.current) cameraInputRef.current.value = "";
+      return;
+    }
+
     setUploading(true);
     setVideoMsg(null);
+    setPackerError(false);
 
     try {
       const uploaded: PackingVideoItem[] = [];
       for (let i = 0; i < files.length; i++) {
-        const saved = await uploadSingleFile(files[i], i, files.length);
+        const saved = await uploadSingleFile(
+          files[i],
+          i,
+          files.length,
+          resolvedPackerName,
+        );
         uploaded.push(saved);
         setVideos((prev) => [...prev, saved]);
       }
       setVideoMsg({
         kind: "ok",
-        text: `Uploaded ${uploaded.length} video${uploaded.length > 1 ? "s" : ""} to Google Drive.`,
+        text: `Uploaded ${uploaded.length} video${uploaded.length > 1 ? "s" : ""} to Google Drive (Packed by ${resolvedPackerName}).`,
       });
       router.refresh();
     } catch (err) {
@@ -414,6 +507,67 @@ export default function FulfillmentPanel({
           upload multiple videos now or later.
         </p>
 
+        {/* Packer Name Dropdown */}
+        <div className="space-y-1.5">
+          <label
+            htmlFor="packer-name-select"
+            className="flex items-center justify-between text-[11px] font-mono uppercase tracking-widest font-semibold text-brand-ink"
+          >
+            <span className="inline-flex items-center gap-1">
+              <UserCheck size={12} className="text-brand-red" />
+              Packed by (Staff Name) *
+            </span>
+            {resolvedPackerName && (
+              <span className="text-[10px] font-sans font-semibold text-emerald-700 normal-case tracking-normal">
+                ✓ {resolvedPackerName}
+              </span>
+            )}
+          </label>
+          <select
+            id="packer-name-select"
+            ref={packerSelectRef}
+            value={selectedPacker}
+            disabled={uploading}
+            onChange={(e) => {
+              setSelectedPacker(e.target.value);
+              setPackerError(false);
+              setVideoMsg(null);
+            }}
+            className={`w-full rounded-xl border bg-white px-3 py-2 text-xs sm:text-sm font-medium text-brand-ink focus:outline-none transition-colors cursor-pointer ${
+              packerError && !selectedPacker
+                ? "border-brand-red ring-2 ring-brand-red/20"
+                : "border-brand-line focus:border-brand-ink"
+            }`}
+          >
+            <option value="">-- Select who packed this order --</option>
+            {PACKER_NAMES.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+
+          {selectedPacker === "Other" && (
+            <input
+              ref={customPackerInputRef}
+              type="text"
+              value={customPackerName}
+              disabled={uploading}
+              onChange={(e) => {
+                setCustomPackerName(e.target.value.slice(0, 50));
+                setPackerError(false);
+                setVideoMsg(null);
+              }}
+              placeholder="Enter packer name…"
+              className={`w-full rounded-xl border bg-white px-3 py-2 text-xs sm:text-sm text-brand-ink placeholder:text-brand-ink-soft focus:outline-none transition-colors ${
+                packerError && !customPackerName.trim()
+                  ? "border-brand-red ring-2 ring-brand-red/20"
+                  : "border-brand-line focus:border-brand-ink"
+              }`}
+            />
+          )}
+        </div>
+
         {/* Hidden file inputs: camera capture + multi-file upload */}
         <input
           ref={cameraInputRef}
@@ -437,7 +591,7 @@ export default function FulfillmentPanel({
           <button
             type="button"
             disabled={uploading}
-            onClick={() => cameraInputRef.current?.click()}
+            onClick={() => triggerVideoPicker("camera")}
             className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-red hover:bg-brand-red-hover text-white text-xs font-semibold px-3 py-2.5 transition-colors disabled:opacity-50 cursor-pointer"
           >
             <Camera size={14} />
@@ -446,7 +600,7 @@ export default function FulfillmentPanel({
           <button
             type="button"
             disabled={uploading}
-            onClick={() => fileInputRef.current?.click()}
+            onClick={() => triggerVideoPicker("file")}
             className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white border border-brand-line hover:border-brand-ink text-brand-ink text-xs font-semibold px-3 py-2.5 transition-colors disabled:opacity-50 cursor-pointer"
           >
             <Upload size={14} />
@@ -520,8 +674,16 @@ export default function FulfillmentPanel({
                             {v.fileName}
                           </a>
                         </div>
-                        <div className="text-[11px] text-brand-ink-soft mt-0.5">
-                          {formatBytes(v.sizeBytes)} · {formatShortTime(v.createdAt)}
+                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-brand-ink-soft mt-1">
+                          <span>
+                            {formatBytes(v.sizeBytes)} · {formatShortTime(v.createdAt)}
+                          </span>
+                          {formatPackerDisplay(v.uploadedBy) && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-brand-ink/10 text-brand-ink px-2 py-0.5 text-[10px] font-bold">
+                              <UserCheck size={10} />
+                              Packed by {formatPackerDisplay(v.uploadedBy)}
+                            </span>
+                          )}
                         </div>
                       </div>
 
