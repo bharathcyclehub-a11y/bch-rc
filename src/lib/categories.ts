@@ -237,7 +237,7 @@ export const PRIMARY_CATEGORIES: StoreCategory[] = [
     image: "/landing/cat-drift.webp",
     imageAlt: "1:16 4WD RC Drift Cars and Racing Cars in India with LED Exhaust Smoke",
     heroImages: [
-      "/store16-images/drift-inferno/1-hero.webp",
+      "/products/rcai/drift-inferno/default.webp",
       "/products/rcai/bmw-m4-dtm/default.webp",
       "/products/rcai/toyota-ae86-20/default.webp",
     ],

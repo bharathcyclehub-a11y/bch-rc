@@ -31,7 +31,7 @@ type BundleOption = {
 const CAR_BMW = { src: "/products/PRC-bmw.webp", alt: "Pocket BMW" };
 const CAR_PORSCHE = { src: "/products/PRC-porsche.webp", alt: "Pocket Porsche" };
 const CAR_MONSTER = { src: "/products/PRC-monster.webp", alt: "Pocket Monster Truck" };
-const CAR_16 = { src: "/store16-images/drift-inferno/1-hero.webp", alt: "Drift Inferno 1:16" };
+const CAR_16 = { src: "/products/rcai/drift-inferno/default.webp", alt: "Drift Inferno 1:16" };
 
 const OPTIONS: BundleOption[] = [
   {

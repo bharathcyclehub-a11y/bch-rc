@@ -133,7 +133,7 @@ export const BUYING_GUIDES: BuyingGuide[] = [
     kicker: "Drift Buyer's Guide",
     readMinutes: 5,
     updatedDate: "2026-10-16",
-    heroImage: "/store16-images/drift-inferno/1-hero.webp",
+    heroImage: "/products/rcai/drift-inferno/default.webp",
     heroImageAlt: "1:16 Drift Car Inferno 4WD with LED Exhaust Smoke",
     primaryCategorySlug: "drift-racing",
     relatedCategorySlugs: ["drift-racing", "mini-rc-cars", "hobby-grade"],

@@ -74,7 +74,7 @@ const CATEGORIES: Cat[] = [
     products: [
       {
         slug: "drift-inferno",
-        img: "/store16-images/drift-inferno/1-hero.webp",
+        img: "/products/rcai/drift-inferno/default.webp",
         name: "Drift Inferno",
         scale: "1:16",
         pick: "Everyday slider",
@@ -86,7 +86,7 @@ const CATEGORIES: Cat[] = [
       },
       {
         slug: "dares-azure",
-        img: "/store16-images/dares-azure/1-hero.webp",
+        img: "/products/rcai/dares-azure/default.webp",
         name: "Dares Azure",
         scale: "1:16",
         pick: "Flagship",
