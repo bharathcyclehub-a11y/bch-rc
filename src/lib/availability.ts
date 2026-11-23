@@ -16,6 +16,7 @@
  */
 
 import { PRODUCTS, type Sku } from "@/lib/products";
+import { isSameProductSection } from "@/lib/categories";
 import { LOW_STOCK_THRESHOLD } from "@/lib/stock-threshold";
 
 export type ProductOverride = {
@@ -521,7 +522,9 @@ export function findComparableAlternatives(
   };
 
   const isEligible = (candidate: Sku): boolean => {
-    if (candidate.id === sku.id) return false;
+    if (candidate.id === sku.id || candidate.id === "samtop-camera") return false;
+    // Strictly restrict suggestions to the exact same shopping section
+    if (!isSameProductSection(sku, candidate)) return false;
     const ov = getOv(candidate.id);
     if (ov?.hidden ?? candidate.hidden) return false;
     if (candidate.internal) return false;

@@ -246,7 +246,7 @@ export const PRIMARY_CATEGORIES: StoreCategory[] = [
     primaryParent: null,
     url: "/collections/drift-racing",
     priceFloorINR: 899,
-    scales: ["1:16", "1:20", "1:14", "1:24", "1:32", "1:43", "1:64", "1:10"],
+    scales: ["1:16", "1:20", "1:14"],
     shortcuts: [
       { label: "1:16", href: "/collections/drift-racing?scale=1:16" },
       { label: "1:20", href: "/collections/drift-racing?scale=1:20" },
@@ -490,7 +490,7 @@ const EXPLICIT_PRODUCT_CLASSIFICATIONS: Record<
   // ── Category 1: Mini RC Cars (1:64 & 1:43) ──
   "pocket-bmw": {
     primaryCategory: "mini-rc-cars",
-    collections: ["mini-rc-cars", "drift-racing"],
+    collections: ["mini-rc-cars"],
     vehicleType: "Drift & Sports Car",
     drivingStyle: "Drift",
     brand: "BMW Style",
@@ -499,7 +499,7 @@ const EXPLICIT_PRODUCT_CLASSIFICATIONS: Record<
   },
   "pocket-porsche": {
     primaryCategory: "mini-rc-cars",
-    collections: ["mini-rc-cars", "drift-racing"],
+    collections: ["mini-rc-cars"],
     vehicleType: "Drift & Sports Car",
     drivingStyle: "Drift",
     brand: "Porsche Style",
@@ -526,7 +526,7 @@ const EXPLICIT_PRODUCT_CLASSIFICATIONS: Record<
   },
   "pocket-f1-classic": {
     primaryCategory: "mini-rc-cars",
-    collections: ["mini-rc-cars", "drift-racing"],
+    collections: ["mini-rc-cars"],
     vehicleType: "Formula / Track Racer",
     drivingStyle: "Racing & Rally",
     brand: "Formula Style",
@@ -544,7 +544,7 @@ const EXPLICIT_PRODUCT_CLASSIFICATIONS: Record<
   },
   "ferrari-drift": {
     primaryCategory: "mini-rc-cars",
-    collections: ["mini-rc-cars", "drift-racing"],
+    collections: ["mini-rc-cars"],
     vehicleType: "Drift & Sports Car",
     drivingStyle: "Drift",
     brand: "Pocket RC",
@@ -562,7 +562,7 @@ const EXPLICIT_PRODUCT_CLASSIFICATIONS: Record<
   },
   "mini-bmw-m4": {
     primaryCategory: "mini-rc-cars",
-    collections: ["mini-rc-cars", "drift-racing"],
+    collections: ["mini-rc-cars"],
     vehicleType: "Drift & Sports Car",
     drivingStyle: "Drift",
     brand: "BMW Style",
@@ -580,7 +580,7 @@ const EXPLICIT_PRODUCT_CLASSIFICATIONS: Record<
   },
   "mini-porsche": {
     primaryCategory: "mini-rc-cars",
-    collections: ["mini-rc-cars", "drift-racing"],
+    collections: ["mini-rc-cars"],
     vehicleType: "Drift & Sports Car",
     drivingStyle: "Drift",
     brand: "Porsche Style",
@@ -607,7 +607,7 @@ const EXPLICIT_PRODUCT_CLASSIFICATIONS: Record<
   },
   "toyota-trueno": {
     primaryCategory: "mini-rc-cars",
-    collections: ["mini-rc-cars", "drift-racing"],
+    collections: ["mini-rc-cars"],
     vehicleType: "Drift & Sports Car",
     drivingStyle: "Drift",
     brand: "Toyota Style",
@@ -616,7 +616,7 @@ const EXPLICIT_PRODUCT_CLASSIFICATIONS: Record<
   },
   "skyline-gtr-43": {
     primaryCategory: "mini-rc-cars",
-    collections: ["mini-rc-cars", "drift-racing"],
+    collections: ["mini-rc-cars"],
     vehicleType: "Drift & Sports Car",
     drivingStyle: "Drift",
     brand: "Nissan GT-R Style",
@@ -625,7 +625,7 @@ const EXPLICIT_PRODUCT_CLASSIFICATIONS: Record<
   },
   "porsche-911-rsr-43": {
     primaryCategory: "mini-rc-cars",
-    collections: ["mini-rc-cars", "drift-racing"],
+    collections: ["mini-rc-cars"],
     vehicleType: "Drift & Sports Car",
     drivingStyle: "Drift",
     brand: "Porsche Style",
@@ -634,6 +634,15 @@ const EXPLICIT_PRODUCT_CLASSIFICATIONS: Record<
   },
 
   // ── Category 2: Drift & Racing RC (1:16, 1:20, Polo Rally) ──
+  "retro-year-e30-drift": {
+    primaryCategory: "drift-racing",
+    collections: ["drift-racing"],
+    vehicleType: "Drift & Sports Car",
+    drivingStyle: "Drift",
+    brand: "BMW Style",
+    drivetrain: "4WD",
+    grade: "Hobby-Grade",
+  },
   "drift-inferno": {
     primaryCategory: "drift-racing",
     collections: ["drift-racing"],
@@ -802,7 +811,7 @@ const EXPLICIT_PRODUCT_CLASSIFICATIONS: Record<
   // ── Category 4: Hobby Grade RC (Crawlers, Off-Road & 1:10 HobbyGrade) ──
   "mustang-gt500": {
     primaryCategory: "hobby-grade",
-    collections: ["hobby-grade", "drift-racing"],
+    collections: ["hobby-grade"],
     vehicleType: "Drift & Sports Car",
     drivingStyle: "Drift",
     brand: "Ford Style",
@@ -924,7 +933,9 @@ function buildProductSeoFields(
  * SKU is not an RC product (e.g., `samtop-camera` test item).
  */
 export function getProductClassification(sku: Sku): ProductClassification | null {
-  if (sku.id === "samtop-camera" || sku.category === "gaming") return null;
+  if (sku.id === "samtop-camera" || sku.internal || sku.category === "gaming") {
+    return null;
+  }
 
   const explicit = EXPLICIT_PRODUCT_CLASSIFICATIONS[sku.id];
   if (explicit) {
@@ -991,12 +1002,59 @@ export function getPrimaryCategoryForSku(sku: Sku): StoreCategory {
 }
 
 /**
+ * Strict section key for any product so collections and product suggestions
+ * NEVER bleed across sections (`mini-rc-cars`, `drift-racing`, `construction-rc`,
+ * `hobby-grade`, or `retro-gaming`).
+ */
+export function getProductSectionKey(sku: Sku): PrimaryCategorySlug | "retro-gaming" {
+  if (sku.category === "gaming") return "retro-gaming";
+  return getProductClassification(sku)?.primaryCategory ?? "mini-rc-cars";
+}
+
+export function isSameProductSection(a: Sku, b: Sku): boolean {
+  return getProductSectionKey(a) === getProductSectionKey(b);
+}
+
+/**
+ * Return all visible sibling SKUs belonging strictly to the same section as `sku`,
+ * ordered with exact scale matches first (e.g. 1:16 with 1:16, 1:64 with 1:64).
+ */
+export function getSameSectionSkus(
+  sku: Sku,
+  candidates: readonly Sku[] = ALL_SKUS,
+): Sku[] {
+  const sectionKey = getProductSectionKey(sku);
+  const sameScale: Sku[] = [];
+  const otherScaleInSection: Sku[] = [];
+
+  for (const candidate of candidates) {
+    if (
+      candidate.id === sku.id ||
+      candidate.id === "samtop-camera" ||
+      candidate.hidden ||
+      candidate.internal
+    ) {
+      continue;
+    }
+    if (getProductSectionKey(candidate) !== sectionKey) continue;
+
+    if (candidate.scale === sku.scale) {
+      sameScale.push(candidate);
+    } else {
+      otherScaleInSection.push(candidate);
+    }
+  }
+
+  return [...sameScale, ...otherScaleInSection];
+}
+
+/**
  * Return all SKUs belonging to a category slug (`mini-rc-cars`, `drift-racing`,
  * `construction-rc`, `hobby-grade`), respecting both catalog `hidden` and
  * optional DB `overridesMap`.
  *
- * Products whose `primaryCategory` matches the collection are ordered first,
- * followed by secondary multi-collection matches.
+ * Strictly enforces single-section membership (`primaryOnly` defaults to `true`)
+ * so 1:64 / 1:43 models never leak into `drift-racing` or other sections.
  */
 type OverridesMapLike =
   | Record<string, { hidden?: boolean | null; comingSoon?: boolean | null }>
@@ -1023,13 +1081,13 @@ export function getSkusForCategory(
 ): Sku[] {
   const includeHidden = options?.includeHidden ?? false;
   const overridesMap = options?.overridesMap ?? null;
-  const primaryOnly = options?.primaryOnly ?? false;
+  const primaryOnly = options?.primaryOnly ?? true;
 
   const primaryMatches: Sku[] = [];
   const secondaryMatches: Sku[] = [];
 
   for (const sku of ALL_SKUS) {
-    if (sku.id === "samtop-camera") continue;
+    if (sku.id === "samtop-camera" || sku.internal) continue;
 
     if (!includeHidden) {
       const ovHidden = lookupOverride(overridesMap, sku.id)?.hidden;

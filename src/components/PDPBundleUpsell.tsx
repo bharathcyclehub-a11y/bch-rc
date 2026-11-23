@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Check, Plus } from "lucide-react";
 import type { Sku } from "@/lib/products";
-import { getVisibleProducts } from "@/lib/products";
+import { getSameSectionSkus } from "@/lib/categories";
 import { formatINR, cn } from "@/lib/utils";
 import { useCart } from "@/lib/cart-store";
 import { bundleDiscountInr } from "@/lib/config";
@@ -14,8 +14,8 @@ import { resolveProductAvailability } from "@/lib/availability";
 
 /**
  * "Pair it" bundle module — sits below the Buy Now button on the PDP.
- * Uses live stock to ensure neither the primary SKU nor the recommended
- * companion SKU is out of stock.
+ * Strictly recommends a companion from the SAME section (and prefers same scale
+ * first, e.g. 1:16 with 1:16, 1:64 with 1:64) using live stock.
  */
 export default function PDPBundleUpsell({
   sku,
@@ -34,12 +34,18 @@ export default function PDPBundleUpsell({
 
   const availableOthers = useMemo(() => {
     if (!stockMap) return [];
-    return getVisibleProducts().filter((p) => {
+    const sectionSiblings = getSameSectionSkus(sku).filter((p) => {
       if (p.id === sku.id || p.id === "construction-3pack") return false;
-      const avail = resolveProductAvailability(p, stockMap, overridesMap?.[p.id]);
+      const ov = overridesMap?.[p.id];
+      if (ov?.hidden) return false;
+      const avail = resolveProductAvailability(p, stockMap, ov);
       return avail.purchasable;
     });
-  }, [sku.id, stockMap, overridesMap]);
+
+    // Prefer exact same scale (e.g. 1:16 with 1:16) when available in this section
+    const exactScale = sectionSiblings.filter((p) => p.scale === sku.scale);
+    return exactScale.length > 0 ? exactScale : sectionSiblings;
+  }, [sku, stockMap, overridesMap]);
 
   const [includePair, setIncludePair] = useState(true);
   const [pair, setPair] = useState<Sku | null>(null);
