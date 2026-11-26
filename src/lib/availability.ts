@@ -149,9 +149,10 @@ export function schemaAvailabilityUrl(status: AvailabilityStatus | string): stri
 
 function statusSortRank(status: AvailabilityStatus, isFeatured: boolean): number {
   switch (status) {
+    case "PREORDER":
+      return -1;
     case "IN_STOCK":
     case "LOW_STOCK":
-    case "PREORDER":
       return isFeatured ? 0 : 5;
     case "COMING_SOON":
       return 20;
@@ -479,13 +480,15 @@ export function sortSkusByAvailability(
       // Before live stockMap arrives, still rank comingSoon and discontinued below active SKUs
       if (ov?.discontinued ?? sku.discontinued) return 40;
       if (ov?.comingSoon ?? sku.comingSoon) return 20;
+      if (ov?.preorder ?? sku.preorder) return -1;
       return isFeatured ? 0 : 5;
     }
     const avail = resolveProductAvailability(sku, stockMap, ov);
     switch (avail.status) {
+      case "PREORDER":
+        return -1;
       case "IN_STOCK":
       case "LOW_STOCK":
-      case "PREORDER":
         return isFeatured ? 0 : 5;
       case "COMING_SOON":
         return 20;

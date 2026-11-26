@@ -88,10 +88,22 @@ export default function HubShop({
     const map: Record<string, HubCategory["skus"]> = {};
     for (const c of HUB_CATEGORIES) {
       const list = visibleByCat[c.key] ?? [];
-      if (list.length) map[c.key] = sample(list, PREVIEW_COUNT);
+      if (list.length) {
+        const pinnedPreorders = list.filter((sku) =>
+          Boolean(overridesMap?.[sku.id]?.preorder ?? sku.preorder),
+        );
+        const regularPool = list.filter(
+          (sku) => !Boolean(overridesMap?.[sku.id]?.preorder ?? sku.preorder),
+        );
+        const needed = Math.max(0, PREVIEW_COUNT - pinnedPreorders.length);
+        map[c.key] = [
+          ...pinnedPreorders,
+          ...sample(regularPool, needed),
+        ].slice(0, PREVIEW_COUNT);
+      }
     }
     setPreviewByCat(map);
-  }, [visibleByCat]);
+  }, [visibleByCat, overridesMap]);
 
   const cat = HUB_CATEGORIES.find((c) => c.key === active) ?? HUB_CATEGORIES[0];
   const catVisibleSkus = visibleByCat[cat.key] ?? [];
