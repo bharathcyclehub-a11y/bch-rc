@@ -18,6 +18,7 @@ import { events, productOverrides, products as draftTable, productVariants as dr
 import { requireAdmin } from "@/lib/admin-auth";
 import { can } from "@/lib/admin/permissions";
 import { getProductById } from "@/lib/products";
+import { invalidateOverridesCache } from "@/lib/product-overrides";
 import { INVENTORY_SITE_ID, siteIdForSku } from "@/lib/inventory";
 import { HUB_CATEGORIES } from "@/lib/hub-categories";
 import { draftProductSchema, fieldErrors, type DraftProductInput } from "@/lib/admin/product-schema";
@@ -93,6 +94,7 @@ export async function setCatalogueVisibility(
     return { ok: false, error: "Couldn't update — the product_overrides table may be missing." };
   }
 
+  invalidateOverridesCache();
   revalidateProducts(ids);
   for (const id of ids) revalidatePath(`/product/${getProductById(id)?.slug}`);
   revalidatePath("/");

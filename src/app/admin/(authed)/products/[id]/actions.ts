@@ -14,7 +14,7 @@ import { db } from "@/db";
 import { events, productOverrides } from "@/db/schema";
 import { siteIdForSku } from "@/lib/inventory";
 import { getProductById, type Sku } from "@/lib/products";
-import { applyOverride, type ProductOverride } from "@/lib/product-overrides";
+import { applyOverride, invalidateOverridesCache, type ProductOverride } from "@/lib/product-overrides";
 import { skuStatus, inr } from "@/lib/admin/catalog";
 import { can } from "@/lib/admin/permissions";
 import { PRODUCT_STATUS_META } from "@/lib/admin/status";
@@ -256,6 +256,7 @@ export async function saveProductOverride(
   );
   if (changes.length) await audit(siteId, "PRODUCT_OVERRIDE_SAVED", { skuId, changes, by: ctx.email });
 
+  invalidateOverridesCache();
   revalidatePath("/admin/products");
   revalidatePath(`/admin/products/${skuId}`);
   revalidatePath(`/product/${sku.slug}`);
@@ -288,6 +289,7 @@ export async function clearProductOverride(skuId: string): Promise<Result> {
 
   await audit(siteId, "PRODUCT_OVERRIDE_CLEARED", { skuId, by: ctx.email });
 
+  invalidateOverridesCache();
   revalidatePath("/admin/products");
   revalidatePath(`/admin/products/${skuId}`);
   revalidatePath(`/product/${sku.slug}`);
