@@ -354,6 +354,39 @@ export async function ingestSnapshot(
           }
         }
       }
+    } else if (kind === "REPLACEMENT" && awb) {
+      // Keep any standalone replacement order row (e.g. PRC-XXXX-REPL) in sync when tracked as REPLACEMENT
+      const [replOrder] = await tx
+        .select({
+          id: orders.id,
+          status: orders.status,
+          packedAt: orders.packedAt,
+          shippedAt: orders.shippedAt,
+          deliveredAt: orders.deliveredAt,
+          cancelledAt: orders.cancelledAt,
+        })
+        .from(orders)
+        .where(and(eq(orders.awbCode, awb), eq(orders.id, `${row.orderId}-REPL`)));
+      if (replOrder) {
+        const replSet: Partial<typeof orders.$inferInsert> = {};
+        const mapped = orderStatusFor(status);
+        if (mapped && mapped !== replOrder.status && canTrackingMoveOrder(replOrder.status, mapped)) {
+          replSet.status = mapped;
+          if (mapped === "PACKED" && !replOrder.packedAt) replSet.packedAt = now;
+          if ((mapped === "SHIPPED" || mapped === "DELIVERED" || mapped === "RETURNED") && !replOrder.shippedAt) {
+            replSet.shippedAt = pickedUpAt ?? now;
+          }
+          if (mapped === "DELIVERED" && !replOrder.deliveredAt) replSet.deliveredAt = deliveredAt ?? now;
+          if (mapped === "CANCELLED" && !replOrder.cancelledAt) replSet.cancelledAt = now;
+        }
+        if (Object.keys(replSet).length > 0) {
+          replSet.updatedAt = now;
+          await tx
+            .update(orders)
+            .set(replSet)
+            .where(and(eq(orders.id, replOrder.id), eq(orders.status, replOrder.status)));
+        }
+      }
     }
 
     return {
