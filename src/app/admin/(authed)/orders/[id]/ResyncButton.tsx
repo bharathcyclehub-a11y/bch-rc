@@ -6,8 +6,14 @@ import { Button } from "@/components/admin/Button";
 import { cn } from "@/lib/utils";
 import { resyncShipment } from "../../support/exceptions/actions";
 
-/** "Resync now" for an order's FORWARD shipment; the courier's answer is shown under the button. */
-export function ResyncButton({ orderId }: { orderId: string }) {
+/** "Resync" for an order's FORWARD shipment; the courier's answer is shown under the button. */
+export function ResyncButton({
+  orderId,
+  compact = false,
+}: {
+  orderId: string;
+  compact?: boolean;
+}) {
   const [pending, startTransition] = useTransition();
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -17,7 +23,7 @@ export function ResyncButton({ orderId }: { orderId: string }) {
         size="sm"
         variant="secondary"
         loading={pending}
-        icon={<RefreshCw size={14} aria-hidden />}
+        icon={<RefreshCw size={13} aria-hidden />}
         onClick={() =>
           startTransition(async () => {
             setResult(null);
@@ -26,7 +32,7 @@ export function ResyncButton({ orderId }: { orderId: string }) {
           })
         }
       >
-        Resync now
+        {compact ? "Resync" : "Resync now"}
       </Button>
       {result && (
         <p

@@ -1,20 +1,18 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Ban,
   Box,
   Camera,
   CheckCircle2,
+  ChevronRight,
   ExternalLink,
   FolderOpen,
   Loader2,
   Lock,
   MessageCircle,
   Play,
-  Save,
-  Tag,
   Trash2,
   Truck,
   Upload,
@@ -22,8 +20,6 @@ import {
   Video,
 } from "lucide-react";
 import {
-  cancelOrder,
-  saveTracking,
   updateFulfillment,
   type ActionResult,
   type FulfillmentTarget,
@@ -55,15 +51,12 @@ export type PackingVideoItem = {
 
 type Props = {
   orderId: string;
-  awbCode: string | null;
-  courierName: string | null;
-  trackingUrl: string | null;
   /** Forward-only next steps the server computed as valid from current status. */
   nextTargets: FulfillmentTarget[];
-  canCancel: boolean;
   initialVideos: PackingVideoItem[];
   customerPhone?: string | null;
   customerName?: string | null;
+  shipAction?: ReactNode;
 };
 
 const TARGET_META: Record<
@@ -127,14 +120,11 @@ function buildWhatsAppProofLink(params: {
 
 export default function FulfillmentPanel({
   orderId,
-  awbCode,
-  courierName,
-  trackingUrl,
   nextTargets,
-  canCancel,
   initialVideos,
   customerPhone,
   customerName,
+  shipAction,
 }: Props) {
   const router = useRouter();
   const [videos, setVideos] = useState<PackingVideoItem[]>(initialVideos);
@@ -179,25 +169,18 @@ export default function FulfillmentPanel({
   const [statusPending, startStatus] = useTransition();
   const [statusMsg, setStatusMsg] = useState<Msg>(null);
 
-  const [awb, setAwb] = useState(awbCode ?? "");
-  const [courier, setCourier] = useState(courierName ?? "");
-  const [url, setUrl] = useState(trackingUrl ?? "");
-  const [trackingPending, startTracking] = useTransition();
-  const [trackingMsg, setTrackingMsg] = useState<Msg>(null);
-
-  const [cancelPending, startCancel] = useTransition();
-  const [cancelMsg, setCancelMsg] = useState<Msg>(null);
-
   const hasVideo = videos.length > 0;
+  const latestPacker = (() => {
+    for (let i = videos.length - 1; i >= 0; i--) {
+      const p = formatPackerDisplay(videos[i].uploadedBy);
+      if (p) return p;
+    }
+    return null;
+  })();
   const folderId = videos[0]?.driveFolderId ?? null;
   const folderUrl = folderId
     ? `https://drive.google.com/drive/folders/${folderId}`
     : null;
-
-  const trackingDirty =
-    awb !== (awbCode ?? "") ||
-    courier !== (courierName ?? "") ||
-    url !== (trackingUrl ?? "");
 
   function apply(setter: (m: Msg) => void, res: ActionResult, ok: string) {
     setter(
@@ -246,7 +229,6 @@ export default function FulfillmentPanel({
       `Preparing video ${index + 1} of ${total} (${file.name})…`,
     );
 
-    // 1. Initialize Google Drive Resumable Upload session
     const initRes = await fetch(
       `/api/admin/orders/${encodeURIComponent(orderId)}/packing-videos`,
       {
@@ -272,8 +254,6 @@ export default function FulfillmentPanel({
       folderId: string;
     };
 
-    // 2. Try direct browser-to-Google-Drive XHR PUT with live progress bar;
-    //    if CORS or network blocks direct PUT, fall back to server proxy PUT.
     setUploadStatusText(
       `Uploading video ${index + 1} of ${total} to Google Drive…`,
     );
@@ -337,7 +317,6 @@ export default function FulfillmentPanel({
       return completeData.video as PackingVideoItem;
     }
 
-    // Fallback: Server-side streaming proxy PUT
     setUploadStatusText(
       `Uploading video ${index + 1} of ${total} via server…`,
     );
@@ -442,7 +421,7 @@ export default function FulfillmentPanel({
     if (target === "SHIPPED" && !hasVideo) {
       setStatusMsg({
         kind: "err",
-        text: "Upload at least 1 packing/QC video above showing all items and accessories before marking shipped.",
+        text: "Upload at least 1 packing/QC video showing all items and accessories before marking shipped.",
       });
       return;
     }
@@ -452,165 +431,175 @@ export default function FulfillmentPanel({
     });
   }
 
-  function handleSaveTracking() {
-    setTrackingMsg(null);
-    startTracking(async () => {
-      const res = await saveTracking(orderId, awb, courier, url);
-      apply(setTrackingMsg, res, "Saved.");
-    });
-  }
-
-  function handleCancel() {
-    if (
-      !window.confirm(
-        "Cancel this order? Reserved stock + coupon usage will be released. This does NOT refund money — use Refund for that.",
-      )
-    )
-      return;
-    setCancelMsg(null);
-    startCancel(async () => {
-      const res = await cancelOrder(orderId);
-      apply(setCancelMsg, res, "Cancelled.");
-    });
-  }
+  const primaryTarget = nextTargets[0];
+  const secondaryTargets = nextTargets.slice(1);
 
   return (
-    <div className="bg-white rounded-2xl border border-brand-line p-3 sm:p-5 space-y-4 sm:space-y-5">
-      <h2 className="font-semibold text-brand-ink">Manage fulfilment</h2>
-
-      {/* ── Packing & QC Video Proof (Google Drive) ── */}
-      <div className="rounded-xl border border-brand-line bg-brand-cream/35 p-3.5 space-y-3">
-        <div className="flex items-start justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-1.5">
-            <Video size={15} className="text-brand-red shrink-0" />
-            <span className="text-xs font-mono uppercase tracking-widest font-bold text-brand-ink">
-              Packing &amp; QC Proof Videos
-            </span>
-          </div>
+    <section className="rounded-xl border border-admin-line bg-white p-4 sm:p-5 space-y-3.5">
+      {/* Header Row */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="text-[15px] font-semibold leading-5 text-brand-ink">
+            Fulfilment &amp; QC Packing Proof
+          </h2>
 
           {hasVideo ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[11px] font-bold">
-              <CheckCircle2 size={12} />
-              {videos.length} saved in Drive
+            <span className="inline-flex items-center gap-1 rounded-full bg-tone-pos-bg border border-emerald-200/80 text-tone-pos px-2.5 py-0.5 text-[11px] font-semibold">
+              <Video size={12} aria-hidden />
+              {videos.length} QC video{videos.length === 1 ? "" : "s"} saved
+              {latestPacker ? ` · Packed by ${latestPacker}` : ""}
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 text-amber-900 px-2.5 py-0.5 text-[11px] font-bold">
-              <Lock size={11} />
-              Required before ship
+            <span className="inline-flex items-center gap-1 rounded-full bg-tone-warn-bg border border-amber-200/80 text-tone-warn px-2.5 py-0.5 text-[11px] font-semibold">
+              <Lock size={11} aria-hidden />
+              QC video required before ship
             </span>
           )}
         </div>
 
-        <p className="text-xs text-brand-ink-soft leading-relaxed">
-          Record or upload video(s) showing the product, batteries, charging
-          cable, and all accessories during packing &amp; after sealing. You can
-          upload multiple videos now or later.
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          {shipAction}
+          {primaryTarget && (() => {
+            const Icon = TARGET_META[primaryTarget].icon;
+            const lockedByVideo = primaryTarget === "SHIPPED" && !hasVideo;
+            return (
+              <button
+                type="button"
+                onClick={() => handleAdvance(primaryTarget)}
+                disabled={statusPending}
+                title={
+                  lockedByVideo
+                    ? "Upload at least 1 packing/QC video before marking shipped"
+                    : undefined
+                }
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer ${
+                  lockedByVideo
+                    ? "bg-brand-ink/45 text-white hover:bg-brand-ink/55"
+                    : "bg-brand-red hover:bg-brand-red-hover text-white"
+                }`}
+              >
+                {statusPending ? (
+                  <Loader2 size={13} className="animate-spin" />
+                ) : lockedByVideo ? (
+                  <Lock size={12} />
+                ) : (
+                  <Icon size={13} />
+                )}
+                {TARGET_META[primaryTarget].label}
+              </button>
+            );
+          })()}
+        </div>
+      </div>
 
-        {/* Packer Name Dropdown */}
-        <div className="space-y-1.5">
-          <label
-            htmlFor="packer-name-select"
-            className="flex items-center justify-between text-[11px] font-mono uppercase tracking-widest font-semibold text-brand-ink"
-          >
-            <span className="inline-flex items-center gap-1">
-              <UserCheck size={12} className="text-brand-red" />
-              Packed by (Staff Name) *
-            </span>
-            {resolvedPackerName && (
-              <span className="text-[10px] font-sans font-semibold text-emerald-700 normal-case tracking-normal">
-                ✓ {resolvedPackerName}
-              </span>
-            )}
-          </label>
-          <select
-            id="packer-name-select"
-            ref={packerSelectRef}
-            value={selectedPacker}
-            disabled={uploading}
-            onChange={(e) => {
-              setSelectedPacker(e.target.value);
-              setPackerError(false);
-              setVideoMsg(null);
-            }}
-            className={`w-full rounded-xl border bg-white px-3 py-2 text-xs sm:text-sm font-medium text-brand-ink focus:outline-none transition-colors cursor-pointer ${
-              packerError && !selectedPacker
-                ? "border-brand-red ring-2 ring-brand-red/20"
-                : "border-brand-line focus:border-brand-ink"
-            }`}
-          >
-            <option value="">-- Select who packed this order --</option>
-            {PACKER_NAMES.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
+      {/* Hidden file inputs: camera capture + multi-file upload */}
+      <input
+        ref={cameraInputRef}
+        type="file"
+        accept="video/*"
+        capture="environment"
+        onChange={(e) => handleFilesSelected(e.target.files)}
+        className="hidden"
+      />
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="video/*"
+        multiple
+        onChange={(e) => handleFilesSelected(e.target.files)}
+        className="hidden"
+      />
 
-          {selectedPacker === "Other" && (
-            <input
-              ref={customPackerInputRef}
-              type="text"
-              value={customPackerName}
-              disabled={uploading}
-              onChange={(e) => {
-                setCustomPackerName(e.target.value.slice(0, 50));
-                setPackerError(false);
-                setVideoMsg(null);
-              }}
-              placeholder="Enter packer name…"
-              className={`w-full rounded-xl border bg-white px-3 py-2 text-xs sm:text-sm text-brand-ink placeholder:text-brand-ink-soft focus:outline-none transition-colors ${
-                packerError && !customPackerName.trim()
+      {/* Compact Horizontal QC Proof Controls */}
+      <div className="rounded-xl bg-admin-subtle/75 border border-admin-line p-3 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <div
+              className={`inline-flex items-center gap-1.5 rounded-lg bg-white border px-2.5 py-1.5 text-xs ${
+                packerError && !selectedPacker
                   ? "border-brand-red ring-2 ring-brand-red/20"
-                  : "border-brand-line focus:border-brand-ink"
+                  : "border-admin-line"
               }`}
-            />
-          )}
+            >
+              <label
+                htmlFor="packer-name-select"
+                className="inline-flex items-center gap-1 text-admin-muted font-medium shrink-0"
+              >
+                <UserCheck size={12} className="text-brand-red" aria-hidden />
+                Packer:
+              </label>
+              <select
+                id="packer-name-select"
+                ref={packerSelectRef}
+                value={selectedPacker}
+                disabled={uploading}
+                onChange={(e) => {
+                  setSelectedPacker(e.target.value);
+                  setPackerError(false);
+                  setVideoMsg(null);
+                }}
+                className="bg-transparent font-semibold text-brand-ink focus:outline-none cursor-pointer pr-1"
+              >
+                <option value="">Select staff…</option>
+                {PACKER_NAMES.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {selectedPacker === "Other" && (
+              <input
+                ref={customPackerInputRef}
+                type="text"
+                value={customPackerName}
+                disabled={uploading}
+                onChange={(e) => {
+                  setCustomPackerName(e.target.value.slice(0, 50));
+                  setPackerError(false);
+                  setVideoMsg(null);
+                }}
+                placeholder="Enter packer name…"
+                className={`rounded-lg border bg-white px-2.5 py-1.5 text-xs text-brand-ink placeholder:text-admin-muted focus:outline-none ${
+                  packerError && !customPackerName.trim()
+                    ? "border-brand-red ring-2 ring-brand-red/20"
+                    : "border-admin-line focus:border-brand-ink"
+                }`}
+              />
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={uploading}
+              onClick={() => triggerVideoPicker("camera")}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-white border border-admin-line hover:border-brand-ink text-brand-ink text-xs font-semibold px-3 py-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+            >
+              <Camera size={13} className="text-brand-red" aria-hidden />
+              Record Video
+            </button>
+            <button
+              type="button"
+              disabled={uploading}
+              onClick={() => triggerVideoPicker("file")}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-white border border-admin-line hover:border-brand-ink text-brand-ink text-xs font-semibold px-3 py-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+            >
+              <Upload size={13} className="text-admin-muted" aria-hidden />
+              Upload Video(s)
+            </button>
+          </div>
         </div>
 
-        {/* Hidden file inputs: camera capture + multi-file upload */}
-        <input
-          ref={cameraInputRef}
-          type="file"
-          accept="video/*"
-          capture="environment"
-          onChange={(e) => handleFilesSelected(e.target.files)}
-          className="hidden"
-        />
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="video/*"
-          multiple
-          onChange={(e) => handleFilesSelected(e.target.files)}
-          className="hidden"
-        />
+        {!hasVideo && !uploading && (
+          <p className="text-[11px] text-admin-muted">
+            Record or upload packing video(s) showing the product, batteries, charging cable, and accessories before dispatch.
+          </p>
+        )}
 
-        {/* Upload buttons */}
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            disabled={uploading}
-            onClick={() => triggerVideoPicker("camera")}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-red hover:bg-brand-red-hover text-white text-xs font-semibold px-3 py-2.5 transition-colors disabled:opacity-50 cursor-pointer"
-          >
-            <Camera size={14} />
-            Record Video
-          </button>
-          <button
-            type="button"
-            disabled={uploading}
-            onClick={() => triggerVideoPicker("file")}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white border border-brand-line hover:border-brand-ink text-brand-ink text-xs font-semibold px-3 py-2.5 transition-colors disabled:opacity-50 cursor-pointer"
-          >
-            <Upload size={14} />
-            Upload Video(s)
-          </button>
-        </div>
-
-        {/* Live upload progress bar */}
         {uploading && (
-          <div className="space-y-1.5 rounded-lg bg-white border border-brand-line p-2.5">
+          <div className="space-y-1.5 rounded-lg bg-white border border-admin-line p-2.5">
             <div className="flex items-center justify-between text-xs font-medium text-brand-ink">
               <span className="inline-flex items-center gap-1.5 truncate">
                 <Loader2 size={13} className="animate-spin text-brand-red shrink-0" />
@@ -622,7 +611,7 @@ export default function FulfillmentPanel({
                 </span>
               )}
             </div>
-            <div className="h-1.5 w-full rounded-full bg-brand-line overflow-hidden">
+            <div className="h-1.5 w-full rounded-full bg-admin-line overflow-hidden">
               <div
                 className="h-full bg-brand-red transition-all duration-200"
                 style={{ width: `${Math.max(8, uploadProgress)}%` }}
@@ -634,116 +623,120 @@ export default function FulfillmentPanel({
         {videoMsg && (
           <p
             className={`text-xs font-medium ${
-              videoMsg.kind === "ok" ? "text-success" : "text-brand-red"
+              videoMsg.kind === "ok" ? "text-tone-pos" : "text-tone-neg"
             }`}
           >
             {videoMsg.text}
           </p>
         )}
+        {statusMsg && (
+          <p
+            className={`text-xs font-medium ${
+              statusMsg.kind === "ok" ? "text-tone-pos" : "text-tone-neg"
+            }`}
+          >
+            {statusMsg.text}
+          </p>
+        )}
+      </div>
 
-        {/* Uploaded videos list */}
-        {videos.length > 0 && (
-          <div className="space-y-2 pt-1">
-            <ul className="space-y-2">
-              {videos.map((v, idx) => {
-                const waSingleHref = buildWhatsAppProofLink({
-                  phone: customerPhone,
-                  customerName,
-                  orderId,
-                  videoLinks: [v.webViewLink],
-                  folderLink: folderUrl,
-                });
-                return (
-                  <li
-                    key={v.id}
-                    className="rounded-xl bg-white border border-brand-line p-2.5 space-y-2"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="inline-flex items-center justify-center rounded bg-brand-ink text-white font-mono text-[10px] font-bold px-1.5 py-0.5 shrink-0">
-                            #{idx + 1}
-                          </span>
-                          <a
-                            href={v.webViewLink}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-xs font-semibold text-brand-ink hover:text-brand-red truncate"
-                            title={v.fileName}
-                          >
-                            {v.fileName}
-                          </a>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-brand-ink-soft mt-1">
-                          <span>
-                            {formatBytes(v.sizeBytes)} · {formatShortTime(v.createdAt)}
-                          </span>
-                          {formatPackerDisplay(v.uploadedBy) && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-brand-ink/10 text-brand-ink px-2 py-0.5 text-[10px] font-bold">
-                              <UserCheck size={10} />
-                              Packed by {formatPackerDisplay(v.uploadedBy)}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteVideo(v)}
-                        disabled={deletingId === v.id}
-                        aria-label={`Delete ${v.fileName}`}
-                        className="text-brand-ink-soft hover:text-brand-red p-1 rounded transition-colors disabled:opacity-40 cursor-pointer shrink-0"
-                      >
-                        {deletingId === v.id ? (
-                          <Loader2 size={13} className="animate-spin" />
-                        ) : (
-                          <Trash2 size={13} />
-                        )}
-                      </button>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5">
+      {/* Compact Single-Line Video Chips */}
+      {videos.length > 0 && (
+        <div className="space-y-2">
+          <ul className="space-y-2">
+            {videos.map((v, idx) => {
+              const waSingleHref = buildWhatsAppProofLink({
+                phone: customerPhone,
+                customerName,
+                orderId,
+                videoLinks: [v.webViewLink],
+                folderLink: folderUrl,
+              });
+              const packerLabel = formatPackerDisplay(v.uploadedBy);
+              return (
+                <li
+                  key={v.id}
+                  className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl bg-admin-subtle/55 border border-admin-line px-3 py-2"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="inline-flex items-center justify-center rounded bg-brand-ink text-white font-mono text-[10px] font-bold px-1.5 py-0.5 shrink-0">
+                      #{idx + 1}
+                    </span>
+                    <div className="min-w-0">
                       <a
                         href={v.webViewLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-lg bg-brand-cream hover:bg-brand-line/60 text-brand-ink text-[11px] font-semibold px-2.5 py-1 transition-colors"
+                        className="block text-xs font-mono font-medium text-brand-ink hover:text-brand-red truncate max-w-[230px] sm:max-w-[340px]"
+                        title={v.fileName}
                       >
-                        <Play size={11} />
-                        View in Drive
-                        <ExternalLink size={10} />
+                        {v.fileName}
                       </a>
-
-                      <a
-                        href={waSingleHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-lg bg-whatsapp-green/15 hover:bg-whatsapp-green/25 text-emerald-800 text-[11px] font-semibold px-2.5 py-1 transition-colors"
-                      >
-                        <MessageCircle size={11} />
-                        Send Proof on WhatsApp
-                      </a>
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-admin-muted">
+                        <span className="font-mono">
+                          {formatBytes(v.sizeBytes)} · {formatShortTime(v.createdAt)}
+                        </span>
+                        {packerLabel && (
+                          <span className="inline-flex items-center gap-0.5 rounded-full bg-white border border-admin-line px-1.5 py-0.5 text-[10px] font-medium text-brand-ink">
+                            {packerLabel}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                  </li>
-                );
-              })}
-            </ul>
+                  </div>
 
-            {/* Bottom links: Open Order Drive Folder + Send All Videos on WhatsApp */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <a
+                      href={v.webViewLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-full bg-white border border-admin-line hover:border-brand-ink text-brand-ink text-[11px] font-medium px-2.5 py-1 transition-colors"
+                    >
+                      <Play size={10} aria-hidden />
+                      View
+                    </a>
+                    <a
+                      href={waSingleHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-full bg-tone-pos-bg border border-emerald-200/80 hover:opacity-90 text-tone-pos text-[11px] font-semibold px-2.5 py-1 transition-opacity"
+                    >
+                      <MessageCircle size={11} aria-hidden />
+                      WhatsApp Proof
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteVideo(v)}
+                      disabled={deletingId === v.id}
+                      aria-label={`Delete ${v.fileName}`}
+                      className="text-admin-muted hover:text-tone-neg p-1 rounded transition-colors disabled:opacity-40 cursor-pointer"
+                    >
+                      {deletingId === v.id ? (
+                        <Loader2 size={13} className="animate-spin" />
+                      ) : (
+                        <Trash2 size={13} />
+                      )}
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+
+          {(folderUrl || videos.length > 1) && (
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
               {folderUrl && (
                 <a
                   href={folderUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-brand-ink-soft hover:text-brand-ink"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-admin-muted hover:text-brand-ink"
                 >
-                  <FolderOpen size={13} />
+                  <FolderOpen size={12} aria-hidden />
                   Open Order Drive Folder
-                  <ExternalLink size={11} />
+                  <ExternalLink size={10} aria-hidden />
                 </a>
               )}
-
               {videos.length > 1 && (
                 <a
                   href={buildWhatsAppProofLink({
@@ -755,25 +748,30 @@ export default function FulfillmentPanel({
                   })}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-tone-pos hover:underline"
                 >
-                  <MessageCircle size={13} />
+                  <MessageCircle size={12} aria-hidden />
                   Share all {videos.length} videos on WhatsApp →
                 </a>
               )}
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
 
-      {/* Advance status */}
-      {nextTargets.length > 0 && (
-        <div className="space-y-2">
-          <p className="text-xs font-mono uppercase tracking-widest text-brand-ink-soft">
-            Advance status
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {nextTargets.map((t) => {
+      {/* Optional secondary jump-ahead status controls when >1 forward steps exist */}
+      {secondaryTargets.length > 0 && (
+        <details className="group pt-0.5">
+          <summary className="inline-flex items-center gap-1 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-xs font-medium text-admin-muted hover:text-brand-ink select-none">
+            <ChevronRight
+              size={13}
+              aria-hidden
+              className="shrink-0 transition-transform duration-150 group-open:rotate-90"
+            />
+            <span>Other status actions</span>
+          </summary>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {secondaryTargets.map((t) => {
               const Icon = TARGET_META[t].icon;
               const lockedByVideo = t === "SHIPPED" && !hasVideo;
               return (
@@ -782,123 +780,16 @@ export default function FulfillmentPanel({
                   type="button"
                   onClick={() => handleAdvance(t)}
                   disabled={statusPending}
-                  title={
-                    lockedByVideo
-                      ? "Upload at least 1 packing/QC video before marking shipped"
-                      : undefined
-                  }
-                  className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2.5 sm:py-2 rounded-xl transition-colors disabled:opacity-50 cursor-pointer ${
-                    lockedByVideo
-                      ? "bg-brand-ink/40 text-white hover:bg-brand-ink/50"
-                      : "bg-brand-ink hover:bg-brand-ink-soft text-white"
-                  }`}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-admin-line bg-admin-subtle/60 hover:bg-admin-subtle px-2.5 py-1.5 text-xs font-medium text-brand-ink disabled:opacity-50 cursor-pointer"
                 >
-                  {statusPending ? (
-                    <Loader2 size={14} className="animate-spin" />
-                  ) : lockedByVideo ? (
-                    <Lock size={13} />
-                  ) : (
-                    <Icon size={14} />
-                  )}
+                  {lockedByVideo ? <Lock size={12} /> : <Icon size={12} />}
                   {TARGET_META[t].label}
                 </button>
               );
             })}
           </div>
-          {nextTargets.includes("SHIPPED") && !hasVideo && (
-            <p className="text-[11px] text-amber-800 font-medium">
-              🔒 Upload at least 1 packing/QC video above to unlock &ldquo;Mark
-              shipped&rdquo;.
-            </p>
-          )}
-          {statusMsg && (
-            <p
-              className={`text-xs ${statusMsg.kind === "ok" ? "text-success" : "text-brand-red"}`}
-            >
-              {statusMsg.text}
-            </p>
-          )}
-        </div>
+        </details>
       )}
-
-      {/* Tracking editor */}
-      <div className="space-y-2.5 pt-1 border-t border-brand-line">
-        <p className="text-xs font-mono uppercase tracking-widest text-brand-ink-soft pt-3 inline-flex items-center gap-1.5">
-          <Tag size={12} /> Tracking / AWB
-        </p>
-        <div className="space-y-2">
-          <input
-            value={awb}
-            onChange={(e) => setAwb(e.target.value.slice(0, 60))}
-            placeholder="AWB / tracking number"
-            className="w-full rounded-xl border border-brand-line bg-brand-cream/40 px-3 py-2 text-sm text-brand-ink placeholder:text-brand-ink-soft focus:outline-none focus:border-brand-red transition-colors"
-          />
-          <input
-            value={courier}
-            onChange={(e) => setCourier(e.target.value.slice(0, 80))}
-            placeholder="Courier name (e.g. Delhivery)"
-            className="w-full rounded-xl border border-brand-line bg-brand-cream/40 px-3 py-2 text-sm text-brand-ink placeholder:text-brand-ink-soft focus:outline-none focus:border-brand-red transition-colors"
-          />
-          <input
-            value={url}
-            onChange={(e) => setUrl(e.target.value.slice(0, 500))}
-            placeholder="Tracking URL (https://…)"
-            className="w-full rounded-xl border border-brand-line bg-brand-cream/40 px-3 py-2 text-sm text-brand-ink placeholder:text-brand-ink-soft focus:outline-none focus:border-brand-red transition-colors"
-          />
-        </div>
-        <div className="flex items-center justify-end">
-          <button
-            type="button"
-            onClick={handleSaveTracking}
-            disabled={!trackingDirty || trackingPending}
-            className="inline-flex items-center gap-1.5 bg-brand-ink text-white text-xs font-semibold uppercase tracking-widest px-3 py-2.5 sm:py-2 rounded-xl disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            {trackingPending ? (
-              <Loader2 size={14} className="animate-spin" />
-            ) : (
-              <Save size={14} />
-            )}
-            Save tracking
-          </button>
-        </div>
-        {trackingMsg && (
-          <p
-            className={`text-xs ${trackingMsg.kind === "ok" ? "text-success" : "text-brand-red"}`}
-          >
-            {trackingMsg.text}
-          </p>
-        )}
-      </div>
-
-      {/* Cancel (danger) */}
-      {canCancel && (
-        <div className="space-y-2 pt-4 border-t border-brand-line">
-          <p className="text-xs text-brand-ink-soft">
-            Cancelling releases reserved stock + coupon usage. Money is not
-            refunded automatically.
-          </p>
-          <button
-            type="button"
-            onClick={handleCancel}
-            disabled={cancelPending}
-            className="w-full inline-flex items-center justify-center gap-2 border border-brand-red text-brand-red hover:bg-brand-red hover:text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors disabled:opacity-50"
-          >
-            {cancelPending ? (
-              <Loader2 size={14} className="animate-spin" />
-            ) : (
-              <Ban size={14} />
-            )}
-            Cancel order
-          </button>
-          {cancelMsg && (
-            <p
-              className={`text-xs ${cancelMsg.kind === "ok" ? "text-success" : "text-brand-red"}`}
-            >
-              {cancelMsg.text}
-            </p>
-          )}
-        </div>
-      )}
-    </div>
+    </section>
   );
 }

@@ -2,10 +2,11 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import {
-  Check,
-  ExternalLink,
+  ChevronRight,
   FileText,
   MessageCircle,
+  Phone,
+  Send,
 } from "lucide-react";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
@@ -17,14 +18,20 @@ import { OrderStatusBadge } from "@/components/admin/Badge";
 import { AdminBackLink } from "@/components/admin/AdminNav";
 import { OFFERS, bundleDiscountInr, bundleTierLabel } from "@/lib/config";
 import { orderConfirmationWaLink } from "@/lib/wa";
-import { asCourierProvider, COURIER_PROVIDER_LABEL, courierBookingRef } from "@/lib/couriers";
+import { courierBookingRef } from "@/lib/couriers";
 import { readRoutingState } from "@/lib/couriers/routing-state";
 import { ShipButton } from "./ShipButton";
 import OrderActions from "./OrderActions";
 import CodVerifyActions from "./CodVerifyActions";
 import FulfillmentPanel from "./FulfillmentPanel";
-import { TrackingPanel } from "./TrackingPanel";
+import { OrderShippingCard } from "./TrackingPanel";
 import { CourierPanel } from "./CourierPanel";
+import {
+  CopyTextButton,
+  HeaderCancelDisclosure,
+  ManualTrackingDisclosure,
+  RefundOrderButton,
+} from "./OrderQuickWidgets";
 import type { FulfillmentTarget } from "./actions";
 
 /** Forward-only fulfilment targets still available from the current status. */
@@ -67,17 +74,47 @@ export default async function AdminOrderDetail({
   const [order] = await db.select().from(orders).where(eq(orders.id, id));
   if (!order || !ctx.siteIds.includes(order.siteId)) notFound();
 
-  const [customer, customerOrderRows] = await Promise.all([
-    db
-      .select()
-      .from(customers)
-      .where(eq(customers.id, order.customerId))
-      .then((r) => r[0]),
-    db
-      .select({ status: orders.status, totalInr: orders.totalInr })
-      .from(orders)
-      .where(and(eq(orders.customerId, order.customerId), inArray(orders.siteId, ctx.siteIds))),
-  ]);
+  const [customer, customerOrderRows, orderEvents, packingVideos, notifs, couponRow] =
+    await Promise.all([
+      db
+        .select()
+        .from(customers)
+        .where(eq(customers.id, order.customerId))
+        .then((r) => r[0]),
+      db
+        .select({ status: orders.status, totalInr: orders.totalInr })
+        .from(orders)
+        .where(and(eq(orders.customerId, order.customerId), inArray(orders.siteId, ctx.siteIds))),
+      db
+        .select()
+        .from(events)
+        .where(eq(events.orderId, id))
+        .orderBy(desc(events.createdAt)),
+      db
+        .select()
+        .from(orderPackingVideos)
+        .where(eq(orderPackingVideos.orderId, id))
+        .orderBy(asc(orderPackingVideos.createdAt))
+        .catch(() => []),
+      db
+        .select({
+          template: notificationsOutbox.template,
+          channel: notificationsOutbox.channel,
+          deliveryStatus: notificationsOutbox.deliveryStatus,
+          sentAt: notificationsOutbox.sentAt,
+        })
+        .from(notificationsOutbox)
+        .where(eq(notificationsOutbox.orderId, id))
+        .orderBy(desc(notificationsOutbox.createdAt)),
+      order.couponCode
+        ? db
+            .select({ constraintSkuId: coupons.constraintSkuId })
+            .from(coupons)
+            .where(eq(coupons.code, order.couponCode))
+            .then((r) => r[0])
+        : Promise.resolve(undefined),
+    ]);
+
   const validSet = new Set<string>(VALID_ORDER_STATUSES);
   const paidSet = new Set<string>(PAID_STATUSES);
   const liveCustomerOrders = customerOrderRows.filter((o) => validSet.has(o.status)).length;
@@ -85,45 +122,10 @@ export default async function AdminOrderDetail({
     .filter((o) => paidSet.has(o.status))
     .reduce((sum, o) => sum + o.totalInr, 0);
 
-  const orderEvents = await db
-    .select()
-    .from(events)
-    .where(eq(events.orderId, id))
-    .orderBy(desc(events.createdAt));
-
-  const packingVideos = await db
-    .select()
-    .from(orderPackingVideos)
-    .where(eq(orderPackingVideos.orderId, id))
-    .orderBy(asc(orderPackingVideos.createdAt))
-    .catch(() => []);
-
-  const notifs = await db
-    .select({
-      template: notificationsOutbox.template,
-      channel: notificationsOutbox.channel,
-      deliveryStatus: notificationsOutbox.deliveryStatus,
-      sentAt: notificationsOutbox.sentAt,
-    })
-    .from(notificationsOutbox)
-    .where(eq(notificationsOutbox.orderId, id))
-    .orderBy(desc(notificationsOutbox.createdAt));
-
-  // A won-bargain coupon is SKU-bound, and its price is FINAL — order creation
-  // zeroes the prepaid + bundle discounts for it. The summary below must know
-  // that, or it back-solves a fictional split out of a discount that was never
-  // stacked (showed a real ₹799 bargain as "bundle ₹610 + prepaid ₹100 + ₹89").
-  const [couponRow] = order.couponCode
-    ? await db
-        .select({ constraintSkuId: coupons.constraintSkuId })
-        .from(coupons)
-        .where(eq(coupons.code, order.couponCode))
-    : [];
   const isBargainOrder = couponRow?.constraintSkuId != null;
-
   const items = order.items as OrderItem[];
-  const addr = order.shippingAddress as Record<string, string>;
-  // Shiprocket order id, or the Delhivery waybill (Delhivery has no order id).
+  const totalUnits = items.reduce((n, i) => n + i.qty, 0);
+  const addr = (order.shippingAddress ?? {}) as Record<string, string>;
   const bookingRef = courierBookingRef(order);
 
   const currentRank = FULFILLMENT_RANK[order.status] ?? 0;
@@ -142,6 +144,15 @@ export default async function AdminOrderDetail({
     (n) => n.deliveryStatus === "bounced" || n.deliveryStatus === "complained",
   );
 
+  const canRefund =
+    !!order.razorpayPaymentId &&
+    order.paymentStatus !== "REFUNDED" &&
+    order.status !== "REFUNDED";
+  const onlineCapturedInr =
+    order.paymentMethod === "COD" && order.confirmationFeeInr > 0
+      ? order.confirmationFeeInr
+      : order.totalInr;
+
   const orderBucket = bucketOfStatus(order.status);
   const fallbackOrdersHref =
     orderBucket === "failed"
@@ -156,352 +167,480 @@ export default async function AdminOrderDetail({
         ? "Pending orders"
         : "Orders";
 
-  return (
-    <div className="space-y-3 sm:space-y-4">
-      {/* Back + header */}
-      <AdminBackLink fallbackHref={fallbackOrdersHref} fallbackLabel={fallbackOrdersLabel} className="mb-0" />
+  // Smart payment summary pill
+  const paymentSummaryText = (() => {
+    if (order.paymentMethod === "COD" && order.confirmationFeeInr > 0) {
+      const dueInr = Math.max(0, order.totalInr - order.confirmationFeeInr);
+      return order.paymentStatus === "CAPTURED"
+        ? `COD · ${formatINR(order.confirmationFeeInr)} Paid / ${formatINR(dueInr)} Due`
+        : `COD · ${order.paymentStatus} · ${formatINR(order.totalInr)}`;
+    }
+    if (order.paymentMethod === "COD") {
+      return order.status === "DELIVERED"
+        ? `COD · ${formatINR(order.totalInr)} Collected`
+        : `COD · ${formatINR(order.totalInr)} Due`;
+    }
+    return `${order.paymentMethod} · ${order.paymentStatus === "CAPTURED" ? "Paid" : order.paymentStatus}`;
+  })();
 
-      <div className="flex items-start justify-between gap-3 flex-wrap">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-            <h1 className="font-display text-lg sm:text-2xl font-bold text-brand-ink font-mono break-all">
+  const canShowShipButton =
+    (order.status === "PAID" || (order.status === "PACKED" && !order.awbCode)) &&
+    !readRoutingState(order.courierRouting).held;
+
+  // Customer contact helpers
+  const displayCustomerName = customer?.name ?? addr.fullName ?? "Customer";
+  const displayPhone = customer?.phone ?? addr.phone ?? "";
+  const rawPhoneDigits = displayPhone.replace(/\D/g, "");
+  const cleanWaPhone =
+    rawPhoneDigits.length === 10
+      ? `91${rawPhoneDigits}`
+      : rawPhoneDigits.length >= 11
+        ? rawPhoneDigits
+        : "";
+  const directWaHref = cleanWaPhone ? `https://wa.me/${cleanWaPhone}` : null;
+  const confirmWaHref = orderConfirmationWaLink(order, displayPhone, displayCustomerName);
+  const initials = getInitials(displayCustomerName);
+  const copyAddressText = [
+    addr.fullName,
+    addr.line1,
+    addr.line2,
+    [addr.city, addr.state, addr.pincode].filter(Boolean).join(", "),
+    addr.phone ? `Phone: ${addr.phone}` : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+  // Pre-build Courier & Activity tabs for the unified Shipping & Live Tracking card
+  const courierTabNode = (
+    <CourierPanel
+      order={order}
+      embedded
+      manualTrackingSlot={
+        <ManualTrackingDisclosure
+          orderId={order.id}
+          awbCode={order.awbCode}
+          courierName={order.courierName}
+          trackingUrl={order.trackingUrl}
+        />
+      }
+    />
+  );
+
+  const activityTabNode = (
+    <div className="space-y-4">
+      {notifs.length > 0 && (
+        <div className="space-y-2">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-admin-muted">
+            Customer Notifications
+          </div>
+          <ul className="divide-y divide-admin-line rounded-xl border border-admin-line bg-admin-subtle/40 px-3.5">
+            {notifs.map((n, i) => (
+              <li key={i} className="flex items-center justify-between gap-3 py-2 text-xs sm:text-[13px]">
+                <span className="text-brand-ink">
+                  {n.template}{" "}
+                  <span className="font-mono text-[11px] uppercase text-admin-muted">
+                    · {n.channel}
+                  </span>
+                </span>
+                <div className="flex items-center gap-2 shrink-0">
+                  {n.sentAt && (
+                    <span className="hidden sm:inline font-mono text-[11px] text-admin-muted tabular-nums">
+                      {formatIST(n.sentAt)}
+                    </span>
+                  )}
+                  <DeliveryBadge status={n.deliveryStatus} />
+                </div>
+              </li>
+            ))}
+          </ul>
+          {notifBounced && (
+            <p className="rounded-lg bg-tone-neg-bg border border-red-200 px-3 py-2 text-xs text-tone-neg font-medium">
+              A confirmation message bounced or failed delivery — please follow up via WhatsApp or phone.
+            </p>
+          )}
+        </div>
+      )}
+
+      <div className="space-y-2">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-admin-muted">
+          Audit &amp; Event Log ({orderEvents.length})
+        </div>
+        {orderEvents.length === 0 ? (
+          <p className="text-xs text-admin-muted">No order events recorded yet.</p>
+        ) : (
+          <ul className="space-y-2 text-xs">
+            {orderEvents.map((e) => (
+              <li
+                key={e.id}
+                className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-3 rounded-lg border border-admin-line bg-admin-subtle/35 px-3 py-2"
+              >
+                <div className="flex items-baseline gap-2 min-w-0">
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-brand-ink shrink-0">
+                    {e.type}
+                  </span>
+                  <span className="text-admin-muted truncate">
+                    {summarizeEventPayload(e.payload)}
+                  </span>
+                </div>
+                <span className="font-mono text-[11px] text-admin-muted tabular-nums shrink-0">
+                  {formatIST(e.createdAt)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="space-y-4 sm:space-y-5">
+      {/* 1. COMPACT STITCH HEADER BAR */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <AdminBackLink
+            fallbackHref={fallbackOrdersHref}
+            fallbackLabel={fallbackOrdersLabel}
+            className="mb-0"
+          />
+          <span className="font-mono text-xs text-admin-muted">
+            Placed {formatIST(order.placedAt)}
+            <span className="hidden sm:inline"> · Site: {order.siteId}</span>
+          </span>
+        </div>
+
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 min-w-0">
+            <h1 className="font-mono text-xl sm:text-2xl font-bold tracking-tight text-brand-ink break-all">
               {order.id}
             </h1>
             <OrderStatusBadge status={order.status} />
-            <span className="bg-brand-cream text-brand-ink-soft text-[10px] font-mono uppercase tracking-widest font-semibold px-2 py-1 rounded-full border border-brand-line">
-              {order.paymentMethod} · {order.paymentStatus}
+            <span className="inline-flex items-center rounded-full bg-admin-subtle border border-admin-line px-2.5 py-0.5 font-mono text-[11px] font-medium text-brand-ink">
+              {paymentSummaryText}
             </span>
+
+            {/* Inline Horizontal Stepper Pill */}
+            <InlineStepperPill order={order} terminal={terminal} />
           </div>
-          {/* Site id is admin plumbing — desktop only */}
-          <p className="text-xs sm:text-sm text-brand-ink-soft mt-0.5 sm:mt-1">
-            Placed {formatIST(order.placedAt)}
-            <span className="hidden sm:inline"> · Site: {order.siteId}</span>
-          </p>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              href={`/admin/orders/${order.id}/invoice`}
+              target="_blank"
+              rel="noopener"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-admin-line bg-white hover:border-brand-ink px-3 py-1.5 text-xs font-semibold text-brand-ink transition-colors"
+            >
+              <FileText size={13} aria-hidden />
+              Print invoice
+            </Link>
+            {canCancel && <HeaderCancelDisclosure orderId={order.id} />}
+          </div>
         </div>
-        <Link
-          href={`/admin/orders/${order.id}/invoice`}
-          target="_blank"
-          rel="noopener"
-          className="shrink-0 inline-flex items-center gap-1.5 bg-white border border-brand-line hover:border-brand-ink text-brand-ink text-xs font-semibold px-3 py-2 rounded-lg transition-colors"
-        >
-          <FileText size={13} /> Print invoice
-        </Link>
       </div>
 
-      {/* Status progress — visible at a glance, no scroll */}
-      <ProgressStrip order={order} terminal={terminal} />
+      {/* Conditional COD Verification Top Banner */}
+      {isCodPending && <CodVerifyActions orderId={order.id} />}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4 items-start">
-        {/* ── Main column ── */}
-        <div className="lg:col-span-2 space-y-3 sm:space-y-4">
-          {/* Items + totals */}
-          <div className="bg-white rounded-2xl border border-brand-line p-3 sm:p-5">
-            <h2 className="font-semibold text-brand-ink mb-2 sm:mb-3 text-sm sm:text-base">
-              Items{" "}
-              <span className="text-brand-ink-soft font-normal text-xs sm:text-sm">
-                · {items.reduce((n, i) => n + i.qty, 0)} unit
-                {items.reduce((n, i) => n + i.qty, 0) === 1 ? "" : "s"}
+      {/* 2. 12-COLUMN WORKSPACE (Left Primary 8 cols / Right Sticky Rail 4 cols) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+        {/* ── LEFT PRIMARY COLUMN ── */}
+        <div className="lg:col-span-8 space-y-4 sm:space-y-5 min-w-0">
+          {/* CARD 1: Order Summary & Payment */}
+          <section className="rounded-xl border border-admin-line bg-white p-4 sm:p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-[15px] font-semibold leading-5 text-brand-ink">
+                Order Summary &amp; Payment
+              </h2>
+              <span className="font-mono text-xs text-admin-muted">
+                {totalUnits} item{totalUnits === 1 ? "" : "s"}
               </span>
-            </h2>
-            <ul className="space-y-2 sm:space-y-3">
+            </div>
+
+            {/* Line Items */}
+            <ul className="space-y-2">
               {items.map((item, idx) => (
                 <li
                   key={`${item.skuId}-${item.variantSlug ?? "default"}-${idx}`}
-                  className="flex items-center gap-2.5 sm:gap-3"
+                  className="flex items-center justify-between gap-3 rounded-xl bg-admin-subtle/65 border border-admin-line/80 p-3"
                 >
-                  {item.image && (
-                    <div className="relative w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-lg overflow-hidden border border-brand-line bg-brand-cream">
-                      <Image src={item.image} alt={item.name} fill sizes="48px" className="object-cover" />
-                    </div>
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <div className="font-semibold text-brand-ink text-sm truncate">{item.name}</div>
-                    <div className="text-[11px] sm:text-xs text-brand-ink-soft mt-0.5">
-                      {item.skuId}
-                      {item.variantSlug ? ` · ${item.variantSlug}` : ""} · ×{item.qty} · {formatINR(item.unitPriceInr)}
+                  <div className="flex items-center gap-3 min-w-0">
+                    {item.image && (
+                      <div className="relative w-[52px] h-[52px] shrink-0 rounded-lg overflow-hidden border border-admin-line bg-white">
+                        <Image
+                          src={item.image}
+                          alt={item.name}
+                          fill
+                          sizes="52px"
+                          className="object-cover"
+                        />
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <div className="font-medium text-brand-ink text-sm truncate">
+                        {item.name}
+                      </div>
+                      <div className="font-mono text-xs text-admin-muted mt-0.5 truncate">
+                        {item.skuId}
+                        {item.variantSlug ? ` · ${item.variantSlug}` : ""} · Qty {item.qty} ×{" "}
+                        {formatINR(item.unitPriceInr)}
+                      </div>
                     </div>
                   </div>
-                  <div className="font-semibold text-brand-ink tabular-nums text-sm">
+                  <span className="font-mono text-sm font-semibold text-brand-ink tabular-nums shrink-0">
                     {formatINR(item.lineTotalInr)}
-                  </div>
+                  </span>
                 </li>
               ))}
             </ul>
 
-            <div className="border-t border-brand-line mt-3 pt-2.5 sm:mt-4 sm:pt-3 space-y-1 sm:space-y-1.5 text-[13px] sm:text-sm text-brand-ink">
+            {/* Financial Breakdown */}
+            <div className="space-y-1.5 pt-1 text-[13px] text-brand-ink">
               <Row label="Subtotal" value={formatINR(order.subtotalInr)} />
-              <Row label="Shipping" value={order.shippingInr === 0 ? "FREE" : formatINR(order.shippingInr)} />
-              {order.codFeeInr > 0 && <Row label="COD fee" value={formatINR(order.codFeeInr)} />}
-              {order.discountInr > 0 && (() => {
-                const cartQty = items.reduce((n, i) => n + i.qty, 0);
-                // Bargain price is final: nothing stacks, so the whole discount IS the coupon.
-                const prepaidBonus = isBargainOrder
-                  ? 0
-                  : order.paymentMethod !== "COD"
-                    ? OFFERS.prepaidDiscountINR
-                    : 0;
-                const bundleBonus = isBargainOrder
-                  ? 0
-                  : bundleDiscountInr(cartQty, order.subtotalInr);
-                const bundleName = bundleTierLabel(cartQty);
-                const couponBonus = Math.max(0, order.discountInr - prepaidBonus - bundleBonus);
-                return (
-                  <>
-                    {bundleBonus > 0 && <Row label={`Bundle offer${bundleName ? ` (${bundleName})` : ""}`} value={`-${formatINR(bundleBonus)}`} green />}
-                    {prepaidBonus > 0 && <Row label="Prepaid (pay-online) discount" value={`-${formatINR(prepaidBonus)}`} green />}
-                    {couponBonus > 0 && (
-                      <Row
-                        label={
-                          order.couponCode
-                            ? `Coupon (${order.couponCode})${isBargainOrder ? " · negotiated price" : ""}`
-                            : "Coupon"
-                        }
-                        value={`-${formatINR(couponBonus)}`}
-                        green
-                      />
-                    )}
-                  </>
-                );
-              })()}
-              <div className="flex justify-between font-bold text-base text-brand-ink pt-2 border-t border-brand-line mt-2">
-                <span>Total</span>
-                <span className="tabular-nums">{formatINR(order.totalInr)}</span>
+              <Row
+                label="Shipping"
+                value={order.shippingInr === 0 ? "FREE" : formatINR(order.shippingInr)}
+                green={order.shippingInr === 0}
+              />
+              {order.codFeeInr > 0 && <Row label="COD Fee" value={formatINR(order.codFeeInr)} />}
+              {order.discountInr > 0 &&
+                (() => {
+                  const prepaidBonus = isBargainOrder
+                    ? 0
+                    : order.paymentMethod !== "COD"
+                      ? OFFERS.prepaidDiscountINR
+                      : 0;
+                  const bundleBonus = isBargainOrder
+                    ? 0
+                    : bundleDiscountInr(totalUnits, order.subtotalInr);
+                  const bundleName = bundleTierLabel(totalUnits);
+                  const couponBonus = Math.max(0, order.discountInr - prepaidBonus - bundleBonus);
+                  return (
+                    <>
+                      {bundleBonus > 0 && (
+                        <Row
+                          label={`Bundle offer${bundleName ? ` (${bundleName})` : ""}`}
+                          value={`-${formatINR(bundleBonus)}`}
+                          green
+                        />
+                      )}
+                      {prepaidBonus > 0 && (
+                        <Row
+                          label="Prepaid (pay-online) discount"
+                          value={`-${formatINR(prepaidBonus)}`}
+                          green
+                        />
+                      )}
+                      {couponBonus > 0 && (
+                        <Row
+                          label={
+                            order.couponCode
+                              ? `Coupon (${order.couponCode})${isBargainOrder ? " · negotiated price" : ""}`
+                              : "Coupon"
+                          }
+                          value={`-${formatINR(couponBonus)}`}
+                          green
+                        />
+                      )}
+                    </>
+                  );
+                })()}
+
+              <div className="flex items-center justify-between rounded-lg bg-admin-subtle/80 px-3.5 py-2.5 mt-2">
+                <span className="text-sm font-semibold text-brand-ink">Total</span>
+                <span className="font-mono text-base font-bold text-brand-ink tabular-nums">
+                  {formatINR(order.totalInr)}
+                </span>
               </div>
             </div>
 
+            {/* Inline COD Split Pills */}
             {order.paymentMethod === "COD" && order.confirmationFeeInr > 0 && (
-              <div className="mt-4 rounded-xl border border-brand-line bg-brand-cream p-3.5">
-                <div className="text-[11px] font-mono uppercase tracking-widest text-brand-ink-soft mb-2.5">
-                  COD payment split
-                </div>
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between items-center">
-                    <span className="flex items-center gap-1.5 text-brand-ink">
-                      <span className="inline-block w-2 h-2 rounded-full bg-success" aria-hidden />
-                      Paid online (confirmation)
-                    </span>
-                    <span className="tabular-nums font-semibold text-success">
-                      {formatINR(order.confirmationFeeInr)}
-                      {order.paymentStatus === "CAPTURED" ? " ✓" : ""}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center pt-2 border-t border-brand-line">
-                    <span className="flex items-center gap-1.5 font-semibold text-brand-ink">
-                      <span className="inline-block w-2 h-2 rounded-full bg-brand-red" aria-hidden />
-                      Collect on delivery (cash)
-                    </span>
-                    <span className="tabular-nums font-bold text-brand-ink text-base">
-                      {formatINR(order.totalInr - order.confirmationFeeInr)}
-                    </span>
-                  </div>
-                </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-xs font-medium border ${
+                    order.paymentStatus === "CAPTURED"
+                      ? "bg-tone-pos-bg text-tone-pos border-emerald-200/80"
+                      : "bg-admin-subtle text-brand-ink-soft border-admin-line"
+                  }`}
+                >
+                  Paid online: {formatINR(order.confirmationFeeInr)}
+                  {order.paymentStatus === "CAPTURED" ? " ✓" : ` (${order.paymentStatus})`}
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-tone-warn-bg text-tone-warn border border-amber-200/80 px-3 py-1 font-mono text-xs font-semibold">
+                  Collect on delivery: {formatINR(order.totalInr - order.confirmationFeeInr)}
+                </span>
               </div>
             )}
-          </div>
 
-          {/* Fulfillment refs + create-shipment */}
-          <div className="bg-white rounded-2xl border border-brand-line p-3 sm:p-5">
-            <h2 className="font-semibold text-brand-ink mb-2 sm:mb-3 text-sm sm:text-base">Fulfillment</h2>
-            <dl className="text-[13px] sm:text-sm grid sm:grid-cols-2 gap-x-6 gap-y-1 sm:gap-y-1.5">
-              {/* Booking ref (labelled with the provider that holds it) + Method
-                  (already in the header badge) are desktop-only — mobile keeps
-                  just AWB + courier */}
-              {/* A Delhivery booking's ref IS its AWB — shown once, below. */}
-              {asCourierProvider(order.courierProvider) !== "delhivery" && (
-                <Field label={COURIER_PROVIDER_LABEL[asCourierProvider(order.courierProvider)]} value={bookingRef} className="hidden sm:flex" />
-              )}
-              <Field label="AWB" value={order.awbCode} mono />
-              <Field label="Courier" value={order.courierName} />
-              <Field label="Method" value={order.paymentMethod} className="hidden sm:flex" />
-            </dl>
-            {order.trackingUrl && (
-              <a
-                href={order.trackingUrl}
-                target="_blank"
-                rel="noopener"
-                className="mt-3 inline-flex items-center gap-1.5 text-sm text-brand-red hover:underline font-semibold"
-              >
-                Courier tracking <ExternalLink size={12} />
-              </a>
-            )}
-            {/* A held order is booked from the Courier panel (staff pick the provider). */}
-            {(order.status === "PAID" || (order.status === "PACKED" && !order.awbCode)) && !readRoutingState(order.courierRouting).held && (
-              <div className="pt-3 mt-3 border-t border-brand-line">
-                <ShipButton orderId={order.id} hasShipment={!!bookingRef} />
+            {/* Progressive Disclosure: Payment Gateway References + Refund */}
+            <details className="group pt-0.5">
+              <summary className="inline-flex items-center gap-1.5 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-xs font-medium text-admin-muted hover:text-brand-ink select-none">
+                <ChevronRight
+                  size={14}
+                  aria-hidden
+                  className="shrink-0 transition-transform duration-150 group-open:rotate-90"
+                />
+                <span>Payment gateway references</span>
+              </summary>
+              <div className="mt-2.5 rounded-xl bg-admin-subtle/65 border border-admin-line p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-xs">
+                  <Field label="Method" value={order.paymentMethod} />
+                  <Field label="Status" value={order.paymentStatus} />
+                  <Field label="Razorpay Order" value={order.razorpayOrderId} mono />
+                  <Field label="Payment ID" value={order.razorpayPaymentId} mono />
+                </dl>
+                {canRefund && (
+                  <RefundOrderButton
+                    orderId={order.id}
+                    refundAmountLabel={formatINR(onlineCapturedInr)}
+                  />
+                )}
               </div>
-            )}
-          </div>
+            </details>
+          </section>
 
-          {/* Courier booking: provider, routing verdict, quoted vs billed, staff controls */}
-          <CourierPanel order={order} />
-
-          {/* Courier tracking: status, last scan, estimate, sync health, exceptions, timeline */}
-          <TrackingPanel orderId={order.id} />
-
-          {/* Payment refs — method/status already sit in the header badge and
-              the Razorpay ids are look-up data, so on mobile the whole card
-              collapses to one row; desktop keeps the open card. */}
-          <details className="sm:hidden bg-white rounded-2xl border border-brand-line group">
-            <summary className="flex items-center justify-between cursor-pointer list-none px-3 py-3 font-semibold text-brand-ink text-sm">
-              <span>Payment refs</span>
-              <span className="text-xs text-brand-ink-soft group-open:hidden">Show</span>
-              <span className="text-xs text-brand-ink-soft hidden group-open:inline">Hide</span>
-            </summary>
-            <dl className="text-[13px] px-3 pb-3 border-t border-brand-line pt-2.5 grid gap-y-1">
-              <Field label="Method" value={order.paymentMethod} />
-              <Field label="Status" value={order.paymentStatus} />
-              <Field label="Razorpay order" value={order.razorpayOrderId} mono />
-              <Field label="Razorpay payment" value={order.razorpayPaymentId} mono />
-            </dl>
-          </details>
-          <div className="hidden sm:block bg-white rounded-2xl border border-brand-line p-5">
-            <h2 className="font-semibold text-brand-ink mb-3">Payment</h2>
-            <dl className="text-sm grid sm:grid-cols-2 gap-x-6 gap-y-1.5">
-              <Field label="Method" value={order.paymentMethod} />
-              <Field label="Status" value={order.paymentStatus} />
-              <Field label="Razorpay order" value={order.razorpayOrderId} mono />
-              <Field label="Razorpay payment" value={order.razorpayPaymentId} mono />
-            </dl>
-          </div>
-
-          {/* Notifications */}
-          {notifs.length > 0 && (
-            <div className="bg-white rounded-2xl border border-brand-line p-3 sm:p-5">
-              <h2 className="font-semibold text-brand-ink mb-2 sm:mb-3 text-sm sm:text-base">Notifications</h2>
-              <ul className="space-y-1.5 sm:space-y-2 text-[13px] sm:text-sm">
-                {notifs.map((n, i) => (
-                  <li key={i} className="flex items-center justify-between gap-3">
-                    <span className="text-brand-ink-soft">
-                      {n.template} <span className="text-[11px] font-mono uppercase">· {n.channel}</span>
-                    </span>
-                    <DeliveryBadge status={n.deliveryStatus} />
-                  </li>
-                ))}
-              </ul>
-              {notifBounced && (
-                <p className="mt-3 text-xs text-brand-red font-medium">
-                  ⚠️ A confirmation didn&rsquo;t reach the customer — follow up by phone/WhatsApp.
-                </p>
-              )}
-            </div>
-          )}
-
-          {/* Event log — collapsed by default to save space */}
-          <details className="bg-white rounded-2xl border border-brand-line group">
-            <summary className="flex items-center justify-between cursor-pointer list-none px-3 sm:px-5 py-3 sm:py-3.5 font-semibold text-brand-ink">
-              <span>
-                Event log{" "}
-                <span className="text-brand-ink-soft font-normal text-sm">· {orderEvents.length}</span>
-              </span>
-              <span className="text-xs text-brand-ink-soft group-open:hidden">Show</span>
-              <span className="text-xs text-brand-ink-soft hidden group-open:inline">Hide</span>
-            </summary>
-            <div className="px-3 sm:px-5 pb-4 border-t border-brand-line pt-3">
-              {orderEvents.length === 0 ? (
-                <p className="text-sm text-brand-ink-soft">No events yet.</p>
-              ) : (
-                <ul className="space-y-2 text-xs">
-                  {orderEvents.map((e) => (
-                    <li key={e.id} className="flex items-baseline gap-3 border-l-2 border-brand-line pl-3">
-                      <span className="font-mono text-brand-ink-soft shrink-0">
-                        {formatIST(e.createdAt, { timeStyle: "medium", hour12: false })}
-                      </span>
-                      <span className="font-mono font-semibold text-brand-ink uppercase tracking-wider shrink-0">
-                        {e.type}
-                      </span>
-                      <span className="text-brand-ink-soft truncate">
-                        {typeof e.payload === "object" && e.payload ? JSON.stringify(e.payload).slice(0, 80) : ""}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </details>
-        </div>
-
-        {/* ── Sticky rail: actions + customer + address ── */}
-        <div className="space-y-3 sm:space-y-4 lg:sticky lg:top-[4.5rem] self-start">
-          {isCodPending && <CodVerifyActions orderId={order.id} />}
-
+          {/* CARD 2: Fulfilment & QC Packing Proof */}
           <FulfillmentPanel
             orderId={order.id}
-            awbCode={order.awbCode}
-            courierName={order.courierName}
-            trackingUrl={order.trackingUrl}
             nextTargets={nextTargets}
-            canCancel={canCancel}
             initialVideos={packingVideos}
-            customerPhone={customer?.phone ?? addr?.phone ?? null}
-            customerName={customer?.name ?? addr?.fullName ?? null}
+            customerPhone={displayPhone || null}
+            customerName={displayCustomerName}
+            shipAction={
+              canShowShipButton ? (
+                <ShipButton orderId={order.id} hasShipment={!!bookingRef} />
+              ) : undefined
+            }
           />
 
-          {customer && (
-            <div className="bg-white rounded-2xl border border-brand-line p-3 sm:p-5">
-              <h2 className="font-semibold text-brand-ink mb-2 sm:mb-3 text-sm sm:text-base">Customer</h2>
-              <div className="text-[13px] sm:text-sm text-brand-ink space-y-0.5">
-                <div className="font-semibold">{customer.name ?? addr.fullName}</div>
-                <div className="text-brand-ink-soft">{customer.phone}</div>
-                {customer.email && <div className="text-brand-ink-soft break-all">{customer.email}</div>}
-                <Link
-                  href={`/admin/customers/${customer.id}`}
-                  className="inline-block text-xs text-brand-red hover:underline mt-1"
-                >
-                  {liveCustomerOrders} order{liveCustomerOrders === 1 ? "" : "s"} · {formatINR(liveCustomerLtv)} lifetime →
-                </Link>
-              </div>
-              {(() => {
-                const waHref = orderConfirmationWaLink(
-                  order,
-                  customer.phone ?? addr.phone,
-                  customer.name ?? addr.fullName,
-                );
-                return waHref ? (
-                  <a
-                    href={waHref}
-                    target="_blank"
-                    rel="noopener"
-                    className="mt-3 w-full inline-flex items-center justify-center gap-1.5 bg-whatsapp-green hover:bg-whatsapp-green-hover text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
-                  >
-                    <MessageCircle size={14} /> Send confirmation
-                  </a>
-                ) : null;
-              })()}
-
-              <div className="mt-2.5 pt-2.5 sm:mt-3 sm:pt-3 border-t border-brand-line text-[13px] sm:text-sm text-brand-ink-soft leading-relaxed">
-                <div className="text-[11px] font-mono uppercase tracking-widest text-brand-ink-soft mb-1">
-                  Ship to
-                </div>
-                <span className="text-brand-ink font-medium">{addr.fullName}</span>
-                <br />
-                {addr.line1}
-                {addr.line2 && (<><br />{addr.line2}</>)}
-                <br />
-                {addr.city}, {addr.state} {addr.pincode}
-                <br />
-                {addr.phone}
-              </div>
-            </div>
-          )}
-
-          <OrderActions
-            orderId={order.id}
-            initialNotes={order.notes}
-            canRefund={
-              !!order.razorpayPaymentId &&
-              order.paymentStatus !== "REFUNDED" &&
-              order.status !== "REFUNDED"
-            }
-            refundAmountLabel={formatINR(order.totalInr)}
+          {/* CARD 3: Unified Shipping, Courier & Activity Tabs */}
+          <OrderShippingCard
+            order={order}
+            courierTab={courierTabNode}
+            activityTab={activityTabNode}
+            activityCount={notifs.length + orderEvents.length}
+            hasBouncedNotif={notifBounced}
           />
         </div>
+
+        {/* ── RIGHT STICKY RAIL ── */}
+        <aside className="lg:col-span-4 lg:sticky lg:top-[4.5rem] space-y-4 sm:space-y-5 min-w-0">
+          {/* CARD 4: Customer & Delivery Address */}
+          <section className="rounded-xl border border-admin-line bg-white p-4 sm:p-5 space-y-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <div
+                aria-hidden
+                className="w-10 h-10 rounded-full bg-admin-subtle border border-admin-line flex items-center justify-center font-semibold text-sm text-brand-ink shrink-0"
+              >
+                {initials}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="font-semibold text-brand-ink text-sm truncate">
+                  {displayCustomerName}
+                </div>
+                {customer ? (
+                  <Link
+                    href={`/admin/customers/${customer.id}`}
+                    className="block font-mono text-xs text-brand-red hover:underline truncate mt-0.5"
+                  >
+                    {liveCustomerOrders} order{liveCustomerOrders === 1 ? "" : "s"} ·{" "}
+                    {formatINR(liveCustomerLtv)} lifetime →
+                  </Link>
+                ) : (
+                  <span className="block text-xs text-admin-muted">{displayPhone}</span>
+                )}
+                {customer?.email && (
+                  <div className="text-xs text-admin-muted truncate mt-0.5">
+                    {customer.email}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Quick Contact Action Pills */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {displayPhone && (
+                <a
+                  href={`tel:${displayPhone}`}
+                  className="inline-flex items-center gap-1 rounded-full bg-admin-subtle border border-admin-line hover:border-brand-ink px-3 py-1 text-xs font-medium text-brand-ink transition-colors"
+                >
+                  <Phone size={12} aria-hidden />
+                  Call
+                </a>
+              )}
+              {directWaHref && (
+                <a
+                  href={directWaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full bg-tone-pos-bg border border-emerald-200/80 hover:opacity-90 px-3 py-1 text-xs font-semibold text-tone-pos transition-opacity"
+                >
+                  <MessageCircle size={12} aria-hidden />
+                  WhatsApp
+                </a>
+              )}
+              {confirmWaHref && (
+                <a
+                  href={confirmWaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full bg-admin-subtle border border-admin-line hover:border-brand-ink px-3 py-1 text-xs font-medium text-brand-ink transition-colors"
+                >
+                  <Send size={11} aria-hidden />
+                  Send Confirmation
+                </a>
+              )}
+            </div>
+
+            {/* SHIP TO Address Sub-box with Copy Button */}
+            <div className="rounded-xl bg-admin-subtle/75 border border-admin-line p-3.5 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-admin-muted">
+                  Ship To
+                </span>
+                <CopyTextButton
+                  text={copyAddressText}
+                  label="Copy"
+                  title="Copy full delivery address"
+                />
+              </div>
+              <div className="text-[13px] text-brand-ink leading-relaxed">
+                <span className="font-semibold">{addr.fullName}</span>
+                {addr.line1 && (
+                  <>
+                    <br />
+                    {addr.line1}
+                  </>
+                )}
+                {addr.line2 && (
+                  <>
+                    <br />
+                    {addr.line2}
+                  </>
+                )}
+                <br />
+                {[addr.city, addr.state].filter(Boolean).join(", ")}{" "}
+                <span className="font-mono">{addr.pincode}</span>
+                {addr.phone && (
+                  <>
+                    <br />
+                    <span className="font-mono text-xs text-brand-ink-soft">{addr.phone}</span>
+                  </>
+                )}
+              </div>
+            </div>
+          </section>
+
+          {/* CARD 5: Operator Notes */}
+          <OrderActions orderId={order.id} initialNotes={order.notes} />
+        </aside>
       </div>
     </div>
   );
 }
 
-/** Horizontal Placed→Paid→Packed→Shipped→Delivered progress with IST dates. */
-function ProgressStrip({
+/** Compact inline horizontal stepper pill replacing the old 110px progress box. */
+function InlineStepperPill({
   order,
   terminal,
 }: {
@@ -517,64 +656,86 @@ function ProgressStrip({
   terminal: boolean;
 }) {
   const steps = [
-    { label: "Placed", at: order.placedAt },
-    { label: "Paid", at: order.paidAt },
-    { label: "Packed", at: order.packedAt },
-    { label: "Shipped", at: order.shippedAt },
-    { label: "Delivered", at: order.deliveredAt },
+    { key: "PLACED", label: "Placed", at: order.placedAt },
+    { key: "PAID", label: "Paid", at: order.paidAt },
+    { key: "PACKED", label: "Packed", at: order.packedAt },
+    { key: "SHIPPED", label: "Shipped", at: order.shippedAt },
+    { key: "DELIVERED", label: "Delivered", at: order.deliveredAt },
   ];
+
+  // Find the furthest completed step index so we can highlight it as active when not delivered/terminal
+  let lastDoneIdx = -1;
+  steps.forEach((s, idx) => {
+    if (s.at) lastDoneIdx = idx;
+  });
+
   return (
-    <div className="bg-white rounded-2xl border border-brand-line px-2 py-2.5 sm:px-4 sm:py-4 overflow-x-auto no-scrollbar">
-      {/* All 5 steps fit 375px without scrolling: smaller dots + labels and
-          no per-step dates on mobile (dates return at sm:). */}
-      <ol className="flex items-start sm:min-w-[420px]">
-        {steps.map((s, i) => {
-          const done = !!s.at;
-          const nextDone = i < steps.length - 1 && !!steps[i + 1].at;
-          return (
-            <li key={s.label} className="relative flex-1 last:flex-none flex flex-col items-center px-0.5 sm:px-1">
-              {i < steps.length - 1 && (
-                <span
-                  className={`absolute top-2.5 sm:top-3 left-1/2 h-0.5 w-full ${nextDone ? "bg-success" : "bg-brand-line"}`}
-                  aria-hidden
-                />
-              )}
-              <span
-                className={`relative z-10 grid place-items-center h-5 w-5 sm:h-6 sm:w-6 rounded-full ${
-                  done ? "bg-success text-white" : "bg-brand-cream border border-brand-line text-brand-ink-soft"
-                }`}
-              >
-                {done ? <Check size={12} /> : <span className="h-1.5 w-1.5 rounded-full bg-brand-ink-soft/40" />}
-              </span>
-              <span className={`mt-1 sm:mt-1.5 text-[10px] sm:text-[11px] font-semibold ${done ? "text-brand-ink" : "text-brand-ink-soft"}`}>
+    <div className="inline-flex items-center gap-1.5 overflow-x-auto no-scrollbar rounded-full bg-admin-subtle/85 border border-admin-line px-3 py-1 text-[11px]">
+      {steps.map((s, i) => {
+        const done = !!s.at;
+        const isCurrentActive =
+          !terminal && done && i === lastDoneIdx && order.status !== "DELIVERED";
+        const titleText = s.at ? `${s.label}: ${formatIST(s.at)}` : s.label;
+
+        return (
+          <span key={s.key} className="inline-flex items-center gap-1.5 shrink-0" title={titleText}>
+            {i > 0 && <span className="text-admin-line-strong" aria-hidden>→</span>}
+            {isCurrentActive ? (
+              <span className="inline-flex items-center gap-1 font-semibold text-brand-ink">
+                <span className="h-1.5 w-1.5 rounded-full bg-brand-red" aria-hidden />
                 {s.label}
               </span>
-              <span className="hidden sm:block text-[10px] text-brand-ink-soft tabular-nums h-3.5">
-                {s.at ? formatIST(s.at, { day: "2-digit", month: "short" }) : ""}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
+            ) : done ? (
+              <span className="font-medium text-tone-pos">{s.label} ✓</span>
+            ) : (
+              <span className="text-admin-muted">{s.label}</span>
+            )}
+          </span>
+        );
+      })}
       {terminal && (
-        <p className="mt-3 pt-3 border-t border-brand-line text-xs font-semibold text-brand-red">
-          {order.status === "REFUNDED"
-            ? "Order refunded"
-            : `Order cancelled${order.cancelledAt ? ` · ${formatIST(order.cancelledAt)}` : ""}`}
-        </p>
+        <>
+          <span className="text-admin-line-strong" aria-hidden>·</span>
+          <span className="font-semibold text-tone-neg shrink-0">
+            {order.status === "REFUNDED"
+              ? "Refunded"
+              : `Cancelled${order.cancelledAt ? ` (${formatIST(order.cancelledAt, { day: "2-digit", month: "short" })})` : ""}`}
+          </span>
+        </>
       )}
     </div>
   );
 }
 
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "CU";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function summarizeEventPayload(payload: unknown): string {
+  if (!payload || typeof payload !== "object") return "";
+  const rec = payload as Record<string, unknown>;
+  const pairs: string[] = [];
+  for (const [k, v] of Object.entries(rec)) {
+    if (v == null || v === "") continue;
+    if (typeof v === "string" || typeof v === "number" || typeof v === "boolean") {
+      pairs.push(`${k}: ${String(v)}`);
+    }
+  }
+  if (pairs.length > 0) return pairs.join(" · ").slice(0, 120);
+  return JSON.stringify(payload).slice(0, 100);
+}
+
 function DeliveryBadge({ status }: { status: string }) {
   const map: Record<string, { bg: string; fg: string; label: string }> = {
-    delivered: { bg: "bg-success/15", fg: "text-success", label: "Delivered" },
-    sent: { bg: "bg-blue-100", fg: "text-blue-700", label: "Sent" },
-    delayed: { bg: "bg-amber-100", fg: "text-amber-700", label: "Delayed" },
-    bounced: { bg: "bg-red-100", fg: "text-red-700", label: "Bounced" },
-    complained: { bg: "bg-red-100", fg: "text-red-700", label: "Spam" },
-    pending: { bg: "bg-brand-line/40", fg: "text-brand-ink-soft", label: "Pending" },
+    delivered: { bg: "bg-tone-pos-bg", fg: "text-tone-pos", label: "Delivered" },
+    sent: { bg: "bg-tone-info-bg", fg: "text-tone-info", label: "Sent" },
+    delayed: { bg: "bg-tone-warn-bg", fg: "text-tone-warn", label: "Delayed" },
+    bounced: { bg: "bg-tone-neg-bg", fg: "text-tone-neg", label: "Bounced" },
+    complained: { bg: "bg-tone-neg-bg", fg: "text-tone-neg", label: "Spam" },
+    pending: { bg: "bg-admin-subtle", fg: "text-admin-muted", label: "Pending" },
   };
   const s = map[status] ?? map.pending;
   return (
@@ -586,9 +747,11 @@ function DeliveryBadge({ status }: { status: string }) {
 
 function Row({ label, value, green }: { label: string; value: string; green?: boolean }) {
   return (
-    <div className={`flex justify-between ${green ? "text-success" : ""}`}>
-      <span>{label}</span>
-      <span className="tabular-nums">{value}</span>
+    <div className="flex items-center justify-between">
+      <span className="text-brand-ink-soft">{label}</span>
+      <span className={`font-mono tabular-nums ${green ? "text-tone-pos font-medium" : "text-brand-ink"}`}>
+        {value}
+      </span>
     </div>
   );
 }
@@ -597,17 +760,17 @@ function Field({
   label,
   value,
   mono,
-  className = "",
 }: {
   label: string;
   value: string | null;
   mono?: boolean;
-  className?: string;
 }) {
   return (
-    <div className={`flex justify-between gap-2 min-w-0 ${className}`}>
-      <dt className="text-brand-ink-soft shrink-0">{label}</dt>
-      <dd className={`text-brand-ink text-right truncate ${mono ? "font-mono text-xs" : ""}`}>{value ?? "—"}</dd>
+    <div className="flex items-baseline justify-between sm:justify-start gap-2 min-w-0">
+      <dt className="text-admin-muted shrink-0">{label}:</dt>
+      <dd className={`text-brand-ink truncate ${mono ? "font-mono" : "font-medium"}`}>
+        {value ?? "—"}
+      </dd>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { orders } from "@/db/schema";
 import { requireAdmin } from "@/lib/admin-auth";
 import { can } from "@/lib/admin/permissions";
@@ -22,10 +23,18 @@ const MODE_LABEL: Record<string, string> = {
 /**
  * How this order is (or will be) booked: provider, the routing engine's
  * verdict with each provider's serviceability and quote, quoted vs billed
- * cost, pickup state, and the staff controls. Courier scans, sync health and
- * the estimate live in TrackingPanel right below.
+ * cost, pickup state, and the staff controls. Supports `embedded` mode for the
+ * unified Shipping & Live Tracking tabs on Order Detail.
  */
-export async function CourierPanel({ order }: { order: typeof orders.$inferSelect }) {
+export async function CourierPanel({
+  order,
+  embedded = false,
+  manualTrackingSlot,
+}: {
+  order: typeof orders.$inferSelect;
+  embedded?: boolean;
+  manualTrackingSlot?: ReactNode;
+}) {
   const ctx = await requireAdmin();
   const settings = await loadCourierSettings();
   const state = readRoutingState(order.courierRouting);
@@ -36,8 +45,6 @@ export async function CourierPanel({ order }: { order: typeof orders.$inferSelec
   const canCosts = can(ctx.role, "shipping.costs");
   const preAwb = (order.status === "PAID" || order.status === "PACKED") && !order.awbCode;
 
-  // A Shiprocket parcel with an AWB that the courier hasn't collected yet can
-  // be moved to Delhivery (the Shiprocket booking is cancelled first).
   const movable =
     provider === "shiprocket" && !!order.awbCode && order.status === "PACKED" && !order.shippedAt &&
     settings.mode !== "off" && settings.delhiveryEnabled;
@@ -49,6 +56,103 @@ export async function CourierPanel({ order }: { order: typeof orders.$inferSelec
     : movable
       ? [{ provider: "delhivery", label: COURIER_PROVIDER_LABEL.delhivery, recommended: true, move: true }]
       : [];
+
+  if (embedded) {
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone={ref ? "positive" : "neutral"}>
+              {ref ? `Booked · ${COURIER_PROVIDER_LABEL[provider]}` : "Not booked"}
+            </Badge>
+            {state.override && <Tag>Staff chose {COURIER_PROVIDER_LABEL[state.override.provider]}</Tag>}
+            {state.booking?.state === "attempting" && <Tag>Delhivery booking being confirmed</Tag>}
+          </div>
+          <span className="text-xs text-admin-muted">
+            {MODE_LABEL[settings.mode] ?? settings.mode}
+            {settings.delhiveryEnabled ? "" : " · Delhivery booking off"}
+          </span>
+        </div>
+
+        {state.held && (
+          <p className="rounded-lg bg-tone-warn-bg border border-amber-200/80 px-3 py-2 text-[13px] text-tone-warn">
+            Waiting for staff since {formatIstDateTime(new Date(state.held.since))}: {state.held.reason}
+          </p>
+        )}
+
+        <div className="rounded-xl border border-admin-line bg-admin-subtle/40 overflow-clip">
+          <KeyValue
+            items={[
+              { label: "Booking ref", value: <span className="font-mono text-xs">{ref ?? "—"}</span> },
+              {
+                label: "Quoted / billed",
+                value:
+                  !ref && order.courierQuotedPaise == null ? (
+                    "Not booked yet"
+                  ) : (
+                    <span className="font-mono text-xs">
+                      {order.courierQuotedPaise != null ? `${inr(order.courierQuotedPaise)} quoted` : "No quote stored"} ·{" "}
+                      {order.courierBilledPaise != null ? `${inr(order.courierBilledPaise)} billed` : "billed not recorded"}
+                    </span>
+                  ),
+              },
+              {
+                label: "Routing",
+                value: verdict ? (
+                  <>
+                    <span className="font-semibold">
+                      {verdict.recommended ? COURIER_PROVIDER_LABEL[verdict.recommended] : "Staff review"}
+                    </span>{" "}
+                    — {verdict.reason}
+                    {verdict.hypothetical ? " (shadow: as if Delhivery were enabled)" : ""}
+                    <span className="block text-xs text-admin-muted">
+                      {state.recheck ? "Rechecked" : "Decided"} {formatIstDateTime(new Date(verdict.evaluatedAt))}
+                      {verdict.savingsPaise != null ? ` · ${inr(verdict.savingsPaise)} vs alternative` : ""}
+                    </span>
+                  </>
+                ) : (
+                  "Not evaluated (booked before routing, or routing off)"
+                ),
+              },
+              {
+                label: "Pickup",
+                value: order.pickupScheduledAt
+                  ? `Requested ${formatIstDateTime(order.pickupScheduledAt)}`
+                  : order.manifestedAt
+                    ? `Ready since ${formatIstDateTime(order.manifestedAt)} — not requested`
+                    : "Not requested",
+              },
+            ]}
+          />
+        </div>
+
+        {verdict && verdict.assessments.length > 0 && (
+          <ul className="space-y-1.5 text-[13px]">
+            {verdict.assessments.map((a) => (
+              <AssessmentRow
+                key={a.provider}
+                a={a}
+                reason={verdict.eligibility.find((e) => e.provider === a.provider)?.reason ?? null}
+              />
+            ))}
+          </ul>
+        )}
+
+        {(canBook || canCosts) && (
+          <CourierActions
+            orderId={order.id}
+            canBook={canBook}
+            canCosts={canCosts}
+            bookable={bookable}
+            hasAwb={!!order.awbCode}
+            billedInr={order.courierBilledPaise != null ? order.courierBilledPaise / 100 : null}
+          />
+        )}
+
+        {manualTrackingSlot}
+      </div>
+    );
+  }
 
   return (
     <Panel>
@@ -74,8 +178,6 @@ export async function CourierPanel({ order }: { order: typeof orders.$inferSelec
             { label: "Booking ref", value: <span className="font-mono text-xs">{ref ?? "—"}</span> },
             {
               label: "Quoted / billed",
-              // The booked provider's quote is stored at booking; before that the
-              // quotes are the routing rows below, not a cost of this order.
               value:
                 !ref && order.courierQuotedPaise == null ? (
                   "Not booked yet"
@@ -154,12 +256,12 @@ function AssessmentRow({ a, reason }: { a: ProviderAssessment; reason: string | 
       ].filter(Boolean)
     : [];
   return (
-    <li className="rounded-md border border-admin-line px-3 py-2">
+    <li className="rounded-lg border border-admin-line bg-white px-3 py-2">
       <div className="flex flex-wrap items-center gap-x-2">
         <span className="font-semibold">{COURIER_PROVIDER_LABEL[a.provider]}</span>
         <span className="text-admin-muted">{service}</span>
         {q && (
-          <span>
+          <span className="font-mono text-xs">
             {inr(q.totalPaise)}
             {q.taxIncluded === true ? " incl. GST" : q.taxIncluded === false ? " excl. GST" : " (GST not stated)"}
             {q.courierName && q.courierName !== "Delhivery" ? ` · ${q.courierName}` : ""}
@@ -168,8 +270,8 @@ function AssessmentRow({ a, reason }: { a: ProviderAssessment; reason: string | 
         )}
         <Tag>{q ? `${q.confidence} quote` : "no quote"}</Tag>
       </div>
-      {parts.length > 0 && <div className="text-xs text-admin-muted">{parts.join(" · ")}</div>}
-      {reason && <div className="text-xs text-tone-neg">{reason}</div>}
+      {parts.length > 0 && <div className="text-xs text-admin-muted mt-0.5">{parts.join(" · ")}</div>}
+      {reason && <div className="text-xs text-tone-neg mt-0.5">{reason}</div>}
     </li>
   );
 }

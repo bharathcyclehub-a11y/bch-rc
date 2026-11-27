@@ -5,10 +5,8 @@ import { CheckCircle2, Loader2, PhoneCall, XCircle } from "lucide-react";
 import { adminConfirmCod, adminRejectCod, type ActionResult } from "./actions";
 
 /**
- * In-module COD verification for a PENDING_COD_VERIFICATION order. Reuses the
- * shared /cod confirm/reject core via the admin server actions — same money +
- * shipment + notification path the /cod console runs, no COD cookie needed.
- * Rendered only when the order is actually awaiting COD verification.
+ * Compact top banner for a PENDING_COD_VERIFICATION order. Reuses the shared
+ * /cod confirm/reject core via admin server actions.
  */
 export default function CodVerifyActions({ orderId }: { orderId: string }) {
   const [pending, startTransition] = useTransition();
@@ -50,46 +48,49 @@ export default function CodVerifyActions({ orderId }: { orderId: string }) {
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-amber-300 bg-amber-50/40 p-3 sm:p-5 space-y-3">
-      <h2 className="font-semibold text-brand-ink inline-flex items-center gap-2">
-        <PhoneCall size={16} className="text-amber-600" />
-        COD verification
-      </h2>
-      <p className="text-xs text-brand-ink-soft">
-        Call the customer to confirm the order is genuine, then confirm or reject
-        below.
-      </p>
-      <div className="flex flex-col sm:flex-row gap-2">
-        <button
-          type="button"
-          onClick={handleConfirm}
-          disabled={pending}
-          className="flex-1 inline-flex items-center justify-center gap-2 bg-success hover:opacity-90 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-opacity disabled:opacity-50"
-        >
-          {pending ? (
-            <Loader2 size={14} className="animate-spin" />
-          ) : (
-            <CheckCircle2 size={14} />
-          )}
-          Confirm order
-        </button>
-        <button
-          type="button"
-          onClick={handleReject}
-          disabled={pending}
-          className="flex-1 inline-flex items-center justify-center gap-2 border border-brand-red text-brand-red hover:bg-brand-red hover:text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors disabled:opacity-50"
-        >
-          {pending ? (
-            <Loader2 size={14} className="animate-spin" />
-          ) : (
-            <XCircle size={14} />
-          )}
-          Reject
-        </button>
+    <div className="rounded-xl border border-amber-300 bg-tone-warn-bg px-4 py-3 sm:px-5 space-y-2">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-ink">
+            <PhoneCall size={15} className="text-tone-warn shrink-0" />
+            COD Verification Required
+          </div>
+          <p className="text-xs text-brand-ink-soft mt-0.5">
+            Call the customer to verify address &amp; intent before confirming dispatch.
+          </p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={handleConfirm}
+            disabled={pending}
+            className="inline-flex items-center justify-center gap-1.5 bg-tone-pos hover:opacity-90 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition-opacity disabled:opacity-50 cursor-pointer"
+          >
+            {pending ? (
+              <Loader2 size={13} className="animate-spin" />
+            ) : (
+              <CheckCircle2 size={13} />
+            )}
+            Confirm order
+          </button>
+          <button
+            type="button"
+            onClick={handleReject}
+            disabled={pending}
+            className="inline-flex items-center justify-center gap-1.5 border border-brand-red/60 bg-white text-brand-red hover:bg-brand-red hover:text-white text-xs font-semibold px-3 py-2 rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
+          >
+            {pending ? (
+              <Loader2 size={13} className="animate-spin" />
+            ) : (
+              <XCircle size={13} />
+            )}
+            Reject
+          </button>
+        </div>
       </div>
       {msg && (
         <p
-          className={`text-xs ${msg.kind === "ok" ? "text-success" : "text-brand-red"}`}
+          className={`text-xs ${msg.kind === "ok" ? "text-tone-pos" : "text-tone-neg"}`}
         >
           {msg.text}
         </p>
