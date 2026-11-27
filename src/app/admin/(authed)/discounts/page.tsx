@@ -31,8 +31,19 @@ function fmt(d: Date): string {
   });
 }
 
-export default async function AdminDiscounts() {
+const STATUS_FILTERS = ["all", "active", "scheduled", "expired", "inactive"] as const;
+type StatusFilter = (typeof STATUS_FILTERS)[number];
+
+export default async function AdminDiscounts({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string }>;
+}) {
   const ctx = await requireAdmin();
+  const sp = await searchParams;
+  const activeFilter: StatusFilter = STATUS_FILTERS.includes(sp.status as StatusFilter)
+    ? (sp.status as StatusFilter)
+    : "all";
 
   const rows = await db
     .select()
@@ -82,6 +93,23 @@ export default async function AdminDiscounts() {
   const activeCount = derived.filter((d) => d.status.label === "Active").length;
   const totalRedemptions = rows.reduce((sum, c) => sum + c.usedCount, 0);
 
+  const filterCounts: Record<StatusFilter, number> = {
+    all: derived.length,
+    active: derived.filter((d) => d.status.label === "Active").length,
+    scheduled: derived.filter((d) => d.status.label === "Scheduled").length,
+    expired: derived.filter((d) => d.status.label === "Expired" || d.status.label === "Used up").length,
+    inactive: derived.filter((d) => d.status.label === "Inactive").length,
+  };
+
+  const filteredRows = derived.filter((d) => {
+    if (activeFilter === "all") return true;
+    if (activeFilter === "active") return d.status.label === "Active";
+    if (activeFilter === "scheduled") return d.status.label === "Scheduled";
+    if (activeFilter === "expired") return d.status.label === "Expired" || d.status.label === "Used up";
+    if (activeFilter === "inactive") return d.status.label === "Inactive";
+    return true;
+  });
+
   const kpis = [
     { label: "Total coupons", value: totalCoupons.toLocaleString("en-IN") },
     { label: "Active", value: activeCount.toLocaleString("en-IN") },
@@ -124,26 +152,50 @@ export default async function AdminDiscounts() {
         ))}
       </div>
 
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        {STATUS_FILTERS.map((f) => (
+          <Link
+            key={f}
+            href={f === "all" ? "/admin/discounts" : `/admin/discounts?status=${f}`}
+            className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold capitalize transition-colors ${
+              f === activeFilter
+                ? "bg-brand-ink text-white"
+                : "bg-white border border-brand-line text-brand-ink-soft hover:text-brand-ink"
+            }`}
+          >
+            {f}
+            <span className={`tabular-nums text-xs ${f === activeFilter ? "text-white/70" : "text-brand-ink-soft"}`}>
+              {filterCounts[f]}
+            </span>
+          </Link>
+        ))}
+      </div>
+
       <div className="bg-white rounded-2xl border border-brand-line overflow-hidden">
         <div className="px-3 py-3 sm:px-5 sm:py-4 border-b border-brand-line">
-          <h2 className="font-semibold text-brand-ink">All coupons</h2>
+          <h2 className="font-semibold text-brand-ink">
+            {activeFilter === "all" ? "All coupons" : `${activeFilter[0].toUpperCase() + activeFilter.slice(1)} coupons`}
+          </h2>
         </div>
 
-        {derived.length === 0 ? (
+        {filteredRows.length === 0 ? (
           <div className="px-5 py-10 sm:py-16 text-center">
             <p className="text-sm font-semibold text-brand-ink">
-              No discounts yet
+              {derived.length === 0 ? "No discounts yet" : `No ${activeFilter} discounts`}
             </p>
             <p className="text-sm text-brand-ink-soft mt-1">
-              Create your first coupon to offer money off or free shipping at
-              checkout.
+              {derived.length === 0
+                ? "Create your first coupon to offer money off or free shipping at checkout."
+                : "Try switching to another filter tab above."}
             </p>
-            <Link
-              href="/admin/discounts/new"
-              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-red px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90"
-            >
-              <Plus size={16} /> Create discount
-            </Link>
+            {derived.length === 0 && (
+              <Link
+                href="/admin/discounts/new"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-red px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90"
+              >
+                <Plus size={16} /> Create discount
+              </Link>
+            )}
           </div>
         ) : (
           <div className="overflow-x-auto no-scrollbar">
@@ -161,10 +213,12 @@ export default async function AdminDiscounts() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-brand-line">
-                {derived.map((d) => (
+                {filteredRows.map((d) => (
                   <tr key={d.coupon.id}>
                     <td className="px-3 sm:px-5 py-2.5 sm:py-3 font-mono font-semibold whitespace-nowrap text-brand-ink">
-                      {d.coupon.code}
+                      <Link href={`/admin/discounts/${d.coupon.id}`} className="hover:text-brand-red hover:underline">
+                        {d.coupon.code}
+                      </Link>
                     </td>
                     <td className="px-3 sm:px-5 py-2.5 sm:py-3 whitespace-nowrap text-brand-ink-soft">
                       {TYPE_LABELS[d.coupon.type] ?? d.coupon.type}

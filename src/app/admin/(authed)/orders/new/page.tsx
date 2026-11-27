@@ -13,10 +13,9 @@
  * catalog to the client form.
  */
 
-import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
 import { requireAdmin } from "@/lib/admin-auth";
 import { getVisibleProducts } from "@/lib/products";
+import { PageHeader } from "@/components/admin/PageHeader";
 import { CreateOrderForm } from "./CreateOrderForm";
 
 export const dynamic = "force-dynamic";
@@ -38,34 +37,13 @@ export default async function AdminCreateManualOrderPage() {
   }));
 
   return (
-    <div className="min-h-screen bg-brand-cream">
-      <header className="bg-white border-b border-brand-line">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/admin/orders"
-              className="inline-flex items-center gap-1 text-sm text-brand-ink-soft hover:text-brand-ink"
-            >
-              <ChevronLeft size={16} />
-              Orders
-            </Link>
-            <span className="text-brand-line">/</span>
-            <h1 className="font-display font-bold text-lg">
-              New manual order
-            </h1>
-          </div>
-        </div>
-      </header>
-
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
-        <p className="text-sm text-brand-ink-soft mb-3 sm:mb-5 max-w-xl">
-          Use this when a customer reaches you on WhatsApp or phone instead of
-          the website. Razorpay will SMS them a payment link the moment you
-          submit. Once they pay, the order automatically appears in the
-          dashboard with a shipment created on Shiprocket.
-        </p>
-        <CreateOrderForm products={products} />
-      </main>
+    <div className="max-w-4xl">
+      <PageHeader
+        back={{ href: "/admin/orders?view=manual", label: "Orders" }}
+        title="New manual order"
+        description="Use this when a customer reaches you on WhatsApp or phone instead of the website. Razorpay will SMS them a payment link the moment you submit."
+      />
+      <CreateOrderForm products={products} />
     </div>
   );
 }

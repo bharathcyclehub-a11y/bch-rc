@@ -7,7 +7,9 @@
  */
 
 import { useState } from "react";
+import Link from "next/link";
 import { MessageCircle, Phone, Snowflake, Search } from "lucide-react";
+import { recordAdminNavigation } from "@/components/admin/AdminNav";
 import {
   ageLabel,
   e164,
@@ -23,12 +25,18 @@ import { formatINR } from "@/lib/utils";
 
 type FilterType = "ALL" | "PENDING" | "OK" | "CALLBACK" | "DECLINED";
 
+const VALID_FILTERS: FilterType[] = ["ALL", "PENDING", "OK", "CALLBACK", "DECLINED"];
+
 export function RecoveryList({
   data,
   nowMs,
+  initialFilter,
+  initialSearch,
 }: {
   data: RecoveryData;
   nowMs: number;
+  initialFilter?: string;
+  initialSearch?: string;
 }) {
   const { fresh, cold, freshValue } = data;
 
@@ -44,8 +52,36 @@ export function RecoveryList({
   });
 
   const [savingId, setSavingId] = useState<string | null>(null);
-  const [filter, setFilter] = useState<FilterType>("ALL");
-  const [search, setSearch] = useState("");
+  const [filter, setFilterState] = useState<FilterType>(() =>
+    initialFilter && VALID_FILTERS.includes(initialFilter as FilterType)
+      ? (initialFilter as FilterType)
+      : "ALL",
+  );
+  const [search, setSearchState] = useState(initialSearch ?? "");
+
+  const syncUrl = (nextFilter: FilterType, nextSearch: string) => {
+    if (typeof window === "undefined") return;
+    const p = new URLSearchParams(window.location.search);
+    if (nextFilter === "ALL") p.delete("filter");
+    else p.set("filter", nextFilter);
+    if (!nextSearch.trim()) p.delete("q");
+    else p.set("q", nextSearch.trim());
+    const qs = p.toString();
+    window.history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
+    if (window.location.pathname.startsWith("/admin")) {
+      recordAdminNavigation(window.location.pathname, qs);
+    }
+  };
+
+  const setFilter = (next: FilterType) => {
+    setFilterState(next);
+    syncUrl(next, search);
+  };
+
+  const setSearch = (next: string) => {
+    setSearchState(next);
+    syncUrl(filter, next);
+  };
 
   const handleOutcome = async (
     cartId: string,
@@ -338,16 +374,30 @@ function CartRow({
     <li className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 px-5 py-4 hover:bg-neutral-50/60 transition-colors">
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-semibold text-brand-ink text-sm sm:text-base">
-            {addr.fullName ?? "Unknown"}
-          </span>
+          {!isLead ? (
+            <Link
+              href={`/admin/orders/${c.id}`}
+              className="font-semibold text-brand-ink text-sm sm:text-base hover:text-brand-red hover:underline"
+            >
+              {addr.fullName ?? "Unknown"}
+            </Link>
+          ) : (
+            <span className="font-semibold text-brand-ink text-sm sm:text-base">
+              {addr.fullName ?? "Unknown"}
+            </span>
+          )}
           {isLead ? (
             <span className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-brand-red-soft text-brand-red font-bold">
               Didn&apos;t reach payment
             </span>
           ) : (
             <>
-              <span className="text-xs font-mono text-brand-ink-soft">{c.id}</span>
+              <Link
+                href={`/admin/orders/${c.id}`}
+                className="text-xs font-mono text-brand-ink-soft hover:text-brand-red hover:underline"
+              >
+                {c.id}
+              </Link>
               <span className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-brand-cream text-brand-ink-soft">
                 {c.paymentMethod} · {c.source}
               </span>

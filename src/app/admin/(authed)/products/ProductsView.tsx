@@ -47,6 +47,7 @@ import { ProductList } from "./ProductList";
 import { ProductActionDialog, type ProductAction } from "./ProductActionDialog";
 import { downloadProductsCsv } from "./export-csv";
 import { PRODUCTS_QUERY_KEY } from "./constants";
+import { recordAdminNavigation } from "@/components/admin/AdminNav";
 
 type Category = { key: string; label: string; img: string | null };
 type ViewState = { cat: string; status: string; stock: string; sort: string; view: "table" | "grid"; q: string };
@@ -191,6 +192,7 @@ export function ProductsView({
     setState(next);
     const qs = toQuery(next);
     window.history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
+    recordAdminNavigation(window.location.pathname, qs);
     try {
       sessionStorage.setItem(PRODUCTS_QUERY_KEY, qs);
     } catch {

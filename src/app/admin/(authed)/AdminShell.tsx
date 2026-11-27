@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { IconButton } from "@/components/admin/Button";
 import { Dialog } from "@/components/admin/Dialog";
 import { ToastProvider } from "@/components/admin/Toast";
+import { AdminNavTracker } from "@/components/admin/AdminNav";
 import { AdminSignOut } from "./AdminSignOut";
 import { CommandPalette } from "./CommandPalette";
 import { ADMIN_NAV, activeNavItem, isNavActive, type AdminCounts } from "./nav";
@@ -62,6 +63,7 @@ export function AdminShell({ email, role, brandName, logo, counts, children }: S
   return (
     <div className="admin-shell backend-ui min-h-screen" data-tabbar={showTabs ? "true" : undefined}>
       <ToastProvider>
+        <AdminNavTracker />
         <a
           href="#admin-main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:shadow-lg"

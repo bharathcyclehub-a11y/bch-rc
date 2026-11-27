@@ -3,17 +3,18 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   Check,
-  ChevronLeft,
   ExternalLink,
   FileText,
   MessageCircle,
 } from "lucide-react";
-import { asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { orders, customers, events, notificationsOutbox, coupons, orderPackingVideos } from "@/db/schema";
 import { requireAdmin } from "@/lib/admin-auth";
+import { bucketOfStatus, PAID_STATUSES, VALID_ORDER_STATUSES } from "@/lib/order-status";
 import { formatINR, formatIST } from "@/lib/utils";
 import { OrderStatusBadge } from "@/components/admin/Badge";
+import { AdminBackLink } from "@/components/admin/AdminNav";
 import { OFFERS, bundleDiscountInr, bundleTierLabel } from "@/lib/config";
 import { orderConfirmationWaLink } from "@/lib/wa";
 import { asCourierProvider, COURIER_PROVIDER_LABEL, courierBookingRef } from "@/lib/couriers";
@@ -66,10 +67,23 @@ export default async function AdminOrderDetail({
   const [order] = await db.select().from(orders).where(eq(orders.id, id));
   if (!order || !ctx.siteIds.includes(order.siteId)) notFound();
 
-  const [customer] = await db
-    .select()
-    .from(customers)
-    .where(eq(customers.id, order.customerId));
+  const [customer, customerOrderRows] = await Promise.all([
+    db
+      .select()
+      .from(customers)
+      .where(eq(customers.id, order.customerId))
+      .then((r) => r[0]),
+    db
+      .select({ status: orders.status, totalInr: orders.totalInr })
+      .from(orders)
+      .where(and(eq(orders.customerId, order.customerId), inArray(orders.siteId, ctx.siteIds))),
+  ]);
+  const validSet = new Set<string>(VALID_ORDER_STATUSES);
+  const paidSet = new Set<string>(PAID_STATUSES);
+  const liveCustomerOrders = customerOrderRows.filter((o) => validSet.has(o.status)).length;
+  const liveCustomerLtv = customerOrderRows
+    .filter((o) => paidSet.has(o.status))
+    .reduce((sum, o) => sum + o.totalInr, 0);
 
   const orderEvents = await db
     .select()
@@ -128,15 +142,24 @@ export default async function AdminOrderDetail({
     (n) => n.deliveryStatus === "bounced" || n.deliveryStatus === "complained",
   );
 
+  const orderBucket = bucketOfStatus(order.status);
+  const fallbackOrdersHref =
+    orderBucket === "failed"
+      ? "/admin/orders?view=failed"
+      : orderBucket === "pending"
+        ? "/admin/orders?view=pending"
+        : "/admin/orders";
+  const fallbackOrdersLabel =
+    orderBucket === "failed"
+      ? "Failed orders"
+      : orderBucket === "pending"
+        ? "Pending orders"
+        : "Orders";
+
   return (
     <div className="space-y-3 sm:space-y-4">
       {/* Back + header */}
-      <Link
-        href="/admin/orders"
-        className="inline-flex items-center gap-1 text-sm text-brand-ink-soft hover:text-brand-ink"
-      >
-        <ChevronLeft size={16} /> All orders
-      </Link>
+      <AdminBackLink fallbackHref={fallbackOrdersHref} fallbackLabel={fallbackOrdersLabel} className="mb-0" />
 
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div className="min-w-0">
@@ -424,7 +447,7 @@ export default async function AdminOrderDetail({
                   href={`/admin/customers/${customer.id}`}
                   className="inline-block text-xs text-brand-red hover:underline mt-1"
                 >
-                  {customer.totalOrders} orders · {formatINR(customer.totalSpentInr)} lifetime →
+                  {liveCustomerOrders} order{liveCustomerOrders === 1 ? "" : "s"} · {formatINR(liveCustomerLtv)} lifetime →
                 </Link>
               </div>
               {(() => {

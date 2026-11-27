@@ -28,10 +28,14 @@ function StatusPill({ status }: { status: string }) {
 export default async function AdminReturns({
   searchParams,
 }: {
-  searchParams: Promise<{ range?: string; from?: string; to?: string }>;
+  searchParams: Promise<{ range?: string; from?: string; to?: string; status?: string }>;
 }) {
   const ctx = await requireAdmin();
   const sp = await searchParams;
+  const activeStatus: "ALL" | ReturnStatus =
+    sp.status === "RETURNED" || sp.status === "REFUNDED" || sp.status === "CANCELLED"
+      ? sp.status
+      : "ALL";
 
   // This page had NO window at all — every figure was all-time, so the RTO rate
   // could never show whether returns were getting better or worse. Same parser
@@ -76,11 +80,9 @@ export default async function AdminReturns({
       .where(
         and(
           windowWhere,
-          inArray(orders.status, [
-            "RETURNED",
-            "REFUNDED",
-            "CANCELLED",
-          ] as ReturnStatus[]),
+          activeStatus === "ALL"
+            ? inArray(orders.status, ["RETURNED", "REFUNDED", "CANCELLED"] as ReturnStatus[])
+            : sql`${orders.status} = ${activeStatus}`,
         ),
       )
       .orderBy(desc(orders.placedAt))
@@ -166,6 +168,41 @@ export default async function AdminReturns({
           </div>
           <div className="text-xs text-brand-ink-soft mt-1">before dispatch</div>
         </div>
+      </div>
+
+      {/* Status Filter Tabs */}
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        {([
+          { key: "ALL", label: "All", count: returnedCount + refundedCount + cancelledCount },
+          { key: "RETURNED", label: "Returned / RTO", count: returnedCount },
+          { key: "REFUNDED", label: "Refunded", count: refundedCount },
+          { key: "CANCELLED", label: "Cancelled", count: cancelledCount },
+        ] as const).map((tab) => {
+          const params = new URLSearchParams();
+          if (sp.range) params.set("range", sp.range);
+          if (sp.from) params.set("from", sp.from);
+          if (sp.to) params.set("to", sp.to);
+          if (tab.key !== "ALL") params.set("status", tab.key);
+          const qs = params.toString();
+          const href = qs ? `/admin/returns?${qs}` : "/admin/returns";
+          const isActive = activeStatus === tab.key;
+          return (
+            <Link
+              key={tab.key}
+              href={href}
+              className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
+                isActive
+                  ? "bg-brand-ink text-white"
+                  : "bg-white border border-brand-line text-brand-ink-soft hover:text-brand-ink"
+              }`}
+            >
+              {tab.label}
+              <span className={`tabular-nums text-xs ${isActive ? "text-white/70" : "text-brand-ink-soft"}`}>
+                {tab.count}
+              </span>
+            </Link>
+          );
+        })}
       </div>
 
       {/* List */}

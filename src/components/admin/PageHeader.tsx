@@ -1,7 +1,6 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { AdminBackLink } from "./AdminNav";
 
 /**
  * Page title + one line of live context + actions (max one primary). On
@@ -30,15 +29,7 @@ export function PageHeader({
   return (
     <header className={cn("mb-4 md:mb-6", className)}>
       {backLink}
-      {!backLink && back && (
-        <Link
-          href={back.href}
-          className="-ml-1 mb-2 inline-flex h-8 items-center gap-1.5 rounded-md px-1 text-[13px] font-medium text-admin-muted hover:text-brand-ink max-md:h-10"
-        >
-          <ArrowLeft size={15} aria-hidden />
-          {back.label}
-        </Link>
-      )}
+      {!backLink && back && <AdminBackLink fallbackHref={back.href} fallbackLabel={back.label} />}
       <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
         {media && <div className="shrink-0">{media}</div>}
         <div className="min-w-0 flex-1 basis-44 sm:basis-60">

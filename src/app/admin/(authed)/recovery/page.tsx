@@ -6,8 +6,13 @@ import { RecoveryList } from "@/components/RecoveryList";
 
 export const dynamic = "force-dynamic";
 
-export default async function RecoveryPage() {
+export default async function RecoveryPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ filter?: string; q?: string }>;
+}) {
   const ctx = await requireAdmin();
+  const sp = await searchParams;
 
   // Money-truth before we list anyone: ask Razorpay whether any *recent* unpaid
   // order was in fact paid (webhook lag or a dropped capture) and flip it to
@@ -34,7 +39,7 @@ export default async function RecoveryPage() {
         </p>
       </div>
 
-      <RecoveryList data={data} nowMs={nowMs} />
+      <RecoveryList data={data} nowMs={nowMs} initialFilter={sp.filter} initialSearch={sp.q} />
     </div>
   );
 }

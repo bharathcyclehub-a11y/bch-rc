@@ -10,8 +10,8 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { ArrowLeft, Check, Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
+import { AdminBackLink } from "@/components/admin/AdminNav";
 import {
   createCoupon,
   updateCoupon,
@@ -133,13 +133,8 @@ export default function CouponForm({
   return (
     <div className="space-y-4 sm:space-y-5 max-w-2xl">
       <div>
-        <Link
-          href="/admin/discounts"
-          className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-brand-ink-soft hover:text-brand-ink"
-        >
-          <ArrowLeft size={14} /> All discounts
-        </Link>
-        <h1 className="font-display text-lg sm:text-3xl font-bold text-brand-ink mt-2">
+        <AdminBackLink fallbackHref="/admin/discounts" fallbackLabel="Discounts" className="mb-1" />
+        <h1 className="font-display text-lg sm:text-3xl font-bold text-brand-ink mt-1">
           {mode === "create" ? "Create discount" : "Edit discount"}
         </h1>
         <p className="text-sm text-brand-ink-soft mt-1">
@@ -348,12 +343,13 @@ export default function CouponForm({
             )}
             {mode === "create" ? "Create discount" : "Save changes"}
           </button>
-          <Link
-            href="/admin/discounts"
+          <button
+            type="button"
+            onClick={() => router.back()}
             className="inline-flex items-center rounded-lg border border-brand-line px-4 py-2.5 text-sm font-semibold text-brand-ink-soft hover:text-brand-ink"
           >
             Cancel
-          </Link>
+          </button>
         </div>
       </form>
     </div>
