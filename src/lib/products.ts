@@ -905,13 +905,13 @@ export const PRODUCTS: Sku[] = [
     featured: true,
     preorder: true,
     name: "Whoosh Retro Year E30 4WD Drift RC",
-    cardTitle: "Whoosh Retro Year E30 1:16 4WD Drift RC (Pre-Book · 20% Off)",
+    cardTitle: "Whoosh Retro Year E30 1:16 4WD Drift RC (Pre-Book)",
     tagline:
-      "Pre-Booking Open (Flat 20% Off ₹3,800 Selling Price) · Classic E30 M3 Real 4WD Drift · 20 km/h · Neon Underglow + Angel-Eye LEDs",
-    retailINR: 3040,
+      "Pre-Booking Open · Classic E30 M3 Real 4WD Drift · 20 km/h · Neon Underglow + Angel-Eye LEDs",
+    retailINR: 3800,
     mrpINR: 7000,
     bullets: [
-      "Pre-Booking Offer: Flat 20% Off ₹3,800 Selling Price (Pay ₹3,040 · MRP ₹7,000) — Arriving in 3 Days",
+      "Pre-Booking Open: ₹3,800 (MRP ₹7,000 · Save ₹3,200) — First Batch Dispatching Soon",
       "Real 4WD Drivetrain · 20 km/h High-Speed Drift · 2.4 GHz Remote (20–25m Range) · Big 27.5 × 12 × 9 cm Body",
       "Realistic Dual Angel-Eye Front/Rear LED Lights + Cool Neon Chassis Underglow",
       "Includes 4× Extra Smooth Drift Tires + 4× Drift Cones + Rechargeable Battery & USB Charger",
