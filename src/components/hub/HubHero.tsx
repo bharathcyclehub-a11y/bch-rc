@@ -22,9 +22,9 @@ type Slide = { src: string; alt: string; href: string; cta: string };
 const MOBILE_SLIDES: Slide[] = [
   {
     src: "/landing/mobile-retro-e30.webp",
-    alt: "Whoosh Retro Year 1:16 4WD Classic E30 Drift RC — Pre-Book Now at ₹3,800 (MRP ₹7,000)",
+    alt: "Whoosh Retro Year 1:16 4WD Classic E30 Drift RC — Order Now at ₹3,800 (MRP ₹7,000)",
     href: "/product/retro-year-e30-drift",
-    cta: "Pre-Book Now — ₹3,800",
+    cta: "Order Now — ₹3,800",
   },
   {
     src: "/landing/mobile-1.webp",
@@ -51,9 +51,9 @@ const MOBILE_SLIDES: Slide[] = [
 const DESKTOP_SLIDES: Slide[] = [
   {
     src: "/landing/hero-retro-e30.webp",
-    alt: "Whoosh Retro Year 1:16 Real 4WD Classic E30 Drift RC — Pre-Book Now at ₹3,800 (MRP ₹7,000)",
+    alt: "Whoosh Retro Year 1:16 Real 4WD Classic E30 Drift RC — Order Now at ₹3,800 (MRP ₹7,000)",
     href: "/product/retro-year-e30-drift",
-    cta: "Pre-Book Now — ₹3,800",
+    cta: "Order Now — ₹3,800",
   },
   {
     src: "/landing/hero-1.webp",

@@ -89,15 +89,14 @@ export default function HubShop({
     for (const c of HUB_CATEGORIES) {
       const list = visibleByCat[c.key] ?? [];
       if (list.length) {
-        const pinnedPreorders = list.filter((sku) =>
-          Boolean(overridesMap?.[sku.id]?.preorder ?? sku.preorder),
-        );
-        const regularPool = list.filter(
-          (sku) => !Boolean(overridesMap?.[sku.id]?.preorder ?? sku.preorder),
-        );
-        const needed = Math.max(0, PREVIEW_COUNT - pinnedPreorders.length);
+        const isPinned = (sku: (typeof list)[number]) =>
+          Boolean(overridesMap?.[sku.id]?.preorder ?? sku.preorder) ||
+          Boolean(overridesMap?.[sku.id]?.featured ?? sku.featured);
+        const pinnedSkus = list.filter(isPinned);
+        const regularPool = list.filter((sku) => !isPinned(sku));
+        const needed = Math.max(0, PREVIEW_COUNT - pinnedSkus.length);
         map[c.key] = [
-          ...pinnedPreorders,
+          ...pinnedSkus,
           ...sample(regularPool, needed),
         ].slice(0, PREVIEW_COUNT);
       }
