@@ -25,12 +25,14 @@ import { and, eq, gt, inArray, lt, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   events,
+  deliveryExceptions,
   orders,
   shipmentTracking,
   trackingSyncRuns,
   webhooksInbound,
   type ShipmentTrackingRow,
 } from "@/db/schema";
+import { envStr } from "@/lib/env";
 import { getSetting, setSetting } from "@/lib/settings";
 import { alertOps } from "@/lib/alert";
 import { logError, logWarn } from "@/lib/logger";
@@ -194,8 +196,32 @@ async function syncClaimed(
     const outcome = await ingestSnapshot(row.id, snap, "POLL", now);
     await applyIngestEffects(outcome, { notify, now });
 
-    const fresh = (await loadTrackingRow(row.id))!;
+    let fresh = (await loadTrackingRow(row.id))!;
     const order = await loadOrderForEstimate(fresh.orderId);
+
+    // If the order in our DB was already marked DELIVERED (e.g. an older order
+    // whose courier AWB was archived and returned no scans), sync tracking to
+    // DELIVERED and close out any stale exceptions automatically.
+    if (
+      order?.status === "DELIVERED" &&
+      fresh.status !== "DELIVERED" &&
+      ["UNKNOWN", "AWAITING_AWB", "AWAITING_PICKUP"].includes(fresh.status)
+    ) {
+      await db
+        .update(shipmentTracking)
+        .set({
+          status: "DELIVERED",
+          statusLabel: "Delivered",
+          summaryStatus: "DELIVERED",
+          deliveredAt: fresh.deliveredAt ?? now,
+          terminalAt: fresh.terminalAt ?? now,
+          active: false,
+          updatedAt: now,
+        })
+        .where(eq(shipmentTracking.id, fresh.id));
+      fresh = (await loadTrackingRow(row.id))!;
+    }
+
     const a = assessRow(fresh, order, now, cfg);
     if (outcome.correction) {
       await raiseException({
@@ -209,6 +235,97 @@ async function syncClaimed(
       });
     }
     await reconcileExceptions(fresh, a, { now, notify: notify && outcome.wasBaselined });
+
+    // Auto-submit Delhivery NDR RE-ATTEMPT when a delivery attempt fails due to
+    // consignee unavailability / not reachable (and not customer cancellation),
+    // and auto-acknowledge the exception so it doesn't sit unactioned or convert to RT-108 RTO.
+    if (
+      provider === "delhivery" &&
+      fresh.awbCode &&
+      fresh.status === "DELIVERY_ATTEMPTED" &&
+      fresh.deliveryAttempts < 3 &&
+      !/cancel|refus|code verified/i.test(`${fresh.statusLabel ?? ""} ${fresh.lastEventActivity ?? ""}`)
+    ) {
+      const dlvToken = envStr("DELHIVERY_API_TOKEN");
+      if (dlvToken) {
+        try {
+          await fetch("https://track.delhivery.com/api/p/update", {
+            method: "POST",
+            headers: {
+              Authorization: `Token ${dlvToken}`,
+              Accept: "application/json",
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ data: [{ waybill: fresh.awbCode, act: "RE-ATTEMPT" }] }),
+            signal: AbortSignal.timeout(8000),
+          });
+          await db
+            .update(deliveryExceptions)
+            .set({
+              status: "ACKNOWLEDGED",
+              acknowledgedAt: now,
+              acknowledgedBy: "system:delhivery-ndr",
+              detail: `${fresh.statusLabel ?? "Delivery attempt failed"} — Auto-requested RE-ATTEMPT via Delhivery NDR API.`,
+              updatedAt: now,
+            })
+            .where(
+              and(
+                eq(deliveryExceptions.trackingId, fresh.id),
+                eq(deliveryExceptions.type, "DELIVERY_ATTEMPT_FAILED"),
+                eq(deliveryExceptions.status, "OPEN"),
+              ),
+            );
+        } catch (ndrErr) {
+          logWarn("tracking:delhivery-auto-ndr", ndrErr instanceof Error ? ndrErr.message : String(ndrErr), {
+            orderId: fresh.orderId,
+            awb: fresh.awbCode,
+          });
+        }
+      }
+    }
+
+    // If an order has already transitioned to RETURNED on RTO, auto-acknowledge
+    // the RTO exception (or auto-resolve once RTO_DELIVERED).
+    if (
+      (fresh.status === "RTO_IN_TRANSIT" || fresh.status === "RTO_DELIVERED") &&
+      order?.status === "RETURNED"
+    ) {
+      if (fresh.status === "RTO_DELIVERED") {
+        await db
+          .update(deliveryExceptions)
+          .set({
+            status: "RESOLVED",
+            resolvedAt: now,
+            resolvedBy: "system",
+            resolution: "Parcel returned to origin and order marked RETURNED.",
+            updatedAt: now,
+          })
+          .where(
+            and(
+              eq(deliveryExceptions.trackingId, fresh.id),
+              eq(deliveryExceptions.type, "RTO"),
+              sql`${deliveryExceptions.status} <> 'RESOLVED'`,
+            ),
+          );
+      } else {
+        await db
+          .update(deliveryExceptions)
+          .set({
+            status: "ACKNOWLEDGED",
+            acknowledgedAt: now,
+            acknowledgedBy: "system",
+            detail: "Return to origin initiated — order automatically marked RETURNED and stock released.",
+            updatedAt: now,
+          })
+          .where(
+            and(
+              eq(deliveryExceptions.trackingId, fresh.id),
+              eq(deliveryExceptions.type, "RTO"),
+              eq(deliveryExceptions.status, "OPEN"),
+            ),
+          );
+      }
+    }
 
     const delay = nextSyncDelayMinutes(factsFromRow(fresh), a, cfg, now);
     await db
@@ -265,8 +382,29 @@ async function evaluateAll(cfg: TrackingConfig, now: Date, notify: boolean): Pro
   let n = 0;
   for (const row of rows) {
     try {
-      const a = assessRow(row, byId.get(row.orderId) ?? null, now, cfg);
-      const r = await reconcileExceptions(row, a, { now, notify });
+      const ord = byId.get(row.orderId) ?? null;
+      let effectiveRow = row;
+      if (
+        ord?.status === "DELIVERED" &&
+        row.status !== "DELIVERED" &&
+        ["UNKNOWN", "AWAITING_AWB", "AWAITING_PICKUP"].includes(row.status)
+      ) {
+        await db
+          .update(shipmentTracking)
+          .set({
+            status: "DELIVERED",
+            statusLabel: "Delivered",
+            summaryStatus: "DELIVERED",
+            deliveredAt: row.deliveredAt ?? now,
+            terminalAt: row.terminalAt ?? now,
+            active: false,
+            updatedAt: now,
+          })
+          .where(eq(shipmentTracking.id, row.id));
+        effectiveRow = { ...row, status: "DELIVERED", statusLabel: "Delivered", active: false };
+      }
+      const a = assessRow(effectiveRow, ord, now, cfg);
+      const r = await reconcileExceptions(effectiveRow, a, { now, notify });
       n += r.opened.length;
       // An expired estimate or stalled parcel: ask the courier sooner.
       if (r.opened.length > 0 && row.nextSyncAt > now) {
@@ -495,6 +633,8 @@ export async function ensureForwardTracking(orderId: string, now: Date = new Dat
     .select({
       id: orders.id,
       siteId: orders.siteId,
+      status: orders.status,
+      deliveredAt: orders.deliveredAt,
       awbCode: orders.awbCode,
       shipmentId: orders.shiprocketShipmentId,
       courierName: orders.courierName,
@@ -521,6 +661,7 @@ export async function ensureForwardTracking(orderId: string, now: Date = new Dat
   }
   const shipmentId = o?.shipmentId && o.shipmentId !== "undefined" ? o.shipmentId : null;
   if (!o || (!o.awbCode && !shipmentId)) return null;
+  const alreadyDelivered = o.status === "DELIVERED";
   await db
     .insert(shipmentTracking)
     .values({
@@ -531,7 +672,11 @@ export async function ensureForwardTracking(orderId: string, now: Date = new Dat
       shiprocketShipmentId: shipmentId,
       awbCode: o.awbCode || null,
       courierName: (o.courierName ?? "").trim() || null,
-      status: o.awbCode ? "UNKNOWN" : "AWAITING_AWB",
+      status: alreadyDelivered ? "DELIVERED" : o.awbCode ? "UNKNOWN" : "AWAITING_AWB",
+      statusLabel: alreadyDelivered ? "Delivered" : null,
+      deliveredAt: alreadyDelivered ? (o.deliveredAt ?? now) : null,
+      terminalAt: alreadyDelivered ? (o.deliveredAt ?? now) : null,
+      active: !alreadyDelivered,
       nextSyncAt: now,
     })
     .onConflictDoNothing();
