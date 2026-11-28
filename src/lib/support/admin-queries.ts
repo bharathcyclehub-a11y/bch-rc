@@ -497,8 +497,8 @@ export async function loadTicketDetail(id: string) {
             name: customers.name,
             email: customers.email,
             phone: customers.phone,
-            totalOrders: sql<number>`(SELECT count(*)::int FROM orders o WHERE o.customer_id = ${customers.id} AND o.status IN ('PENDING_COD_VERIFICATION','PAID','PACKED','SHIPPED','DELIVERED','RETURNED','REFUNDED'))`,
-            totalSpentInr: sql<number>`(SELECT coalesce(sum(o.total_inr), 0)::int FROM orders o WHERE o.customer_id = ${customers.id} AND o.status IN ('PAID','PACKED','SHIPPED','DELIVERED'))`,
+            totalOrders: sql<number>`(SELECT count(*)::int FROM orders o WHERE o.customer_id = "customers"."id" AND o.status IN ('PENDING_COD_VERIFICATION','PAID','PACKED','SHIPPED','DELIVERED','RETURNED','REFUNDED'))`,
+            totalSpentInr: sql<number>`(SELECT coalesce(sum(o.total_inr), 0)::int FROM orders o WHERE o.customer_id = "customers"."id" AND o.status IN ('PAID','PACKED','SHIPPED','DELIVERED'))`,
           })
           .from(customers)
           .where(eq(customers.id, ticket.customerId))
