@@ -2,24 +2,23 @@ import Image from "next/image";
 import Link from "next/link";
 
 /**
- * Hub — Pocket Performance promo banner (sits right after Categories). A
- * full-bleed, pre-designed banner (headline, feature icons and spec bar are
- * baked into the art), so the whole band is one clickable image that funnels
- * into the Mini store.
+ * Hub — Retro Year E30 1:16 4WD Drift showcase banner. A full-bleed,
+ * pre-designed banner (headline, feature icons and spec bar baked into the
+ * art), linking directly to the Whoosh Retro Year E30 PDP.
  *
- * Asset: /public/landing/perf-banner.webp (1672 × 941, 16:9).
+ * Asset: /public/landing/retro-e30-perf-banner.webp (1672 × 941, 16:9).
  */
 export default function HubPerfBanner() {
   return (
-    <section aria-label="Pocket Performance Series" className="bg-black">
+    <section aria-label="Whoosh Retro Year E30 4WD Drift Showcase" className="bg-black">
       <Link
-        href="/hub/shop/mini64"
-        aria-label="Shop the Pocket Performance Series"
+        href="/product/retro-year-e30-drift"
+        aria-label="Shop Whoosh Retro Year E30 1:16 4WD Drift RC"
         className="group block overflow-hidden"
       >
         <Image
-          src="/landing/perf-banner-v2.webp"
-          alt="Pocket Performance Series — built to dominate, made to thrill. All-terrain ready, high-traction tyres, adjustable suspension, durable build. 2.4 GHz remote, long battery life, high-speed performance."
+          src="/landing/retro-e30-perf-banner.webp"
+          alt="Whoosh Retro Year 1:16 Classic E30 4WD Drift RC — Built to drift, made to thrill. Real 4WD drift, angel-eye LEDs, neon underglow, dual tire sets, 2.4 GHz remote control, 20 km/h high-speed drift, rechargeable Li-ion, extra drift tires and cones."
           width={1672}
           height={941}
           sizes="100vw"
