@@ -32,13 +32,6 @@ const MOBILE_SLIDES: Slide[] = [
     href: "/hub/shop/big16",
     cta: "Shop 1:16 Cars",
   },
-  // 1:20 "Built for Legends" collection (Itachi · Sasuke · Naruto) → 1:20 category
-  {
-    src: "/landing/mobile-s20.webp",
-    alt: "PRC 1:20 scale drift cars — Itachi Speed Racing, Sasuke AE86 Trueno and Naruto Future GT",
-    href: "/hub/shop/s20",
-    cta: "Shop 1:20 Cars",
-  },
   // Construction 3-Pack (BUY ALL 3 · ₹4,999) → construction category
   {
     src: "/landing/mobile-construction.webp",
