@@ -221,13 +221,13 @@ export const PRODUCTS: Sku[] = [
       "/products/PRC-porsche-4.webp",
     ],
     colors: [
-      { name: "Dark Blue",    slug: "dark-blue",    swatch: "#1e3a8a", stock: 2, image: "/products/colors/PRC-porsche-dark-blue.webp",
+      { name: "Dark Blue",    slug: "dark-blue",    swatch: "#1e3a8a", stock: 1, image: "/products/colors/PRC-porsche-dark-blue.webp",
         altImages: ["/products/colors/PRC-porsche-dark-blue-2.webp","/products/colors/PRC-porsche-dark-blue-3-v2.webp","/products/colors/PRC-porsche-dark-blue-4.webp"] },
       { name: "Green",        slug: "green",        swatch: "#16a34a", stock: 14, image: "/products/colors/PRC-porsche-green-v2.webp",
         altImages: ["/products/colors/PRC-porsche-green-2-v2.webp","/products/colors/PRC-porsche-green-3-v2.webp","/products/colors/PRC-porsche-green-4-v2.webp"] },
-      { name: "Yellow",       slug: "yellow",       swatch: "#facc15", stock: 10, image: "/products/colors/PRC-porsche-yellow.webp",
+      { name: "Yellow",       slug: "yellow",       swatch: "#facc15", stock: 12, image: "/products/colors/PRC-porsche-yellow.webp",
         altImages: ["/products/colors/PRC-porsche-yellow-2.webp","/products/colors/PRC-porsche-yellow-3.webp","/products/colors/PRC-porsche-yellow-4.webp"] },
-      { name: "Multi Colour", slug: "multi",        swatch: "gradient:#f97316,#facc15,#16a34a,#2563eb", stock: 7, image: "/products/colors/PRC-porsche-multi.webp",
+      { name: "Multi Colour", slug: "multi",        swatch: "gradient:#f97316,#facc15,#16a34a,#2563eb", stock: 6, image: "/products/colors/PRC-porsche-multi.webp",
         altImages: ["/products/colors/PRC-porsche-multi-2.webp","/products/colors/PRC-porsche-multi-3.webp","/products/colors/PRC-porsche-multi-4.webp"] },
     ],
     specs: {
@@ -269,11 +269,11 @@ export const PRODUCTS: Sku[] = [
       "/products/PRC-thar-4.webp",
     ],
     colors: [
-      { name: "Blue",   slug: "blue",   swatch: "#2563eb", stock: 5, image: "/products/colors/PRC-thar-blue-v2.webp",
+      { name: "Blue",   slug: "blue",   swatch: "#2563eb", stock: 6, image: "/products/colors/PRC-thar-blue-v2.webp",
         altImages: ["/products/colors/PRC-thar-blue-2-v2.webp","/products/colors/PRC-thar-blue-3-v2.webp","/products/colors/PRC-thar-blue-4-v2.webp"] },
-      { name: "Yellow", slug: "yellow", swatch: "#facc15", stock: 4, image: "/products/colors/PRC-thar-yellow-v2.webp",
+      { name: "Yellow", slug: "yellow", swatch: "#facc15", stock: 5, image: "/products/colors/PRC-thar-yellow-v2.webp",
         altImages: ["/products/colors/PRC-thar-yellow-2-v2.webp","/products/colors/PRC-thar-yellow-3-v2.webp","/products/colors/PRC-thar-yellow-4-v2.webp"] },
-      { name: "White",  slug: "white",  swatch: "#f1f1ef", stock: 1, image: "/products/colors/PRC-thar-white-v2.webp",
+      { name: "White",  slug: "white",  swatch: "#f1f1ef", stock: 2, image: "/products/colors/PRC-thar-white-v2.webp",
         altImages: ["/products/colors/PRC-thar-white-2-v2.webp","/products/colors/PRC-thar-white-3-v2.webp","/products/colors/PRC-thar-white-4-v2.webp"] },
       { name: "Black",  slug: "black",  swatch: "#111827", stock: 0, image: "/products/colors/PRC-thar-black-v5.webp",
         altImages: ["/products/colors/PRC-thar-black-2-v2.webp","/products/colors/PRC-thar-black-3-v2.webp","/products/colors/PRC-thar-black-4-v2.webp"] },
@@ -316,13 +316,13 @@ export const PRODUCTS: Sku[] = [
       "/products/PRC-monster-4.webp",
     ],
     colors: [
-      { name: "Blue",           slug: "blue",        swatch: "#2563eb", stock: 5, image: "/products/colors/PRC-monster-blue-v2.webp",
+      { name: "Blue",           slug: "blue",        swatch: "#2563eb", stock: 6, image: "/products/colors/PRC-monster-blue-v2.webp",
         altImages: ["/products/colors/PRC-monster-blue-2-v2.webp","/products/colors/PRC-monster-blue-3-v2.webp","/products/colors/PRC-monster-blue-4-v2.webp"] },
-      { name: "Yellow",         slug: "yellow",      swatch: "#facc15", stock: 8, image: "/products/colors/PRC-monster-yellow-v2.webp",
+      { name: "Yellow",         slug: "yellow",      swatch: "#facc15", stock: 7, image: "/products/colors/PRC-monster-yellow-v2.webp",
         altImages: ["/products/colors/PRC-monster-yellow-2-v2.webp","/products/colors/PRC-monster-yellow-3-v2.webp","/products/colors/PRC-monster-yellow-4-v2.webp"] },
-      { name: "White & Red",    slug: "white-red",   swatch: "gradient:#f8fafc,#dc2626", stock: 3, image: "/products/colors/PRC-monster-white-red-v2.webp",
+      { name: "White & Red",    slug: "white-red",   swatch: "gradient:#f8fafc,#dc2626", stock: 7, image: "/products/colors/PRC-monster-white-red-v2.webp",
         altImages: ["/products/colors/PRC-monster-white-red-2-v2.webp","/products/colors/PRC-monster-white-red-3-v2.webp","/products/colors/PRC-monster-white-red-4-v2.webp"] },
-      { name: "Multi Colour",   slug: "multi",       swatch: "gradient:#f97316,#facc15,#16a34a,#2563eb", stock: 4, image: "/products/colors/PRC-monster-multi-v2.webp",
+      { name: "Multi Colour",   slug: "multi",       swatch: "gradient:#f97316,#facc15,#16a34a,#2563eb", stock: 8, image: "/products/colors/PRC-monster-multi-v2.webp",
         altImages: ["/products/colors/PRC-monster-multi-2-v2.webp","/products/colors/PRC-monster-multi-3-v2.webp","/products/colors/PRC-monster-multi-4-v2.webp"] },
       { name: "Red & Orange",   slug: "red-orange",  swatch: "gradient:#dc2626,#f97316", stock: 2, image: "/products/colors/PRC-monster-red-orange-v2.webp",
         altImages: ["/products/colors/PRC-monster-red-orange-2-v2.webp","/products/colors/PRC-monster-red-orange-3-v2.webp","/products/colors/PRC-monster-red-orange-4-v2.webp"] },
@@ -370,7 +370,7 @@ export const PRODUCTS: Sku[] = [
     colors: [
       { name: "White", slug: "white", swatch: "#f1f1ef", stock: 19, image: "/products/colors/PRC-f1-classic-white-v2.webp",
         altImages: ["/products/colors/PRC-f1-classic-white-2-v2.webp","/products/colors/PRC-f1-classic-white-3-v2.webp","/products/colors/PRC-f1-classic-white-4-v2.webp"] },
-      { name: "Red",   slug: "red",   swatch: "#dc2626", stock: 18, image: "/products/colors/PRC-f1-classic-red-v2.webp",
+      { name: "Red",   slug: "red",   swatch: "#dc2626", stock: 20, image: "/products/colors/PRC-f1-classic-red-v2.webp",
         altImages: ["/products/colors/PRC-f1-classic-red-2-v2.webp","/products/colors/PRC-f1-classic-red-3-v2.webp","/products/colors/PRC-f1-classic-red-4-v2.webp"] },
     ],
     specs: {
@@ -555,11 +555,11 @@ export const PRODUCTS: Sku[] = [
     colors: [
       { name: "Red", slug: "red", swatch: "#e11d2a", stock: 0, image: "/products/rcai/ferrari-drift/red.webp",
         altImages: ["/products/rcai/ferrari-drift/red-2.webp", "/products/rcai/ferrari-drift/red-3.webp", "/products/rcai/ferrari-drift/red-4.webp"] },
-      { name: "Black", slug: "black", swatch: "#111827", stock: 24, image: "/products/rcai/ferrari-drift/black.webp",
+      { name: "Black", slug: "black", swatch: "#111827", stock: 0, image: "/products/rcai/ferrari-drift/black.webp",
         altImages: ["/products/rcai/ferrari-drift/black-2.webp", "/products/rcai/ferrari-drift/black-3.webp", "/products/rcai/ferrari-drift/black-4.webp"] },
-      { name: "White", slug: "white", swatch: "#f1f1ef", stock: 22, image: "/products/rcai/ferrari-drift/white.webp",
+      { name: "White", slug: "white", swatch: "#f1f1ef", stock: 1, image: "/products/rcai/ferrari-drift/white.webp",
         altImages: ["/products/rcai/ferrari-drift/white-2.webp", "/products/rcai/ferrari-drift/white-3.webp", "/products/rcai/ferrari-drift/white-4.webp"] },
-      { name: "Yellow", slug: "yellow", swatch: "#f4c400", stock: 18, image: "/products/rcai/ferrari-drift/yellow.webp",
+      { name: "Yellow", slug: "yellow", swatch: "#f4c400", stock: 0, image: "/products/rcai/ferrari-drift/yellow.webp",
         altImages: ["/products/rcai/ferrari-drift/yellow-2.webp", "/products/rcai/ferrari-drift/yellow-3.webp", "/products/rcai/ferrari-drift/yellow-4.webp"] },
     ],
     specs: {
@@ -834,7 +834,7 @@ export const PRODUCTS: Sku[] = [
     colors: [
       { name: "Red", slug: "red", swatch: "#c81e1e", stock: 0, image: "/products/rcai/toyota-trueno/default.webp",
         altImages: ["/products/rcai/toyota-trueno/default-2.webp", "/products/rcai/toyota-trueno/default-3.webp", "/products/rcai/toyota-trueno/default-4.webp"] },
-      { name: "White", slug: "white", swatch: "#eceae7", stock: 22, image: "/products/rcai/toyota-trueno/white.webp",
+      { name: "White", slug: "white", swatch: "#eceae7", stock: 1, image: "/products/rcai/toyota-trueno/white.webp",
         altImages: ["/products/rcai/toyota-trueno/white-2.webp", "/products/rcai/toyota-trueno/white-3.webp", "/products/rcai/toyota-trueno/white-4.webp"] },
     ],
     specs: {
@@ -930,7 +930,7 @@ export const PRODUCTS: Sku[] = [
         name: "Motorsport White (#30)",
         slug: "white",
         swatch: "#f4f4f0",
-        stock: 8,
+        stock: 5,
         image: "/products/retro-year-e30/white.webp",
         altImages: [
           "/products/retro-year-e30/complete-kit.webp",
@@ -943,7 +943,7 @@ export const PRODUCTS: Sku[] = [
         name: "Classic Crimson Red",
         slug: "red",
         swatch: "#d92323",
-        stock: 8,
+        stock: 4,
         image: "/products/retro-year-e30/red.webp",
         altImages: [
           "/products/retro-year-e30/complete-kit.webp",
@@ -956,7 +956,7 @@ export const PRODUCTS: Sku[] = [
         name: "Metallic Chrome Silver",
         slug: "silver",
         swatch: "#a8aeb5",
-        stock: 8,
+        stock: 4,
         image: "/products/retro-year-e30/silver.webp",
         altImages: [
           "/products/retro-year-e30/complete-kit.webp",
@@ -969,7 +969,7 @@ export const PRODUCTS: Sku[] = [
         name: "Midnight Stealth Black",
         slug: "black",
         swatch: "#17171a",
-        stock: 8,
+        stock: 4,
         image: "/products/retro-year-e30/black.webp",
         altImages: [
           "/products/retro-year-e30/complete-kit.webp",
