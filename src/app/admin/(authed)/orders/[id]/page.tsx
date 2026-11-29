@@ -118,6 +118,8 @@ export default async function AdminOrderDetail({
   const validSet = new Set<string>(VALID_ORDER_STATUSES);
   const paidSet = new Set<string>(PAID_STATUSES);
   const liveCustomerOrders = customerOrderRows.filter((o) => validSet.has(o.status)).length;
+
+  const driveInvoiceUrl = order.notes?.match(/https:\/\/drive\.google\.com\/[^\s|]+/)?.[0] ?? null;
   const liveCustomerLtv = customerOrderRows
     .filter((o) => paidSet.has(o.status))
     .reduce((sum, o) => sum + o.totalInr, 0);
@@ -324,6 +326,17 @@ export default async function AdminOrderDetail({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            {driveInvoiceUrl && (
+              <a
+                href={driveInvoiceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100/70 px-3 py-1.5 text-xs font-semibold text-indigo-900 transition-colors"
+              >
+                <FileText size={13} aria-hidden />
+                Original Bill (Drive) ↗
+              </a>
+            )}
             <Link
               href={`/admin/orders/${order.id}/invoice`}
               target="_blank"
@@ -469,6 +482,36 @@ export default async function AdminOrderDetail({
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-tone-warn-bg text-tone-warn border border-amber-200/80 px-3 py-1 font-mono text-xs font-semibold">
                   Collect on delivery: {formatINR(order.totalInr - order.confirmationFeeInr)}
                 </span>
+              </div>
+            )}
+
+            {/* Offline Bill Proof & Notes */}
+            {(order.invoiceNumber || order.notes) && (
+              <div className="rounded-xl border border-admin-line bg-admin-subtle/50 p-3 space-y-1 text-xs">
+                <div className="flex items-center justify-between gap-2 font-medium text-brand-ink">
+                  <div className="flex items-center gap-1.5">
+                    <FileText size={13} className="text-admin-muted" />
+                    <span>
+                      {order.invoiceNumber ? `Bill #${order.invoiceNumber}` : "Order Notes & Bill Proof"}
+                      {order.source === "offline" ? " · Offline Sale" : ""}
+                    </span>
+                  </div>
+                  {driveInvoiceUrl && (
+                    <a
+                      href={driveInvoiceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-indigo-600 hover:text-indigo-800 font-semibold underline"
+                    >
+                      View in Drive ↗
+                    </a>
+                  )}
+                </div>
+                {order.notes && (
+                  <p className="text-admin-muted text-[11px] leading-relaxed break-words">
+                    {order.notes}
+                  </p>
+                )}
               </div>
             )}
 

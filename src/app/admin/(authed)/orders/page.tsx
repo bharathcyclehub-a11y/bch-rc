@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronRight, Download, Inbox, Package, Plus, SearchX } from "lucide-react";
 import { and, desc, eq, gte, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
-import { orders } from "@/db/schema";
+import { orders, shipmentTracking } from "@/db/schema";
 import { requireAdmin } from "@/lib/admin-auth";
 import { bucketOfStatus, FAILED_STATUSES, PAID_STATUSES, PENDING_STATUSES } from "@/lib/order-status";
 import { formatDateTimeShort, formatPhone } from "@/lib/admin/format";
@@ -58,8 +58,11 @@ const LIST_COLUMNS = {
   id: orders.id, status: orders.status, createdVia: orders.createdVia, placedAt: orders.placedAt,
   shippingAddress: orders.shippingAddress, paymentMethod: orders.paymentMethod, paymentStatus: orders.paymentStatus,
   courierName: orders.courierName, awbCode: orders.awbCode, trackingUrl: orders.trackingUrl, totalInr: orders.totalInr,
+  trackingStatus: shipmentTracking.status,
 };
-type OrderRow = Pick<typeof orders.$inferSelect, keyof typeof LIST_COLUMNS>;
+type OrderRow = Pick<typeof orders.$inferSelect, Exclude<keyof typeof LIST_COLUMNS, "trackingStatus">> & {
+  trackingStatus: string | null;
+};
 
 type SearchParams = Record<string, string | string[] | undefined>;
 type ListState = { view: View; q: string; method: Method | ""; range: Range | "" };
@@ -108,6 +111,10 @@ export default async function AdminOrdersList({ searchParams }: { searchParams: 
     db
       .select(LIST_COLUMNS)
       .from(orders)
+      .leftJoin(
+        shipmentTracking,
+        and(eq(shipmentTracking.orderId, orders.id), eq(shipmentTracking.kind, "FORWARD")),
+      )
       .where(and(...conditions))
       .orderBy(desc(orders.placedAt))
       .limit(PAGE_SIZE + 1)
@@ -227,7 +234,7 @@ function OrdersTable({ rows }: { rows: OrderRow[] }) {
                 <div>{methodLabel(o.paymentMethod)}</div>
                 <div className="text-xs text-admin-muted">{paymentStateMeta(o.paymentMethod, o.paymentStatus).label}</div>
               </TD>
-              <TD nowrap className="px-3"><OrderStatusBadge status={o.status} /></TD>
+              <TD nowrap className="px-3"><OrderStatusBadge status={o.status} trackingStatus={o.trackingStatus} /></TD>
               <TD className="hidden px-3 xl:table-cell">
                 {!o.courierName && !o.awbCode && <span className="text-admin-muted">—</span>}
                 {o.courierName && <div className="max-w-36 truncate" title={o.courierName}>{o.courierName}</div>}
@@ -263,7 +270,7 @@ function OrderCards({ rows }: { rows: OrderRow[] }) {
               </div>
               <p className="mt-0.5 truncate text-sm text-brand-ink">{customerOf(o.shippingAddress).name}</p>
               <div className="mt-1.5 flex min-w-0 items-center gap-2">
-                <OrderStatusBadge status={o.status} />
+                <OrderStatusBadge status={o.status} trackingStatus={o.trackingStatus} />
                 <span className="truncate text-xs text-admin-muted">{methodLabel(o.paymentMethod)}</span>
               </div>
               <p className="mt-1.5 truncate text-xs tabular-nums text-admin-muted">

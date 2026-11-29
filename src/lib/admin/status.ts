@@ -55,8 +55,23 @@ export const ORDER_STATUS_META: Record<OrderStatus, StatusMeta> = {
   ABANDONED: { label: "Abandoned", tone: "neutral" },
 };
 
+const TRACKING_DISPLAY_META: Record<string, StatusMeta> = {
+  PICKED_UP: { label: "In transit", tone: "info" },
+  IN_TRANSIT: { label: "In transit", tone: "info" },
+  OUT_FOR_DELIVERY: { label: "Out for delivery", tone: "info" },
+  DELIVERY_ATTEMPTED: { label: "Attempt failed", tone: "attention" },
+  DELIVERED: { label: "Delivered", tone: "positive" },
+  RTO_INITIATED: { label: "RTO in transit", tone: "negative" },
+  RTO_IN_TRANSIT: { label: "RTO in transit", tone: "negative" },
+  RTO_DELIVERED: { label: "Returned", tone: "negative" },
+};
+
 /** Unknown/future statuses degrade to a neutral pill with the raw value. */
-export function orderStatusMeta(status: string): StatusMeta {
+export function orderStatusMeta(status: string, trackingStatus?: string | null): StatusMeta {
+  if (trackingStatus && (status === "PACKED" || status === "SHIPPED")) {
+    const tm = TRACKING_DISPLAY_META[trackingStatus];
+    if (tm) return tm;
+  }
   return ORDER_STATUS_META[status as OrderStatus] ?? { label: status, tone: "neutral" };
 }
 

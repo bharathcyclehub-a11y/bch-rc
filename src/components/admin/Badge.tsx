@@ -62,8 +62,16 @@ export function Tag({
   );
 }
 
-export function OrderStatusBadge({ status, className }: { status: string; className?: string }) {
-  const m = orderStatusMeta(status);
+export function OrderStatusBadge({
+  status,
+  trackingStatus,
+  className,
+}: {
+  status: string;
+  trackingStatus?: string | null;
+  className?: string;
+}) {
+  const m = orderStatusMeta(status, trackingStatus);
   return (
     <Badge tone={m.tone} className={className}>
       {m.label}

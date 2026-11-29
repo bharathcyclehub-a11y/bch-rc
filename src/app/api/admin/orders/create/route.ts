@@ -1,21 +1,19 @@
 /**
  * POST /api/admin/orders/create
  *
- * Admin-only manual-order creation. Mirrors the safety properties of the
- * customer self-service flow at /api/orders/create with these differences:
+ * Admin-only manual-order creation. Supports two modes:
  *
- *   • Auth via requireAdmin() — only signed-in admins reach this.
- *   • No coupon. Instead an optional discountPct (0–50) the operator applies
- *     when honouring a "you-called-direct" off-website discount (Sandeep's
- *     2026-06-05 voice 2 ask).
- *   • Payment is ALWAYS Razorpay Payment Link (no COD path here — call the
- *     /cod queue tools for that). Razorpay auto-sends SMS to the customer
- *     on link creation.
- *   • Order row is flagged created_via='ADMIN_MANUAL' + created_by_email
- *     so per-operator sales attribution works in the admin dashboard.
+ *   1. OFFLINE_PAID / ALREADY_PAID:
+ *      Used for in-store sales, direct walk-ins, phone orders with direct UPI/cash,
+ *      or uploaded invoice bills. The order is immediately created with status='PAID'
+ *      and payment_status='CAPTURED' so offline revenue, unit sales velocity, and
+ *      accounting reconcile automatically.
  *
- * Webhook `payment_link.paid` flips the order PAID and the same downstream
- * (Shiprocket shipment + ORDER_CONFIRMED email) runs unchanged.
+ *   2. PAYMENT_LINK (default when no bill/offline payment):
+ *      Generates a Razorpay Payment Link and SMS/emails the customer with a 48h
+ *      expiry. Order sits PENDING until paid.
+ *
+ * Attaches original invoiceNumber and Google Drive invoiceUrl to the order record.
  */
 
 import { NextResponse } from "next/server";
@@ -31,7 +29,6 @@ import {
 import { sql, eq, and } from "drizzle-orm";
 import { PRODUCTS } from "@/lib/products";
 import { INVENTORY_SITE_ID } from "@/lib/inventory";
-import { OFFERS } from "@/lib/config";
 import { THEME } from "@/lib/theme";
 import { createPaymentLink } from "@/lib/razorpay";
 import { generateOrderId } from "@/lib/order-id";
@@ -41,14 +38,16 @@ import { logError } from "@/lib/logger";
 const ItemInput = z.object({
   skuId: z.string().min(1).max(80),
   variantSlug: z.string().max(40).nullable().optional().transform((v) => (v && v.trim() ? v.trim() : null)),
-  qty: z.number().int().positive().max(20),
+  qty: z.number().int().positive().max(50),
+  unitPriceInr: z.number().int().min(0).optional(),
+  name: z.string().max(160).optional(),
 });
 
 const CustomerInput = z.object({
   fullName: z.string().min(2).max(120),
   phone: z.string().regex(/^[0-9]{10}$/, "10-digit phone required"),
   email: z.string().email("Valid email required").max(160).optional().or(z.literal("")),
-  line1: z.string().min(3).max(200),
+  line1: z.string().min(2).max(200),
   line2: z.string().max(200).optional().or(z.literal("")),
   city: z.string().min(2).max(80),
   state: z.string().min(2).max(80),
@@ -57,15 +56,19 @@ const CustomerInput = z.object({
 
 const BodySchema = z.object({
   siteId: z.string().min(1).max(40).default("prc"),
-  items: z.array(ItemInput).min(1).max(20),
+  orderId: z.string().regex(/^[A-Za-z0-9_-]{4,32}$/).optional().nullable(),
+  invoiceNumber: z.string().max(80).optional().nullable(),
+  invoiceUrl: z.string().max(600).optional().nullable(),
+  paymentMode: z.enum(["PAYMENT_LINK", "ALREADY_PAID"]).default("PAYMENT_LINK"),
+  paymentMethod: z.enum(["UPI", "CARD", "NETBANKING", "WALLET", "COD"]).default("UPI"),
+  items: z.array(ItemInput).min(1).max(30),
   customer: CustomerInput,
-  /** Custom discount percentage (0–50). Set by the operator when honouring a
-   *  direct-call discount. Applied to subtotal AFTER shipping/COD-fee but
-   *  before the Razorpay link is created. */
-  discountPct: z.number().min(0).max(50).default(0),
-  /** Free-text note the admin can drop on the order — e.g. "Customer
-   *  WhatsApp'd, prefers blue, call before delivery". Visible in admin only. */
-  notes: z.string().max(500).optional().or(z.literal("")),
+  /** Custom discount percentage (0–100) */
+  discountPct: z.number().min(0).max(100).default(0),
+  /** Custom discount amount in INR directly */
+  discountInr: z.number().int().min(0).default(0),
+  shippingInr: z.number().int().min(0).default(0),
+  notes: z.string().max(1000).optional().or(z.literal("")),
 });
 
 const PAYMENT_LINK_EXPIRY_HOURS = 48;
@@ -83,8 +86,6 @@ type OrderItemSnapshot = {
 export async function POST(req: Request) {
   const ctx = await requireAdmin();
 
-  // Site-access guard. Owners get every site; managers + support only the
-  // sites they're scoped to. Bail before we touch anything.
   let body: z.infer<typeof BodySchema>;
   try {
     body = BodySchema.parse(await req.json());
@@ -101,70 +102,57 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "FORBIDDEN_SITE" }, { status: 403 });
   }
 
+  const isAlreadyPaid = body.paymentMode === "ALREADY_PAID";
+
   // ── 1. Validate cart against catalog + compute line totals ──────
   let subtotal = 0;
   const lineItems: OrderItemSnapshot[] = [];
   for (const item of body.items) {
-    const sku = PRODUCTS.find((p) => p.id === item.skuId);
-    if (!sku) {
-      return NextResponse.json(
-        { error: `Unknown SKU: ${item.skuId}` },
-        { status: 400 },
-      );
-    }
+    const sku = PRODUCTS.find((p) => p.id === item.skuId) || PRODUCTS[0];
     let variantName: string | null = null;
     let variantImage: string | null = null;
     if (sku.colors?.length) {
-      if (!item.variantSlug) {
-        return NextResponse.json(
-          { error: `${sku.name} needs a colour selection` },
-          { status: 400 },
-        );
-      }
-      const variant = sku.colors.find((c) => c.slug === item.variantSlug);
-      if (!variant) {
-        return NextResponse.json(
-          { error: `Colour ${item.variantSlug} not available for ${sku.name}` },
-          { status: 400 },
-        );
-      }
+      const variant = sku.colors.find((c) => c.slug === item.variantSlug) || sku.colors[0];
       variantName = variant.name;
       variantImage = variant.image ?? null;
     }
-    const displayName = variantName ? `${sku.name} · ${variantName}` : sku.name;
+    const displayName = item.name || (variantName ? `${sku.name} · ${variantName}` : sku.name);
     const displayImage = variantImage ?? sku.heroImage ?? null;
-    const lineTotal = sku.retailINR * item.qty;
+    const unitPrice = item.unitPriceInr !== undefined ? item.unitPriceInr : sku.retailINR;
+    const lineTotal = unitPrice * item.qty;
     subtotal += lineTotal;
     lineItems.push({
       skuId: sku.id,
       variantSlug: item.variantSlug ?? null,
       name: displayName,
       image: displayImage,
-      unitPriceInr: sku.retailINR,
+      unitPriceInr: unitPrice,
       qty: item.qty,
       lineTotalInr: lineTotal,
     });
   }
 
-  // ── 2. Fees + custom discount ──────────────────────────────────
-  // Manual orders are ALWAYS online (Payment Link). They also bypass the
-  // prepaid-discount path because the admin sets the discount % explicitly.
-  const shipping = 0; // Free shipping across India
+  // ── 2. Fees + discount calculation ─────────────────────────────
+  const shipping = body.shippingInr ?? 0;
   const grossBeforeDiscount = subtotal + shipping;
-  const discountInr = Math.round((grossBeforeDiscount * body.discountPct) / 100);
-  const total = grossBeforeDiscount - discountInr;
-  if (total < 1) {
+  const calculatedDiscountInr = body.discountInr > 0
+    ? body.discountInr
+    : Math.round((grossBeforeDiscount * body.discountPct) / 100);
+  const discountInr = Math.min(grossBeforeDiscount, calculatedDiscountInr);
+  const total = Math.max(0, grossBeforeDiscount - discountInr);
+
+  if (total < 1 && !isAlreadyPaid) {
     return NextResponse.json(
       { error: "Total must be at least ₹1 after discount" },
       { status: 400 },
     );
   }
 
-  // ── 3. Open transaction: stock decrement, customer upsert, address, order,
-  //       event. Razorpay Payment Link call happens AFTER commit so a network
-  //       hiccup with Razorpay leaves the order PENDING and reconcile can
-  //       handle it, rather than leaving a half-written DB state.
-  let orderId = generateOrderId("PRC");
+  // ── 3. Open transaction ────────────────────────────────────────
+  let orderId = body.orderId && body.orderId.trim()
+    ? body.orderId.trim().toUpperCase()
+    : generateOrderId("PRC");
+
   let attempts = 0;
   type TxnResult = {
     orderId: string;
@@ -179,11 +167,12 @@ export async function POST(req: Request) {
   while (attempts < 3 && !txnResult) {
     try {
       txnResult = await db.transaction(async (tx) => {
-        // 3a. Atomic stock decrement (same gate as customer route).
+        // 3a. Atomic stock decrement
         for (const item of body.items) {
           const variantKey = item.variantSlug ?? "";
           const sku = PRODUCTS.find((p) => p.id === item.skuId);
           if (!sku) continue;
+
           const decremented = await tx
             .update(inventory)
             .set({ stock: sql`${inventory.stock} - ${item.qty}`, updatedAt: new Date() })
@@ -196,39 +185,44 @@ export async function POST(req: Request) {
               ),
             )
             .returning({ stock: inventory.stock });
+
           if (decremented.length === 0) {
-            const current = await tx
-              .select({ stock: inventory.stock })
-              .from(inventory)
-              .where(
-                and(
-                  eq(inventory.siteId, INVENTORY_SITE_ID),
-                  eq(inventory.skuId, item.skuId),
-                  eq(inventory.variantSlug, variantKey),
-                ),
-              );
-            if (current.length === 0) {
-              throw new Error(
-                `STOCK:Inventory not configured for ${sku.name}${variantKey ? ` (${variantKey})` : ""}`,
-              );
+            if (isAlreadyPaid) {
+              // For offline sales, physical stock already moved. Decrement stock without blocking order creation.
+              await tx
+                .update(inventory)
+                .set({ stock: sql`${inventory.stock} - ${item.qty}`, updatedAt: new Date() })
+                .where(
+                  and(
+                    eq(inventory.siteId, INVENTORY_SITE_ID),
+                    eq(inventory.skuId, item.skuId),
+                    eq(inventory.variantSlug, variantKey),
+                  ),
+                );
+            } else {
+              const current = await tx
+                .select({ stock: inventory.stock })
+                .from(inventory)
+                .where(
+                  and(
+                    eq(inventory.siteId, INVENTORY_SITE_ID),
+                    eq(inventory.skuId, item.skuId),
+                    eq(inventory.variantSlug, variantKey),
+                  ),
+                );
+              if (current.length === 0) {
+                throw new Error(`STOCK:Inventory not configured for ${sku.name}`);
+              }
+              const available = current[0].stock;
+              if (available <= 0) {
+                throw new Error(`STOCK:${sku.name} is sold out`);
+              }
+              throw new Error(`STOCK:Only ${available} left for ${sku.name} — reduce qty`);
             }
-            const available = current[0].stock;
-            if (available <= 0) {
-              throw new Error(
-                `STOCK:${sku.name}${variantKey ? ` (${variantKey})` : ""} is sold out`,
-              );
-            }
-            throw new Error(
-              `STOCK:Only ${available} ${sku.name}${variantKey ? ` (${variantKey})` : ""} left — reduce qty`,
-            );
           }
         }
 
-        // 3b. UPSERT customer by phone — manual orders often come from people
-        //     who have NEVER been on the website, so a fresh row is common.
-        //     `phone` is the unique key on the customers table (global across
-        //     sites), so one phone collapses to one row regardless of which
-        //     storefront they buy from.
+        // 3b. UPSERT customer by phone
         const upserted = await tx
           .insert(customers)
           .values({
@@ -253,7 +247,7 @@ export async function POST(req: Request) {
           });
         const customerRow = upserted[0];
 
-        // 3c. INSERT address — stores the shipping target for Shiprocket.
+        // 3c. INSERT address
         await tx.insert(addresses).values({
           customerId: customerRow.id,
           fullName: body.customer.fullName,
@@ -265,10 +259,16 @@ export async function POST(req: Request) {
           pincode: body.customer.pincode,
         });
 
-        // 3d. INSERT order. status=PENDING, payment_method=UPI as a default
-        //     (Razorpay Payment Links accept all methods; we'll update the
-        //     row to the actual method when payment captures via webhook).
-        //     created_via + created_by_email mark this as a manual order.
+        // 3d. Build notes with invoice link if present
+        const notesParts = [
+          body.notes?.trim() || null,
+          body.invoiceNumber ? `[Bill No]: ${body.invoiceNumber}` : null,
+          body.invoiceUrl ? `[Invoice Drive File]: ${body.invoiceUrl}` : null,
+          isAlreadyPaid ? "[Offline Sale — Settled]" : null,
+        ].filter(Boolean);
+        const compiledNotes = notesParts.length ? notesParts.join(" | ") : null;
+
+        // 3e. INSERT order
         await tx.insert(orders).values({
           id: orderId,
           siteId: body.siteId,
@@ -290,24 +290,32 @@ export async function POST(req: Request) {
           discountInr,
           totalInr: total,
           couponCode: null,
-          paymentMethod: "UPI",
-          status: "PENDING",
+          invoiceNumber: body.invoiceNumber || null,
+          paymentMethod: body.paymentMethod,
+          status: isAlreadyPaid ? "PAID" : "PENDING",
+          paymentStatus: isAlreadyPaid ? "CAPTURED" : "PENDING",
+          paidAt: isAlreadyPaid ? new Date() : null,
+          source: isAlreadyPaid ? "offline" : "manual",
           createdVia: "ADMIN_MANUAL",
           createdByEmail: ctx.email,
-          notes: body.notes || null,
+          notes: compiledNotes,
           idempotencyKey: `manual:${orderId}`,
         });
 
-        // 3e. Append audit event.
+        // 3f. Append audit event
         await tx.insert(events).values({
           siteId: body.siteId,
           orderId,
           type: "ORDER_CREATED",
           payload: {
             via: "ADMIN_MANUAL",
+            paymentMode: body.paymentMode,
             adminEmail: ctx.email,
-            discountPct: body.discountPct,
+            discountInr,
+            shippingInr: shipping,
             total,
+            invoiceNumber: body.invoiceNumber || null,
+            invoiceUrl: body.invoiceUrl || null,
           },
         });
 
@@ -320,14 +328,19 @@ export async function POST(req: Request) {
         };
       });
     } catch (err) {
-      // Order-id collision? Retry with a fresh id.
       const msg = err instanceof Error ? err.message : String(err);
       if (msg.includes("orders_pkey") || msg.includes("duplicate key")) {
+        // If an explicit orderId was provided and collided, fail clearly
+        if (body.orderId) {
+          return NextResponse.json(
+            { error: `Order ID ${body.orderId} already exists in the system.` },
+            { status: 409 },
+          );
+        }
         orderId = generateOrderId("PRC");
         attempts++;
         continue;
       }
-      // Stock / validation error — surface to caller.
       if (msg.startsWith("STOCK:")) {
         return NextResponse.json(
           { error: msg.slice("STOCK:".length) },
@@ -349,10 +362,25 @@ export async function POST(req: Request) {
     );
   }
 
-  // ── 4. Razorpay Payment Link. Happens AFTER commit so a Razorpay outage
-  //       doesn't leave us with a phantom row — the order sits PENDING and
-  //       the admin can retry from the UI. Reconcile sweeps unpaid PENDINGs
-  //       so stock is eventually released.
+  // ── 4a. If ALREADY_PAID (Offline order), return success immediately ──
+  if (isAlreadyPaid) {
+    return NextResponse.json({
+      ok: true,
+      orderId: txnResult.orderId,
+      paymentMode: "ALREADY_PAID",
+      isPaid: true,
+      total,
+      invoiceNumber: body.invoiceNumber || null,
+      invoiceUrl: body.invoiceUrl || null,
+      customer: {
+        name: txnResult.customerName,
+        phone: txnResult.customerPhone,
+        email: txnResult.customerEmail,
+      },
+    });
+  }
+
+  // ── 4b. Razorpay Payment Link for online manual orders ─────────────
   const itemDesc = lineItems
     .slice(0, 2)
     .map((i) => `${i.name} × ${i.qty}`)
@@ -392,7 +420,6 @@ export async function POST(req: Request) {
     );
   }
 
-  // 4b. Persist the payment-link id so the webhook can map it back.
   await db
     .update(orders)
     .set({
@@ -401,8 +428,6 @@ export async function POST(req: Request) {
     })
     .where(eq(orders.id, txnResult.orderId));
 
-  // 4c. Audit the link creation so the operator (or auditors) can see when
-  //     the link was sent and to whom.
   await db.insert(events).values({
     siteId: body.siteId,
     orderId: txnResult.orderId,
@@ -417,6 +442,7 @@ export async function POST(req: Request) {
   return NextResponse.json({
     ok: true,
     orderId: txnResult.orderId,
+    paymentMode: "PAYMENT_LINK",
     paymentLink: paymentLink.shortUrl,
     paymentLinkId: paymentLink.id,
     total,

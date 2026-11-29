@@ -1,16 +1,14 @@
 /**
- * /admin/orders/new — manual order creation.
+ * /admin/orders/new — manual order creation & invoice OCR auto-fill.
  *
- * Used when a customer reaches Sandeep/Syed/Hassan on WhatsApp or phone
- * instead of buying on the website. Admin fills out customer + product +
- * optional direct-call discount, clicks Generate, Razorpay sends the
- * customer an SMS+email payment link, and the same downstream pipeline
- * (Shiprocket, confirmation email, admin dashboard) runs unchanged once
- * the customer pays.
- *
- * The actual logic lives in POST /api/admin/orders/create — this page
- * is just a server shell that gates by requireAdmin and hands the SKU
- * catalog to the client form.
+ * Supports:
+ *   1. Direct Bill / Invoice Upload: Drop an invoice PDF or image, auto-saves
+ *      to Google Drive ("PRC Manual Order Invoices"), extracts all customer,
+ *      items, pricing, and invoice metadata via Gemini 2.5 Flash Vision OCR,
+ *      and pre-fills the form.
+ *   2. Offline Sales Tracking: Mark directly as PAID (in-store / cash / UPI)
+ *      to record and track offline retail sales in dashboard analytics.
+ *   3. Payment Link Generation: Razorpay SMS/email link for phone/WhatsApp buyers.
  */
 
 import { requireAdmin } from "@/lib/admin-auth";
@@ -22,8 +20,8 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminCreateManualOrderPage() {
   await requireAdmin();
-  // Surface every public SKU + every colour variant. Hidden / internal SKUs
-  // are excluded (manual orders shouldn't touch the ₹1 QA SKU).
+
+  // Surface every public SKU + colour variants
   const products = getVisibleProducts().map((p) => ({
     id: p.id,
     name: p.name,
@@ -37,11 +35,11 @@ export default async function AdminCreateManualOrderPage() {
   }));
 
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-4xl space-y-4">
       <PageHeader
         back={{ href: "/admin/orders?view=manual", label: "Orders" }}
         title="New manual order"
-        description="Use this when a customer reaches you on WhatsApp or phone instead of the website. Razorpay will SMS them a payment link the moment you submit."
+        description="Upload a bill/invoice (PDF or image) to auto-fill details and store it in Google Drive, or enter customer details manually. Record offline sales or generate a Razorpay payment link."
       />
       <CreateOrderForm products={products} />
     </div>
