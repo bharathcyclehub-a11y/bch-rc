@@ -32,7 +32,7 @@ import { INVENTORY_SITE_ID } from "@/lib/inventory";
 import { THEME } from "@/lib/theme";
 import { createPaymentLink } from "@/lib/razorpay";
 import { generateOrderId } from "@/lib/order-id";
-import { requireAdmin } from "@/lib/admin-auth";
+import { getAdminContext } from "@/lib/admin-auth";
 import { logError } from "@/lib/logger";
 
 const ItemInput = z.object({
@@ -84,7 +84,10 @@ type OrderItemSnapshot = {
 };
 
 export async function POST(req: Request) {
-  const ctx = await requireAdmin();
+  const ctx = await getAdminContext();
+  if (!ctx) {
+    return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
+  }
 
   let body: z.infer<typeof BodySchema>;
   try {

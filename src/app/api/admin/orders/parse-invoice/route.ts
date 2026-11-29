@@ -11,7 +11,7 @@
  */
 
 import { NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/admin-auth";
+import { getAdminContext } from "@/lib/admin-auth";
 import { uploadInvoiceToDrive } from "@/lib/invoice-drive";
 import { parseInvoiceWithAI } from "@/lib/invoice-ocr";
 import { generateOrderId } from "@/lib/order-id";
@@ -24,7 +24,13 @@ const MAX_FILE_SIZE_BYTES = 15 * 1024 * 1024;
 
 export async function POST(req: Request) {
   try {
-    await requireAdmin();
+    const adminCtx = await getAdminContext();
+    if (!adminCtx) {
+      return NextResponse.json(
+        { error: "UNAUTHORIZED", message: "Please sign in to admin first." },
+        { status: 401 }
+      );
+    }
 
     const formData = await req.formData();
     const file = formData.get("file");
