@@ -116,12 +116,8 @@ export const shiprocketAdapter: CourierAdapter = {
     const r = await createShipment({
       orderId: input.orderId,
       orderPlacedAt: input.orderPlacedAt,
-      // Courier auto-assignment is OFF for EVERY order (both stores). The order is
-      // created on Shiprocket automatically, but the operator selects the courier
-      // and schedules pickup MANUALLY in the Shiprocket dashboard. Our
-      // sync-shipments cron + courier webhook pull the AWB/tracking back once it's
-      // assigned, so the customer still gets a tracking notification after.
-      autoAssignAwb: false,
+      // Auto-assign courier AWB so it works like Delhivery: immediate AWB and label printing
+      autoAssignAwb: true,
       customer: input.customer,
       items: input.items.map((i) => ({ name: i.name, sku: i.sku, units: i.units, selling_price: i.unitPriceInr })),
       subtotalInr: input.invoiceValueInr,
