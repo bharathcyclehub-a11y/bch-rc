@@ -2,13 +2,14 @@
 
 /**
  * Presentational recovery list — stats + filters + hot carts + cold leads.
- * Each row includes one-tap Call + WhatsApp (Nudge), followed by small
- * one-word disposition buttons: OK, Callback, Declined.
+ * Each row includes interactive Call options (Call app / WhatsApp / Copy),
+ * Nudge WhatsApp button, followed by small one-word disposition buttons:
+ * OK, Callback, Not Interested.
  */
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { MessageCircle, Phone, Snowflake, Search } from "lucide-react";
+import { Check, ChevronDown, Copy, MessageCircle, Phone, Search, Snowflake } from "lucide-react";
 import { recordAdminNavigation } from "@/components/admin/AdminNav";
 import {
   ageLabel,
@@ -23,9 +24,12 @@ import {
 } from "@/lib/recovery-types";
 import { formatINR } from "@/lib/utils";
 
-type FilterType = "ALL" | "PENDING" | "OK" | "CALLBACK" | "DECLINED";
+type FilterType = "ALL" | "PENDING" | "OK" | "CALLBACK" | "NOT_INTERESTED" | "DECLINED";
 
-const VALID_FILTERS: FilterType[] = ["ALL", "PENDING", "OK", "CALLBACK", "DECLINED"];
+const VALID_FILTERS: FilterType[] = ["ALL", "PENDING", "OK", "CALLBACK", "NOT_INTERESTED", "DECLINED"];
+
+const isNotInterested = (outcome: string | null | undefined): boolean =>
+  outcome === "NOT_INTERESTED" || outcome === "DECLINED";
 
 export function RecoveryList({
   data,
@@ -52,17 +56,18 @@ export function RecoveryList({
   });
 
   const [savingId, setSavingId] = useState<string | null>(null);
+  // Default to "PENDING" (To Call) so callers immediately see active work and marked items leave the list
   const [filter, setFilterState] = useState<FilterType>(() =>
     initialFilter && VALID_FILTERS.includes(initialFilter as FilterType)
       ? (initialFilter as FilterType)
-      : "ALL",
+      : "PENDING",
   );
   const [search, setSearchState] = useState(initialSearch ?? "");
 
   const syncUrl = (nextFilter: FilterType, nextSearch: string) => {
     if (typeof window === "undefined") return;
     const p = new URLSearchParams(window.location.search);
-    if (nextFilter === "ALL") p.delete("filter");
+    if (nextFilter === "PENDING") p.delete("filter");
     else p.set("filter", nextFilter);
     if (!nextSearch.trim()) p.delete("q");
     else p.set("q", nextSearch.trim());
@@ -124,7 +129,7 @@ export function RecoveryList({
   const totalCarts = allCarts.length;
   const okCount = allCarts.filter((c) => outcomes[c.id] === "OK").length;
   const callbackCount = allCarts.filter((c) => outcomes[c.id] === "CALLBACK").length;
-  const declinedCount = allCarts.filter((c) => outcomes[c.id] === "DECLINED").length;
+  const notInterestedCount = allCarts.filter((c) => isNotInterested(outcomes[c.id])).length;
   const pendingCount = allCarts.filter((c) => !outcomes[c.id]).length;
 
   const matchesFilterAndSearch = (c: Cart) => {
@@ -133,7 +138,7 @@ export function RecoveryList({
     if (filter === "PENDING" && outcome) return false;
     if (filter === "OK" && outcome !== "OK") return false;
     if (filter === "CALLBACK" && outcome !== "CALLBACK") return false;
-    if (filter === "DECLINED" && outcome !== "DECLINED") return false;
+    if ((filter === "NOT_INTERESTED" || filter === "DECLINED") && !isNotInterested(outcome)) return false;
 
     if (search.trim()) {
       const q = search.trim().toLowerCase();
@@ -190,9 +195,9 @@ export function RecoveryList({
             <button
               type="button"
               onClick={() => setFilter("ALL")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 filter === "ALL"
-                  ? "bg-brand-ink text-white shadow-xs"
+                  ? "bg-brand-ink text-white shadow-xs font-bold"
                   : "bg-neutral-100 text-brand-ink hover:bg-neutral-200"
               }`}
             >
@@ -201,9 +206,9 @@ export function RecoveryList({
             <button
               type="button"
               onClick={() => setFilter("PENDING")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 filter === "PENDING"
-                  ? "bg-brand-ink text-white shadow-xs"
+                  ? "bg-brand-ink text-white shadow-xs font-bold"
                   : "bg-neutral-100 text-brand-ink hover:bg-neutral-200"
               }`}
             >
@@ -212,7 +217,7 @@ export function RecoveryList({
             <button
               type="button"
               onClick={() => setFilter("OK")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 filter === "OK"
                   ? "bg-emerald-600 text-white shadow-xs font-bold"
                   : "bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100"
@@ -223,7 +228,7 @@ export function RecoveryList({
             <button
               type="button"
               onClick={() => setFilter("CALLBACK")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 filter === "CALLBACK"
                   ? "bg-amber-500 text-white shadow-xs font-bold"
                   : "bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100"
@@ -233,14 +238,14 @@ export function RecoveryList({
             </button>
             <button
               type="button"
-              onClick={() => setFilter("DECLINED")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                filter === "DECLINED"
+              onClick={() => setFilter("NOT_INTERESTED")}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                filter === "NOT_INTERESTED" || filter === "DECLINED"
                   ? "bg-rose-600 text-white shadow-xs font-bold"
                   : "bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100"
               }`}
             >
-              Declined ({declinedCount})
+              Not Interested ({notInterestedCount})
             </button>
           </div>
 
@@ -270,7 +275,7 @@ export function RecoveryList({
       </div>
 
       {/* Hot Leads */}
-      <section className="bg-white rounded-2xl border border-brand-line overflow-hidden shadow-xs">
+      <section className="bg-white rounded-2xl border border-brand-line shadow-xs">
         {filteredFresh.length === 0 ? (
           <p className="px-5 py-12 text-center text-sm text-brand-ink-soft">
             {fresh.length === 0
@@ -304,8 +309,8 @@ export function RecoveryList({
 
       {/* Cold Leads */}
       {(filteredCold.length > 0 || (cold.length > 0 && filter === "ALL" && !search)) && (
-        <section className="bg-white rounded-2xl border border-brand-line overflow-hidden shadow-xs">
-          <header className="px-5 py-3 border-b border-brand-line bg-brand-cream flex items-center justify-between gap-3">
+        <section className="bg-white rounded-2xl border border-brand-line shadow-xs">
+          <header className="px-5 py-3 border-b border-brand-line bg-brand-cream rounded-t-2xl flex items-center justify-between gap-3">
             <h2 className="font-semibold text-brand-ink flex items-center gap-2 text-sm">
               <Snowflake size={15} className="text-brand-ink-soft" /> Cold leads{" "}
               <span className="text-brand-ink-soft font-normal text-xs">
@@ -349,6 +354,156 @@ export function RecoveryList({
   );
 }
 
+/**
+ * Interactive Call button with direct system call trigger + quick options menu
+ * (Open Phone App, WhatsApp Call/Chat, Copy Number).
+ */
+function CallButton({
+  phone,
+  customerName,
+  cartId,
+  totalInr,
+  kind,
+}: {
+  phone: string;
+  customerName: string;
+  cartId: string;
+  totalInr: number;
+  kind?: "order" | "lead";
+}) {
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  const cleanDigits = phone.replace(/\D/g, "");
+  const formattedPhone =
+    cleanDigits.length === 10
+      ? `+91 ${cleanDigits.slice(0, 5)} ${cleanDigits.slice(5)}`
+      : phone;
+  const telHref = `tel:+${e164(phone)}`;
+  const waHref = recoveryWaLink(phone, customerName, cartId, totalInr, kind ?? "order");
+
+  useEffect(() => {
+    if (!open) return;
+    function handleOutside(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    }
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
+  const handleCallClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    // Trigger the system dialer / phone app
+    try {
+      window.location.href = telHref;
+    } catch {
+      // fallback
+    }
+    // Also toggle the options dropdown for desktop/mobile choices
+    setOpen((prev) => !prev);
+  };
+
+  const handleCopy = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      const textToCopy = cleanDigits.length === 10 ? `+91${cleanDigits}` : phone;
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(textToCopy);
+      } else {
+        const textarea = document.createElement("textarea");
+        textarea.value = textToCopy;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+      }
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.warn("Copy failed:", err);
+    }
+  };
+
+  return (
+    <div className="relative inline-block" ref={menuRef}>
+      <button
+        type="button"
+        onClick={handleCallClick}
+        title={`Call ${formattedPhone} (click for options)`}
+        className="inline-flex items-center gap-1.5 bg-white border border-brand-ink/15 hover:border-brand-ink text-brand-ink px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer shadow-2xs"
+      >
+        <Phone size={13} className="text-brand-ink" />
+        <span>Call</span>
+        <ChevronDown
+          size={12}
+          className={`text-brand-ink-soft transition-transform duration-150 ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+
+      {open && (
+        <div className="absolute right-0 top-full mt-1.5 w-60 rounded-xl bg-white border border-brand-line shadow-xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
+          <div className="px-3 py-1.5 border-b border-brand-line/60 mb-1">
+            <span className="block text-[10px] font-mono uppercase text-admin-muted">
+              Calling Customer
+            </span>
+            <span className="font-mono text-xs font-bold text-brand-ink">
+              {formattedPhone}
+            </span>
+          </div>
+
+          <a
+            href={telHref}
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-brand-ink rounded-lg hover:bg-neutral-100 transition-colors"
+          >
+            <Phone size={14} className="text-emerald-600 shrink-0" />
+            <span>Open Call App / Dialer</span>
+          </a>
+
+          <a
+            href={waHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-brand-ink rounded-lg hover:bg-neutral-100 transition-colors"
+          >
+            <MessageCircle size={14} className="text-whatsapp-green shrink-0" />
+            <span>WhatsApp Call / Chat</span>
+          </a>
+
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold text-brand-ink rounded-lg hover:bg-neutral-100 transition-colors cursor-pointer"
+          >
+            <span className="flex items-center gap-2.5">
+              {copied ? (
+                <Check size={14} className="text-emerald-600 shrink-0" />
+              ) : (
+                <Copy size={14} className="text-brand-ink-soft shrink-0" />
+              )}
+              <span>{copied ? "Copied to Clipboard!" : "Copy Phone Number"}</span>
+            </span>
+            {copied && <span className="text-[10px] text-emerald-600 font-bold">✓</span>}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function CartRow({
   c,
   nowMs,
@@ -371,7 +526,7 @@ function CartRow({
   const isLead = c.kind === "lead";
 
   return (
-    <li className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 px-5 py-4 hover:bg-neutral-50/60 transition-colors">
+    <li className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 px-5 py-4 hover:bg-neutral-50/60 transition-colors first:rounded-t-2xl last:rounded-b-2xl">
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
           {!isLead ? (
@@ -415,7 +570,7 @@ function CartRow({
                   : "bg-rose-100 text-rose-800"
               }`}
             >
-              ● {outcome === "CALLBACK" ? "Callback" : outcome === "DECLINED" ? "Declined" : "OK"}
+              ● {outcome === "CALLBACK" ? "Callback" : isNotInterested(outcome) ? "Not Interested" : "OK"}
             </span>
           )}
         </div>
@@ -437,12 +592,13 @@ function CartRow({
 
         {phone ? (
           <>
-            <a
-              href={`tel:+${e164(phone)}`}
-              className="inline-flex items-center gap-1.5 bg-white border border-brand-ink/15 hover:border-brand-ink text-brand-ink px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-colors"
-            >
-              <Phone size={13} /> Call
-            </a>
+            <CallButton
+              phone={phone}
+              customerName={addr.fullName ?? ""}
+              cartId={c.id}
+              totalInr={c.totalInr}
+              kind={c.kind}
+            />
             <a
               href={recoveryWaLink(phone, addr.fullName ?? "", c.id, c.totalInr, c.kind)}
               target="_blank"
@@ -456,7 +612,7 @@ function CartRow({
           <span className="text-xs text-brand-ink-soft">no phone</span>
         )}
 
-        {/* Small one-word option buttons right after call option: OK, Callback, Declined */}
+        {/* Small one-word disposition buttons: OK, Callback, Not Interested */}
         <div className="inline-flex items-center gap-1 pl-1.5 sm:pl-2 border-l border-brand-line">
           <button
             type="button"
@@ -491,17 +647,19 @@ function CartRow({
           <button
             type="button"
             title={
-              outcome === "DECLINED" ? "Click to clear Declined" : "Mark as Declined (Customer doesn't want to buy)"
+              isNotInterested(outcome)
+                ? "Click to clear Not Interested"
+                : "Mark as Not Interested (Customer doesn't want to buy)"
             }
             disabled={isSaving}
-            onClick={() => onOutcomeChange(outcome === "DECLINED" ? null : "DECLINED")}
+            onClick={() => onOutcomeChange(isNotInterested(outcome) ? null : "NOT_INTERESTED")}
             className={`px-2.5 py-1 text-xs font-semibold rounded-md border transition-all cursor-pointer ${
-              outcome === "DECLINED"
+              isNotInterested(outcome)
                 ? "bg-rose-600 text-white border-rose-600 font-bold shadow-xs scale-105"
                 : "bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100 hover:border-rose-300"
             }`}
           >
-            Declined
+            Not Interested
           </button>
         </div>
       </div>
