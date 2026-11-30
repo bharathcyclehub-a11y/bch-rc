@@ -24,9 +24,17 @@ import {
 } from "@/lib/recovery-types";
 import { formatINR } from "@/lib/utils";
 
-type FilterType = "ALL" | "PENDING" | "OK" | "CALLBACK" | "NOT_INTERESTED" | "DECLINED";
+type FilterType = "PENDING" | "DONE" | "ALL" | "OK" | "CALLBACK" | "NOT_INTERESTED" | "DECLINED";
 
-const VALID_FILTERS: FilterType[] = ["ALL", "PENDING", "OK", "CALLBACK", "NOT_INTERESTED", "DECLINED"];
+const VALID_FILTERS: FilterType[] = [
+  "PENDING",
+  "DONE",
+  "ALL",
+  "OK",
+  "CALLBACK",
+  "NOT_INTERESTED",
+  "DECLINED",
+];
 
 const isNotInterested = (outcome: string | null | undefined): boolean =>
   outcome === "NOT_INTERESTED" || outcome === "DECLINED";
@@ -127,15 +135,24 @@ export function RecoveryList({
 
   const allCarts = [...fresh, ...cold];
   const totalCarts = allCarts.length;
+  const pendingCount = allCarts.filter((c) => !outcomes[c.id]).length;
+  const doneCount = allCarts.filter((c) => !!outcomes[c.id]).length;
   const okCount = allCarts.filter((c) => outcomes[c.id] === "OK").length;
   const callbackCount = allCarts.filter((c) => outcomes[c.id] === "CALLBACK").length;
   const notInterestedCount = allCarts.filter((c) => isNotInterested(outcomes[c.id])).length;
-  const pendingCount = allCarts.filter((c) => !outcomes[c.id]).length;
+
+  const isDoneMode =
+    filter === "DONE" ||
+    filter === "OK" ||
+    filter === "CALLBACK" ||
+    filter === "NOT_INTERESTED" ||
+    filter === "DECLINED";
 
   const matchesFilterAndSearch = (c: Cart) => {
     const outcome = outcomes[c.id] ?? null;
 
     if (filter === "PENDING" && outcome) return false;
+    if (filter === "DONE" && !outcome) return false;
     if (filter === "OK" && outcome !== "OK") return false;
     if (filter === "CALLBACK" && outcome !== "CALLBACK") return false;
     if ((filter === "NOT_INTERESTED" || filter === "DECLINED") && !isNotInterested(outcome)) return false;
@@ -191,61 +208,39 @@ export function RecoveryList({
       {/* Filter Tabs & Quick Search */}
       <div className="bg-white rounded-2xl border border-brand-line p-3 sm:p-4 shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={() => setFilter("PENDING")}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                filter === "PENDING"
+                  ? "bg-brand-ink text-white shadow-xs font-bold ring-2 ring-brand-ink/20"
+                  : "bg-neutral-100 text-brand-ink hover:bg-neutral-200"
+              }`}
+            >
+              Pending ({pendingCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilter("DONE")}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                isDoneMode
+                  ? "bg-emerald-600 text-white shadow-xs font-bold ring-2 ring-emerald-600/20"
+                  : "bg-neutral-100 text-brand-ink hover:bg-neutral-200"
+              }`}
+            >
+              Done ({doneCount})
+            </button>
             <button
               type="button"
               onClick={() => setFilter("ALL")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 filter === "ALL"
-                  ? "bg-brand-ink text-white shadow-xs font-bold"
+                  ? "bg-brand-ink text-white shadow-xs font-bold ring-2 ring-brand-ink/20"
                   : "bg-neutral-100 text-brand-ink hover:bg-neutral-200"
               }`}
             >
               All ({totalCarts})
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilter("PENDING")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                filter === "PENDING"
-                  ? "bg-brand-ink text-white shadow-xs font-bold"
-                  : "bg-neutral-100 text-brand-ink hover:bg-neutral-200"
-              }`}
-            >
-              To Call ({pendingCount})
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilter("OK")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                filter === "OK"
-                  ? "bg-emerald-600 text-white shadow-xs font-bold"
-                  : "bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100"
-              }`}
-            >
-              OK ({okCount})
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilter("CALLBACK")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                filter === "CALLBACK"
-                  ? "bg-amber-500 text-white shadow-xs font-bold"
-                  : "bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100"
-              }`}
-            >
-              Callback ({callbackCount})
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilter("NOT_INTERESTED")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                filter === "NOT_INTERESTED" || filter === "DECLINED"
-                  ? "bg-rose-600 text-white shadow-xs font-bold"
-                  : "bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100"
-              }`}
-            >
-              Not Interested ({notInterestedCount})
             </button>
           </div>
 
@@ -272,6 +267,59 @@ export function RecoveryList({
             )}
           </div>
         </div>
+
+        {/* Sub-breakdown when Done is selected */}
+        {isDoneMode && (
+          <div className="flex items-center gap-1.5 pt-2.5 border-t border-brand-line/60 flex-wrap">
+            <span className="text-[11px] font-mono uppercase text-admin-muted mr-1">
+              Done Breakdown:
+            </span>
+            <button
+              type="button"
+              onClick={() => setFilter("DONE")}
+              className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+                filter === "DONE"
+                  ? "bg-neutral-800 text-white font-bold shadow-xs"
+                  : "bg-neutral-100 text-brand-ink hover:bg-neutral-200"
+              }`}
+            >
+              All Done ({doneCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilter("OK")}
+              className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+                filter === "OK"
+                  ? "bg-emerald-600 text-white font-bold shadow-xs"
+                  : "bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100"
+              }`}
+            >
+              OK ({okCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilter("CALLBACK")}
+              className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+                filter === "CALLBACK"
+                  ? "bg-amber-500 text-white font-bold shadow-xs"
+                  : "bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100"
+              }`}
+            >
+              Callback ({callbackCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilter("NOT_INTERESTED")}
+              className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+                filter === "NOT_INTERESTED" || filter === "DECLINED"
+                  ? "bg-rose-600 text-white font-bold shadow-xs"
+                  : "bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100"
+              }`}
+            >
+              Not Interested ({notInterestedCount})
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Hot Leads */}
@@ -280,6 +328,10 @@ export function RecoveryList({
           <p className="px-5 py-12 text-center text-sm text-brand-ink-soft">
             {fresh.length === 0
               ? "No hot carts right now. 🎉"
+              : filter === "PENDING"
+              ? "All caught up! No pending calls right now. 🎉"
+              : filter === "DONE"
+              ? "No completed calls yet. Start calling from the Pending section!"
               : "No hot carts match the active filter."}
           </p>
         ) : (

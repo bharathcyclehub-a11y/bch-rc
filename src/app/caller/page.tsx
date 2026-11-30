@@ -56,14 +56,14 @@ async function logout() {
 export default async function CallerPage({
   searchParams,
 }: {
-  searchParams: Promise<{ e?: string }>;
+  searchParams: Promise<{ e?: string; filter?: string; q?: string }>;
 }) {
   const jar = await cookies();
   const authed = jar.get(COOKIE)?.value === sessionValue();
 
+  const sp = await searchParams;
   if (!authed) {
-    const { e } = await searchParams;
-    return <LoginForm error={!!e} />;
+    return <LoginForm error={!!sp.e} />;
   }
 
   // Money-truth first: flip any just-paid order to PAID so we never call
@@ -104,7 +104,12 @@ export default async function CallerPage({
           </form>
         </header>
 
-        <RecoveryList data={data} nowMs={nowMs} />
+        <RecoveryList
+          data={data}
+          nowMs={nowMs}
+          initialFilter={sp.filter}
+          initialSearch={sp.q}
+        />
       </div>
     </main>
   );
