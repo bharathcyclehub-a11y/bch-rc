@@ -807,6 +807,24 @@ const EXPLICIT_PRODUCT_CLASSIFICATIONS: Record<
     drivetrain: "2WD / RWD",
     grade: "Desktop / Toy-Grade",
   },
+  "huina-excavator-18": {
+    primaryCategory: "construction-rc",
+    collections: ["construction-rc"],
+    vehicleType: "Excavator",
+    drivingStyle: "Construction & Working Rig",
+    brand: "Heavy Construction Series",
+    drivetrain: "2WD / RWD",
+    grade: "Desktop / Toy-Grade",
+  },
+  "huina-dump-truck-18": {
+    primaryCategory: "construction-rc",
+    collections: ["construction-rc"],
+    vehicleType: "Construction Truck & Hauler",
+    drivingStyle: "Construction & Working Rig",
+    brand: "Heavy Construction Series",
+    drivetrain: "2WD / RWD",
+    grade: "Desktop / Toy-Grade",
+  },
 
   // ── Category 4: Hobby Grade RC (Crawlers, Off-Road & 1:10 HobbyGrade) ──
   "mustang-gt500": {

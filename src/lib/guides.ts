@@ -289,6 +289,8 @@ export const BUYING_GUIDES: BuyingGuide[] = [
       "rc-forklift",
       "mining-truck",
       "cement-mixer-truck-18",
+      "huina-excavator-18",
+      "huina-dump-truck-18",
       "lowbed-trailer-truck-18",
     ],
     summary:
