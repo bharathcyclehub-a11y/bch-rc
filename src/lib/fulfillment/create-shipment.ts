@@ -126,21 +126,29 @@ async function saveRouting(orderId: string, state: CourierRoutingState): Promise
   await db.update(orders).set({ courierRouting: state, updatedAt: new Date() }).where(eq(orders.id, orderId));
 }
 
-async function hold(order: OrderRow, state: CourierRoutingState, reason: string, now: Date): Promise<never> {
+async function hold(
+  order: OrderRow,
+  state: CourierRoutingState,
+  reason: string,
+  now: Date,
+  opts?: { silentAlert?: boolean },
+): Promise<never> {
   const alreadyAlerted = !!state.held?.alertedAt && state.held.reason === reason;
   const next: CourierRoutingState = {
     ...state,
     held: { reason, since: state.held?.since ?? now.toISOString(), alertedAt: state.held?.alertedAt ?? null },
   };
   if (!alreadyAlerted) {
-    await alertOps({
-      scope: "fulfillment",
-      message: `${order.id} is waiting for a courier decision: ${reason}`,
-      siteId: order.siteId,
-      orderId: order.id,
-      customerId: order.customerId,
-      context: { mode: state.decision?.mode ?? null },
-    });
+    if (!opts?.silentAlert) {
+      await alertOps({
+        scope: "fulfillment",
+        message: `${order.id} is waiting for a courier decision: ${reason}`,
+        siteId: order.siteId,
+        orderId: order.id,
+        customerId: order.customerId,
+        context: { mode: state.decision?.mode ?? null },
+      });
+    }
     next.held!.alertedAt = now.toISOString();
     await db.insert(events).values({
       siteId: order.siteId,
@@ -368,10 +376,13 @@ export async function createShipmentForOrder(orderId: string, now: Date = new Da
       state = { ...state, decision };
       if (settings.mode === "shadow") {
         provider = "shiprocket";
+      } else if (settings.mode === "manual") {
+        const recLabel = decision?.recommended
+          ? `${COURIER_PROVIDER_LABEL[decision.recommended]} recommended — ${decision.reason}`
+          : decision?.reason ?? "awaiting staff courier selection";
+        return hold(order, state, recLabel, now, { silentAlert: true });
       } else if (!decision?.recommended) {
         return hold(order, state, decision?.reason ?? "routing could not decide", now);
-      } else if (settings.mode === "manual" && decision.recommended !== "shiprocket") {
-        return hold(order, state, `${COURIER_PROVIDER_LABEL[decision.recommended]} recommended — ${decision.reason}`, now);
       } else {
         provider = decision.recommended;
       }

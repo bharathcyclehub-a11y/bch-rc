@@ -15,8 +15,8 @@ const MODE_INFO: Record<RoutingMode, { label: string; hint: string }> = {
   off: { label: "Off", hint: "Shiprocket books every order exactly as before. No evaluation." },
   shadow: { label: "Shadow", hint: "Shiprocket books every order as before; the engine records which provider it would pick and why." },
   manual: {
-    label: "Manual",
-    hint: "The engine recommends. Orders it would send to Delhivery (or can't route) wait for staff on the order page; the rest book on Shiprocket as before.",
+    label: "Manual (Hold in Paid)",
+    hint: "No automatic courier booking. Quotes both couriers and keeps every new order in Paid until staff manually books Delhivery or Shiprocket on the order page.",
   },
   auto: { label: "Automatic", hint: "The engine books the provider it picks." },
 };
