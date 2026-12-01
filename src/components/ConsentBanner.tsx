@@ -35,8 +35,15 @@ export default function ConsentBanner() {
   useEffect(() => {
     // Defer the decision-read so SSR + first client render match (banner
     // always renders as hidden on the server). Avoids a hydration flash.
-    const stored = window.localStorage?.getItem(CONSENT_KEY);
-    if (!stored) setShow(true);
+    // Guard localStorage getter itself: Chrome Android with blocked site data
+    // throws SecurityError on `window.localStorage` property access.
+    try {
+      const stored = window.localStorage?.getItem(CONSENT_KEY);
+      if (!stored) setShow(true);
+    } catch {
+      // Storage blocked by browser privacy settings — keep banner hidden rather
+      // than crashing RootLayout or showing a banner whose choice can't persist.
+    }
   }, []);
 
   function decide(value: "accepted" | "declined") {

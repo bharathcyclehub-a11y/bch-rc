@@ -1,10 +1,36 @@
 "use client";
 
 import { create } from "zustand";
-import { persist, createJSONStorage } from "zustand/middleware";
+import { persist, createJSONStorage, type StateStorage } from "zustand/middleware";
 import { PRODUCTS, type Sku } from "./products";
 import { OFFERS } from "./config";
 import { applyOverride, type ProductOverride } from "./availability";
+
+const memoryFallback = new Map<string, string>();
+
+const safeLocalStorage: StateStorage = {
+  getItem: (name) => {
+    try {
+      return window.localStorage.getItem(name);
+    } catch {
+      return memoryFallback.get(name) ?? null;
+    }
+  },
+  setItem: (name, value) => {
+    try {
+      window.localStorage.setItem(name, value);
+    } catch {
+      memoryFallback.set(name, value);
+    }
+  },
+  removeItem: (name) => {
+    try {
+      window.localStorage.removeItem(name);
+    } catch {
+      memoryFallback.delete(name);
+    }
+  },
+};
 
 export type CartItem = {
   skuId: string;
@@ -149,7 +175,7 @@ function createCartStore(persistName: string) {
       {
         name: persistName,
         version: 2,
-        storage: createJSONStorage(() => localStorage),
+        storage: createJSONStorage(() => safeLocalStorage),
         partialize: (s) => ({ items: s.items }),
         migrate: (_state, fromVersion) => {
           if (fromVersion < 2) {

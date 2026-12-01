@@ -63,6 +63,21 @@ if [ -e "$RELEASE/.next/cache/images" ]; then
 fi
 ln -s "$IMAGE_CACHE" "$RELEASE/.next/cache/images"
 
+# Retain hashed .next/static chunks across deployments (14-day rolling window)
+# so open mobile browser tabs, prefetched HTML shells, and social crawlers
+# referencing a recent build's JS/CSS hashes never hit 404 ChunkLoadErrors.
+STATIC_CACHE="$APP_DIR/shared/next-static"
+mkdir -p "$STATIC_CACHE"
+for prev_rel in "$APP_DIR"/releases/*/; do
+  if [ -d "$prev_rel/.next/static" ] && [ "$(readlink -f "$prev_rel")" != "$(readlink -f "$RELEASE")" ]; then
+    cp -r --update=none "$prev_rel/.next/static/." "$STATIC_CACHE/" 2>/dev/null || cp -rn "$prev_rel/.next/static/." "$STATIC_CACHE/" 2>/dev/null || true
+  fi
+done
+find "$STATIC_CACHE" -type f -mtime +14 -delete 2>/dev/null || true
+find "$STATIC_CACHE" -type d -empty -delete 2>/dev/null || true
+cp -a "$RELEASE/.next/static/." "$STATIC_CACHE/"
+cp -r --update=none "$STATIC_CACHE/." "$RELEASE/.next/static/" 2>/dev/null || cp -rn "$STATIC_CACHE/." "$RELEASE/.next/static/" 2>/dev/null || true
+
 activate() {
   ln -sfn "$1" "$APP_DIR/current.tmp"
   mv -Tf "$APP_DIR/current.tmp" "$APP_DIR/current"
