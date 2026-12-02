@@ -632,6 +632,42 @@ const EXPLICIT_PRODUCT_CLASSIFICATIONS: Record<
     drivetrain: "4WD",
     grade: "Proportional Mini",
   },
+  "nissan-gtr-gt3-43": {
+    primaryCategory: "mini-rc-cars",
+    collections: ["mini-rc-cars", "drift-racing"],
+    vehicleType: "Drift & Sports Car",
+    drivingStyle: "Drift",
+    brand: "Nissan GT-R Style",
+    drivetrain: "4WD",
+    grade: "Proportional Mini",
+  },
+  "bmw-m4-gt3-43": {
+    primaryCategory: "mini-rc-cars",
+    collections: ["mini-rc-cars", "drift-racing"],
+    vehicleType: "Drift & Sports Car",
+    drivingStyle: "Drift",
+    brand: "BMW Style",
+    drivetrain: "4WD",
+    grade: "Proportional Mini",
+  },
+  "porsche-911-gt3-dino-43": {
+    primaryCategory: "mini-rc-cars",
+    collections: ["mini-rc-cars", "drift-racing"],
+    vehicleType: "Drift & Sports Car",
+    drivingStyle: "Drift",
+    brand: "Porsche Style",
+    drivetrain: "4WD",
+    grade: "Proportional Mini",
+  },
+  "toyota-ae86-trueno-43": {
+    primaryCategory: "mini-rc-cars",
+    collections: ["mini-rc-cars", "drift-racing"],
+    vehicleType: "Drift & Sports Car",
+    drivingStyle: "Drift",
+    brand: "Toyota Style",
+    drivetrain: "4WD",
+    grade: "Proportional Mini",
+  },
 
   // ── Category 2: Drift & Racing RC (1:16, 1:20, Polo Rally) ──
   "retro-year-e30-drift": {
