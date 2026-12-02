@@ -58,11 +58,11 @@ function describeChanges(before: Sku, after: Sku) {
     changes.push({ label: "Discontinued", from: before.discontinued ? "Yes" : "No", to: after.discontinued ? "Yes" : "No" });
   if (Boolean(before.preorder) !== Boolean(after.preorder))
     changes.push({ label: "Pre-order", from: before.preorder ? "Enabled" : "Off", to: after.preorder ? "Enabled" : "Off" });
-  if ((before.lowStockThreshold ?? 5) !== (after.lowStockThreshold ?? 5))
+  if ((before.lowStockThreshold ?? 1) !== (after.lowStockThreshold ?? 1))
     changes.push({
       label: "Low-stock threshold",
-      from: String(before.lowStockThreshold ?? 5),
-      to: String(after.lowStockThreshold ?? 5),
+      from: String(before.lowStockThreshold ?? 1),
+      to: String(after.lowStockThreshold ?? 1),
     });
   if (Boolean(before.featured) !== Boolean(after.featured))
     changes.push({ label: "Featured", from: before.featured ? "Yes" : "No", to: after.featured ? "Yes" : "No" });

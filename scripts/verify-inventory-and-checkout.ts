@@ -114,9 +114,13 @@ test("3. Multi-colour SKU with one sold-out colour and one available colour", ()
   assert.equal(v0Avail.status, "OUT_OF_STOCK");
   assert.equal(v0Avail.purchasable, false);
 
-  assert.equal(v1Avail.status, "LOW_STOCK");
+  assert.equal(v1Avail.status, "IN_STOCK");
   assert.equal(v1Avail.purchasable, true);
   assert.equal(v1Avail.maxOrderQty, 3);
+
+  const vLastAvail = resolveVariantAvailability(bmw, c1, { [`pocket-bmw:${c1}`]: 1 });
+  assert.equal(vLastAvail.status, "LOW_STOCK");
+  assert.equal(vLastAvail.badgeText, "Only 1 left");
 
   assert.equal(prodAvail.purchasable, true);
   assert.equal(prodAvail.firstAvailableVariantSlug, c1);
@@ -220,9 +224,19 @@ test("7. Construction 3-Pack bundle is blocked when any component SKU is out of 
     "rc-forklift:": 6,
   };
   const availWhenAllIn = resolveProductAvailability(bundle, stockAllIn);
-  assert.equal(availWhenAllIn.status, "LOW_STOCK");
+  assert.equal(availWhenAllIn.status, "IN_STOCK");
   assert.equal(availWhenAllIn.purchasable, true);
   assert.equal(availWhenAllIn.availableQty, 2, "Bundle availableQty is bottlenecked by lowest component (2)");
+
+  const stockOneLeft: Record<string, number> = {
+    "construction-3pack:": 10,
+    "mining-truck:": 4,
+    "rc-excavator:": 1,
+    "rc-forklift:": 6,
+  };
+  const availWhenOneLeft = resolveProductAvailability(bundle, stockOneLeft);
+  assert.equal(availWhenOneLeft.status, "LOW_STOCK");
+  assert.equal(availWhenOneLeft.badgeText, "Only 1 left");
 });
 
 // 8. Sorting & custom low-stock threshold after stock/override adjustment

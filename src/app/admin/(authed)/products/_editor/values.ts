@@ -103,7 +103,7 @@ export function emptyEditorValues(category: string): EditorValues {
     costInr: "",
     images: [],
     trackInventory: true,
-    lowStockThreshold: "5",
+    lowStockThreshold: "1",
     status: "draft",
     discontinued: false,
     preorder: false,
