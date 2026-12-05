@@ -101,7 +101,7 @@ export async function pull(projectId, screenId, outDir, name) {
   for (const d of findDownloads(screen)) {
     const isHtml = /html|code/i.test(d.field) || d.mime === "text/html";
     // Screenshots are FIFE URLs; request a crisp render instead of the default thumbnail.
-    const url = isHtml || d.url.includes("=") ? d.url : `${d.url}=w1600`;
+    const url = isHtml || d.url.includes("=") || d.url.endsWith(":download") ? d.url : `${d.url}=w1600`;
     const file = path.join(outDir, `${name}${isHtml ? ".html" : ".png"}`);
     const bytes = await download(url, file);
     console.log(`pulled ${d.field} → ${file} (${bytes} bytes)`);
